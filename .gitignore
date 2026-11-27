@@ -1,0 +1,13 @@
+.venv/
+.env
+__pycache__/
+*.pyc
+.DS_Store
+.cache/
+
+# Dữ liệu cá nhân và kho vector — không commit
+data/raw/cv/
+data/kb/chroma/
+
+# Secrets Streamlit
+.streamlit/secrets.toml

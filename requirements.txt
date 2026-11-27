@@ -1,0 +1,20 @@
+# Web UI
+streamlit>=1.38.0
+
+# Orchestration RAG
+langchain>=0.3.0
+langchain-core>=0.3.0
+langchain-chroma>=0.1.4
+
+# Nhà cung cấp mô hình ngôn ngữ + embedding, gọi qua API (hướng 1 — không dùng PyTorch cục bộ)
+langchain-google-genai>=2.0.0
+langchain-openai>=0.2.0
+
+# Vector store
+chromadb>=0.5.0
+
+# Đọc PDF
+pymupdf>=1.24.0
+
+# Cấu hình từ .env
+python-dotenv>=1.0.1
