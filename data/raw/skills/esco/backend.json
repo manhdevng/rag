@@ -1,0 +1,1126 @@
+{
+ "source": "ESCO",
+ "position": "backend",
+ "accessed": "2026-12-03",
+ "search_url": "https://ec.europa.eu/esco/api/search?text=software+developer&type=occupation&language=en&limit=10",
+ "search_results": [
+  {
+   "title": "software developer",
+   "uri": "http://data.europa.eu/esco/occupation/f2b15a0e-e65a-438a-affb-29b9d50b77d1"
+  },
+  {
+   "title": "embedded systems software developer",
+   "uri": "http://data.europa.eu/esco/occupation/57af9090-55b4-4911-b2d0-86db01c00b02"
+  },
+  {
+   "title": "industrial mobile devices software developer",
+   "uri": "http://data.europa.eu/esco/occupation/bb6198c4-1d3e-40b9-9cc4-ad2dd9d7c74b"
+  },
+  {
+   "title": "ICT application developer",
+   "uri": "http://data.europa.eu/esco/occupation/bd272aee-adc9-4a06-a15c-a73b4b4a46a7"
+  },
+  {
+   "title": "embedded system designer",
+   "uri": "http://data.europa.eu/esco/occupation/10469d70-78a3-4650-9e29-d04de13c62c1"
+  },
+  {
+   "title": "ICT system developer",
+   "uri": "http://data.europa.eu/esco/occupation/a7c1d23d-aeca-4bee-9a08-5993ed98b135"
+  },
+  {
+   "title": "satellite engineer",
+   "uri": "http://data.europa.eu/esco/occupation/24161923-e3e6-4096-b377-f1ee8a7ea31b"
+  },
+  {
+   "title": "software analyst",
+   "uri": "http://data.europa.eu/esco/occupation/04ba4d6c-957d-417f-bf63-5b9e015a9f86"
+  },
+  {
+   "title": "user interface developer",
+   "uri": "http://data.europa.eu/esco/occupation/866c7813-2c03-47d7-9bdc-192cfbace57c"
+  },
+  {
+   "title": "web developer",
+   "uri": "http://data.europa.eu/esco/occupation/c40a2919-48a9-40ea-b506-1f34f693496d"
+  }
+ ],
+ "occupation": {
+  "uri": "http://data.europa.eu/esco/occupation/f2b15a0e-e65a-438a-affb-29b9d50b77d1",
+  "title": "software developer",
+  "code": "2512.3",
+  "url": "https://ec.europa.eu/esco/api/resource/occupation?uri=http%3A%2F%2Fdata.europa.eu%2Fesco%2Foccupation%2Ff2b15a0e-e65a-438a-affb-29b9d50b77d1&language=en"
+ },
+ "skills": [
+  {
+   "uri": "http://data.europa.eu/esco/skill/6a899482-8bcf-40ca-ae67-579a1cc467ab",
+   "title": "manage engineering project",
+   "relation": "essential",
+   "skill_type": "skill",
+   "reuse_level": "cross-sector skills and competences",
+   "alt_labels": [
+    "managing engineering project",
+    "supervise engineering project",
+    "monitor engineering project",
+    "coordinate engineering project",
+    "manage engineering projects",
+    "managing engineering projects",
+    "oversee engineering project"
+   ],
+   "description": "Manage engineering project resources, budget, deadlines, and human resources, and plan schedules as well as any technical activities pertinent to the project.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/6a899482-8bcf-40ca-ae67-579a1cc467ab&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/21d2f96d-35f7-4e3f-9745-c533d2dd6e97",
+   "title": "computer programming",
+   "relation": "essential",
+   "skill_type": "knowledge",
+   "reuse_level": "transversal skills and competences",
+   "alt_labels": [],
+   "description": "The techniques and principles of software development, such as analysis, algorithms, coding, testing and compiling of programming paradigms (e.g. object oriented programming, functional programming) and of programming languages.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/21d2f96d-35f7-4e3f-9745-c533d2dd6e97&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/9d2e926f-53d9-41f5-98f3-19dfaa687f3f",
+   "title": "tools for software configuration management",
+   "relation": "essential",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "source control",
+    "tools for software version control",
+    "software tools for version control",
+    "revision control"
+   ],
+   "description": "The software programs to perform configuration identification, control, status accounting and audit, such as CVS, ClearCase, Subversion, GIT and TortoiseSVN perform this management.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/9d2e926f-53d9-41f5-98f3-19dfaa687f3f&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/04dfd9fb-e0cf-40f6-96c6-9d2280c4347e",
+   "title": "provide technical documentation",
+   "relation": "essential",
+   "skill_type": "skill",
+   "reuse_level": "cross-sector skills and competences",
+   "alt_labels": [
+    "prepare technical documentation",
+    "document the product life cycle"
+   ],
+   "description": "Prepare documentation for existing and upcoming products or services, describing their functionality and composition in such a way that it is understandable for a wide audience without technical background and compliant with defined requirements and standards. Keep documentation up to date.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/04dfd9fb-e0cf-40f6-96c6-9d2280c4347e&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/0b0335f3-0aa1-491e-895e-81fc8774a300",
+   "title": "develop automated migration methods",
+   "relation": "essential",
+   "skill_type": "skill",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [],
+   "description": "Create automated transfer of ICT information between storage types, formats and systems to save human resources from performing the task manually.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/0b0335f3-0aa1-491e-895e-81fc8774a300&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/925463a7-d51f-4d5b-9f79-4d28cf30acde",
+   "title": "integrated development environment software",
+   "relation": "essential",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "IDE"
+   ],
+   "description": "The suite of software development tools for writing programs, such as compiler, debugger, code editor, code highlights, packaged in a unified user interface, such as Visual Studio or Eclipse.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/925463a7-d51f-4d5b-9f79-4d28cf30acde&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/2b7a79e5-84d8-4880-be66-3d9bb05bea17",
+   "title": "use software design patterns",
+   "relation": "essential",
+   "skill_type": "skill",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "use programming design patterns",
+    "utilise software design patterns"
+   ],
+   "description": "Utilise reusable solutions, formalised best practices, to solve common ICT development tasks in software development and design.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/2b7a79e5-84d8-4880-be66-3d9bb05bea17&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/797a4416-0b8d-44f3-8fcd-eb10bd0be6b4",
+   "title": "develop software prototype",
+   "relation": "essential",
+   "skill_type": "skill",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "develop software throw-away simulation",
+    "develop software mockup"
+   ],
+   "description": "Create a first incomplete or preliminary version of a piece of software application to simulate some specific aspects of the final product.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/797a4416-0b8d-44f3-8fcd-eb10bd0be6b4&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/7111b95d-0ce3-441a-9d92-4c75d05c4388",
+   "title": "project management",
+   "relation": "essential",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "project management activities",
+    "management of projects",
+    "fundamentals of programme management",
+    "managing of programmes",
+    "management of programmes",
+    "principles of programme management",
+    "managing of projects",
+    "fundamentals of project management",
+    "programme management activities",
+    "programme management",
+    "principles of project management"
+   ],
+   "description": "Understand project management and the activities which comprise this area. Know the variables implied in project management such as time, resources, requirements, deadlines, and responding to unexpected events.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/7111b95d-0ce3-441a-9d92-4c75d05c4388&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/6014921e-1d25-4039-adc2-04852d61880e",
+   "title": "ICT debugging tools",
+   "relation": "essential",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [],
+   "description": "The ICT tools used to test and debug programs and software code, such as GNU Debugger (GDB), Intel Debugger (IDB), Microsoft Visual Studio Debugger, Valgrind and WinDbg.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/6014921e-1d25-4039-adc2-04852d61880e&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/209a5498-3449-4689-8ed9-bd08cab4fd78",
+   "title": "engineering principles",
+   "relation": "essential",
+   "skill_type": "knowledge",
+   "reuse_level": "cross-sector skills and competences",
+   "alt_labels": [
+    "engineering work principles",
+    "engineering research principles",
+    "engineering analysis principles",
+    "engineering studies principles",
+    "engineering principle",
+    "engineering fieldwork principles",
+    "engineering application principles"
+   ],
+   "description": "The engineering elements like functionality, replicability, and costs in relation to the design and how they are applied in the completion of engineering projects.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/209a5498-3449-4689-8ed9-bd08cab4fd78&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/f28617ad-afdd-4041-814c-216153a38998",
+   "title": "analyse software specifications",
+   "relation": "essential",
+   "skill_type": "skill",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "analyse software or system specifications"
+   ],
+   "description": "Assess the specifications of a software product or system to be developed by identifying functional and non-functional requirements, constraints and possible sets of use cases which illustrate interactions between the software and its users.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/f28617ad-afdd-4041-814c-216153a38998&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/59ea80e1-463a-4dba-82c6-d0b6d577d532",
+   "title": "technical drawings",
+   "relation": "essential",
+   "skill_type": "knowledge",
+   "reuse_level": "cross-sector skills and competences",
+   "alt_labels": [
+    "a technical drawing",
+    "scientific drawings",
+    "mechanical drawings",
+    "technical drawing",
+    "specialised drawings"
+   ],
+   "description": "Drawing software and the various symbols, perspectives, units of measurement, notation systems, visual styles and page layouts used in technical drawings.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/59ea80e1-463a-4dba-82c6-d0b6d577d532&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/8b94aa1e-89c9-459d-b3b4-1dfab8dec2df",
+   "title": "use software libraries",
+   "relation": "essential",
+   "skill_type": "skill",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "utilise software libraries"
+   ],
+   "description": "Utilise collections of codes and software packages which capture frequently used routines to help programmers simplify their work.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/8b94aa1e-89c9-459d-b3b4-1dfab8dec2df&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/901105f8-3a08-453e-b1dc-23619e317fd3",
+   "title": "create flowchart diagram",
+   "relation": "essential",
+   "skill_type": "skill",
+   "reuse_level": "cross-sector skills and competences",
+   "alt_labels": [],
+   "description": "Compose a diagram that illustrates systematic progress through a procedure or system using connecting lines and a set of symbols.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/901105f8-3a08-453e-b1dc-23619e317fd3&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/2522a6ce-3202-4ac8-9f5b-b9cb5a3a83a1",
+   "title": "debug software",
+   "relation": "essential",
+   "skill_type": "skill",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [],
+   "description": "Repair computer code by analysing testing results, locating the defects causing the software to output an incorrect or unexpected result and removing these faults.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/2522a6ce-3202-4ac8-9f5b-b9cb5a3a83a1&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/4fabca9a-7435-4f33-b1da-3cdb00340fdc",
+   "title": "perform scientific research",
+   "relation": "essential",
+   "skill_type": "skill",
+   "reuse_level": "cross-sector skills and competences",
+   "alt_labels": [
+    "carry out scientific research",
+    "conduct scientific research",
+    "engage in scientific research",
+    "performing scientific research"
+   ],
+   "description": "Gain, correct or improve knowledge about phenomena by using scientific methods and techniques, based on empirical or measurable observations.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/4fabca9a-7435-4f33-b1da-3cdb00340fdc&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/72a74f69-5cf1-43c5-99b9-62a444578919",
+   "title": "engineering processes",
+   "relation": "essential",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [],
+   "description": "The systematic approach to the development and maintenance of engineering systems.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/72a74f69-5cf1-43c5-99b9-62a444578919&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/be48353d-25c7-4f86-bea9-7b9e248fbc6e",
+   "title": "interpret technical requirements",
+   "relation": "essential",
+   "skill_type": "skill",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "interpret technical requirement",
+    "clarify technical requirements",
+    "explain technical requirements",
+    "decipher technical requirements",
+    "interpreting technical requirements",
+    "interpretation of technical requirements",
+    "solve technical requirements"
+   ],
+   "description": "Analyse, understand and apply the information provided regarding technical conditions.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/be48353d-25c7-4f86-bea9-7b9e248fbc6e&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/172020d1-e151-445b-8173-e2a5fb16fe51",
+   "title": "utilise computer-aided software engineering tools",
+   "relation": "essential",
+   "skill_type": "skill",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [],
+   "description": "Use software tools (CASE) to support the development lifecycle, design and implementation of software and applications of high-quality that can be easily maintained.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/172020d1-e151-445b-8173-e2a5fb16fe51&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/0e0c9c11-b39e-43cf-ba95-2fe646f5de64",
+   "title": "identify customer requirements",
+   "relation": "essential",
+   "skill_type": "skill",
+   "reuse_level": "cross-sector skills and competences",
+   "alt_labels": [],
+   "description": "Apply techniques and tools, such as surveys, questionnaires, ICT applications, for eliciting, defining, analysing, documenting and maintaining user requirements from system, service or product.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/0e0c9c11-b39e-43cf-ba95-2fe646f5de64&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/d9e5349e-8791-49c2-8ba4-839fdd1606c2",
+   "title": "define technical requirements",
+   "relation": "essential",
+   "skill_type": "skill",
+   "reuse_level": "cross-sector skills and competences",
+   "alt_labels": [
+    "write technical specifications",
+    "gather technical requirements"
+   ],
+   "description": "Specify technical properties of goods, materials, methods, processes, services, systems, software and functionalities by identifying and responding to the particular needs that are to be satisfied according to customer requirements.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/d9e5349e-8791-49c2-8ba4-839fdd1606c2&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/541561bc-510c-4a99-881c-2d8bf5a85462",
+   "title": "use technical drawing software",
+   "relation": "essential",
+   "skill_type": "skill",
+   "reuse_level": "cross-sector skills and competences",
+   "alt_labels": [
+    "designing with specialist software",
+    "technical drawing software usage",
+    "design creation using specialist software",
+    "using technical drawing software",
+    "use of technical drawing software",
+    "usage of technical drawing software",
+    "create designs with specialist software",
+    "design with specialist software",
+    "using of technical drawing software",
+    "design using specialist software",
+    "designing using specialist software"
+   ],
+   "description": "Create technical designs and technical drawings using specialised software.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/541561bc-510c-4a99-881c-2d8bf5a85462&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/51586df8-1c46-4b47-8583-773cb63bf00b",
+   "title": "R",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [],
+   "description": "The techniques and principles of software development, such as analysis, algorithms, coding, testing and compiling of programming paradigms in R.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/51586df8-1c46-4b47-8583-773cb63bf00b&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/4350c38d-0fe9-4ca7-bab9-40ed7f72b04f",
+   "title": "PHP",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "PHP-FPM",
+    "Phtml",
+    "ElePHPant",
+    "Php 5.0",
+    "PHP5-FPM",
+    "Php 4",
+    "Php 6.0",
+    "Php 5.1",
+    "Php 5.2",
+    "Php 5.3",
+    "Php 5.4",
+    "Php5",
+    "PHP7",
+    "Php6",
+    "Php1",
+    "Php3",
+    "Php2"
+   ],
+   "description": "The techniques and principles of software development, such as analysis, algorithms, coding, testing and compiling of programming paradigms in PHP.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/4350c38d-0fe9-4ca7-bab9-40ed7f72b04f&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/3cd569a2-4f88-4c1e-9995-8dce8c5e51a7",
+   "title": "JavaScript",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "JavaScript 1.7",
+    "JavaScript 1.6",
+    "Escript",
+    "CSJS",
+    "Live Script",
+    "Server-side JavaScript",
+    "Mocha",
+    "Live script",
+    "Client-side JavaScript",
+    "JavaScripts"
+   ],
+   "description": "The techniques and principles of software development, such as analysis, algorithms, coding, testing and compiling of programming paradigms in JavaScript.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/3cd569a2-4f88-4c1e-9995-8dce8c5e51a7&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/71746a0b-e58d-4dc4-ad03-bd84082eae21",
+   "title": "collect customer feedback on applications",
+   "relation": "optional",
+   "skill_type": "skill",
+   "reuse_level": "cross-sector skills and competences",
+   "alt_labels": [
+    "analyse business objectives and customer interests"
+   ],
+   "description": "Gather a response and analyse data from customers to identify requests or problems in order to improve applications and overall customer satisfaction.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/71746a0b-e58d-4dc4-ad03-bd84082eae21&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/5b9cde20-f1b9-4adc-bfb3-dbf70b14138d",
+   "title": "use object-oriented programming",
+   "relation": "optional",
+   "skill_type": "skill",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [],
+   "description": "Utilise specialised ICT tools to create computer code based on the concept of an \"object\" which is an abstract data type encapsulated with a set of \"methods\", which operate on the data.  Use programming languages which support this method such as  JAVA and C++.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/5b9cde20-f1b9-4adc-bfb3-dbf70b14138d&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/4c016b68-4116-468c-9dc6-42710c239e4a",
+   "title": "C#",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "C Sharp"
+   ],
+   "description": "The techniques and principles of software development, such as analysis, algorithms, coding, testing and compiling of programming paradigms in C#.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/4c016b68-4116-468c-9dc6-42710c239e4a&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/438ff259-d086-4004-acda-1ec3e1631bc6",
+   "title": "software anomalies",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [],
+   "description": "The deviations of what is standard and exceptional events during software system performance, identification of incidents that can alter the flow and the process of system execution.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/438ff259-d086-4004-acda-1ec3e1631bc6&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/ffddfc7c-a9dd-449f-9e96-882dc447c8b6",
+   "title": "Scala",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [],
+   "description": "The techniques and principles of software development, such as analysis, algorithms, coding, testing and compiling of programming paradigms in Scala.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/ffddfc7c-a9dd-449f-9e96-882dc447c8b6&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/6f8a40d6-f9ce-43ec-a72f-d4213a53f3ed",
+   "title": "Ansible",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [],
+   "description": "The tool Ansible is a software program to perform configuration identification, control, status accounting and audit.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/6f8a40d6-f9ce-43ec-a72f-d4213a53f3ed&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/8c4c49d4-9708-433f-8ca7-bf2c5211ee49",
+   "title": "develop creative ideas",
+   "relation": "optional",
+   "skill_type": "skill",
+   "reuse_level": "cross-sector skills and competences",
+   "alt_labels": [
+    "developing creative ideas",
+    "produce creative ideas",
+    "generate creative ideas",
+    "create creative ideas"
+   ],
+   "description": "Developing new artistic concepts and creative ideas.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/8c4c49d4-9708-433f-8ca7-bf2c5211ee49&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/c3a03c5a-c260-4c26-9b9a-873abb396f4d",
+   "title": "MATLAB",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [],
+   "description": "The techniques and principles of software development, such as analysis, algorithms, coding, testing and compiling of programming paradigms in MATLAB.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/c3a03c5a-c260-4c26-9b9a-873abb396f4d&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/013441c1-1f13-47e9-80c4-9a53e8e1bc05",
+   "title": "KDevelop",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "KDevelop 4.0.0",
+    "KDevelop 5.0.0",
+    "KDevelop 4.6.0",
+    "KDevelop 4.7.0"
+   ],
+   "description": "The computer program KDevelop is a suite of software development tools for writing programs, such as compiler, debugger, code editor, code highlights, packaged in a unified user interface. It is developed by the software community KDE.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/013441c1-1f13-47e9-80c4-9a53e8e1bc05&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/56a7f561-1d55-43c9-9cd7-36a0a9bc6c50",
+   "title": "ASP.NET",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "ASP+",
+    "Aspx",
+    "ASP.NET 3.5",
+    "ASP.NET 2.0"
+   ],
+   "description": "The techniques and principles of software development, such as analysis, algorithms, coding, testing and compiling of programming paradigms in ASP.NET.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/56a7f561-1d55-43c9-9cd7-36a0a9bc6c50&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/19a8293b-8e95-4de3-983f-77484079c389",
+   "title": "Java (computer programming)",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "Javax",
+    "Java Posse"
+   ],
+   "description": "The techniques and principles of software development, such as analysis, algorithms, coding, testing and compiling of programming paradigms in Java.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/19a8293b-8e95-4de3-983f-77484079c389&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/8369c2d6-c100-4cf6-bd83-9668d8678433",
+   "title": "utilise machine learning",
+   "relation": "optional",
+   "skill_type": "skill",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [],
+   "description": "Use techniques and algorithms that are able to extract mastery out of data, learn from it and make predictions, to be used for program optimisation, application adaptation, pattern recognition, filtering, search engines and computer vision.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/8369c2d6-c100-4cf6-bd83-9668d8678433&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/401eb8d8-6daa-4f8b-90ad-60afc71eb4f8",
+   "title": "Perl",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "Ponie",
+    "Perl Camel",
+    "PERL",
+    "Perl golf"
+   ],
+   "description": "The techniques and principles of software development, such as analysis, algorithms, coding, testing and compiling of programming paradigms in Perl.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/401eb8d8-6daa-4f8b-90ad-60afc71eb4f8&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/a4d336a6-9ffd-402a-91cc-f359716ba4e0",
+   "title": "ML (computer programming)",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [],
+   "description": "The techniques and principles of software development, such as analysis, algorithms, coding, testing and compiling of programming paradigms in ML.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/a4d336a6-9ffd-402a-91cc-f359716ba4e0&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/300d432b-f457-4cd3-9cb1-1858c7d14954",
+   "title": "OpenEdge Advanced Business Language",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [],
+   "description": "The techniques and principles of software development, such as analysis, algorithms, coding, testing and compiling of programming paradigms in OpenEdge Advanced Business Language.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/300d432b-f457-4cd3-9cb1-1858c7d14954&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/fd33c66c-70c4-40e6-b87c-5495bd3bf26e",
+   "title": "design user interface",
+   "relation": "optional",
+   "skill_type": "skill",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [],
+   "description": "Create software or device components which enable interaction between humans and systems or machines, using appropriate techniques, languages and tools so as to streamline interaction while using the system or machine.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/fd33c66c-70c4-40e6-b87c-5495bd3bf26e&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/0cd6dcf1-5778-42a5-b685-4d01ae4a4871",
+   "title": "Common Lisp",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [],
+   "description": "The techniques and principles of software development, such as analysis, algorithms, coding, testing and compiling of programming paradigms in Common Lisp.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/0cd6dcf1-5778-42a5-b685-4d01ae4a4871&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/2c4e11ef-da18-4e19-816b-e6bc19e12424",
+   "title": "use logic programming",
+   "relation": "optional",
+   "skill_type": "skill",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [],
+   "description": "Utilise specialised ICT tools to create computer code composed of series of sentences in logical form, expressing rules and facts about some problem domain. Use programming languages which support this method such as Prolog, Answer Set Programming and Datalog.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/2c4e11ef-da18-4e19-816b-e6bc19e12424&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/8696aff0-18c0-4ba6-a4d0-9a21861b3e5e",
+   "title": "World Wide Web Consortium standards",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "cross-sector skills and competences",
+   "alt_labels": [
+    "W3C standards"
+   ],
+   "description": "The standards, technical specifications and guidelines developed by the international organisation World Wide Web Consortium (W3C) which allow the design and development of web applications.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/8696aff0-18c0-4ba6-a4d0-9a21861b3e5e&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/47b9bbcf-356c-4782-83a4-7f5a1b2b51a3",
+   "title": "Assembly (computer programming)",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [],
+   "description": "The techniques and principles of software development, such as analysis, algorithms, coding, testing and compiling of programming paradigms in Assembly.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/47b9bbcf-356c-4782-83a4-7f5a1b2b51a3&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/0de61385-de6d-4146-ba32-1cc1bc102220",
+   "title": "Lisp",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [],
+   "description": "The techniques and principles of software development, such as analysis, algorithms, coding, testing and compiling of programming paradigms in Lisp.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/0de61385-de6d-4146-ba32-1cc1bc102220&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/58d7a289-dafd-4363-833f-d1dc4140885e",
+   "title": "APL",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [],
+   "description": "The techniques and principles of software development, such as analysis, algorithms, coding, testing and compiling of programming paradigms in APL.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/58d7a289-dafd-4363-833f-d1dc4140885e&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/d56fc2b5-4b0a-4e7e-9bde-a33736f6ff18",
+   "title": "Scratch (computer programming)",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [],
+   "description": "The techniques and principles of software development, such as analysis, algorithms, coding, testing and compiling of programming paradigms in Scratch.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/d56fc2b5-4b0a-4e7e-9bde-a33736f6ff18&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/2bde42ae-e776-41c1-9ded-b07b30bfe985",
+   "title": "Prolog (computer programming)",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [],
+   "description": "The techniques and principles of software development, such as analysis, algorithms, coding, testing and compiling of programming paradigms in Prolog.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/2bde42ae-e776-41c1-9ded-b07b30bfe985&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/04f1b938-d4d4-4cb1-a863-982af76b9d93",
+   "title": "SAS language",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [],
+   "description": "The techniques and principles of software development, such as analysis, algorithms, coding, testing and compiling of programming paradigms in SAS language.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/04f1b938-d4d4-4cb1-a863-982af76b9d93&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/52cf3037-ab53-4806-85ed-7fd21ea7f6a1",
+   "title": "Groovy",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [],
+   "description": "The techniques and principles of software development, such as analysis, algorithms, coding, testing and compiling of programming paradigms in Groovy.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/52cf3037-ab53-4806-85ed-7fd21ea7f6a1&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/13bdd41a-2a18-441f-96db-41252c519413",
+   "title": "Visual Studio .NET",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "dot net"
+   ],
+   "description": "The techniques and principles of software development, such as analysis, algorithms, coding, testing and compiling of programming paradigms in Visual Basic.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/13bdd41a-2a18-441f-96db-41252c519413&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/f049d050-12da-4e40-813a-2b5eb6df6b51",
+   "title": "Internet of Things",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "Pervasive systems",
+    "Ubiquitous computing",
+    "smart devices",
+    "Information appliances",
+    "IoT"
+   ],
+   "description": "The general principles, categories, requirements, limitations and vulnerabilities of smart connected devices (most of them with intended internet connectivity).",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/f049d050-12da-4e40-813a-2b5eb6df6b51&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/ed8de897-adbe-4f0e-b4d2-534953e64c72",
+   "title": "integrate system components",
+   "relation": "optional",
+   "skill_type": "skill",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "assemble system",
+    "setup system"
+   ],
+   "description": "Select and use integration techniques and tools to plan and implement integration of hardware and software modules and components in a system. Apply specific testing techniques to ensure integrity during system integration.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/ed8de897-adbe-4f0e-b4d2-534953e64c72&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/d31fab87-2a7d-485c-b699-2901ca294b15",
+   "title": "use functional programming",
+   "relation": "optional",
+   "skill_type": "skill",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [],
+   "description": "Utilise specialised ICT tools to create computer code which treats computation as the evaluation of mathematical functions and seeks to avoid state and mutable data. Use programming languages which support this method such as LISP, PROLOG and Haskell.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/d31fab87-2a7d-485c-b699-2901ca294b15&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/449d119b-2d66-43a9-9230-7d27f16afbb6",
+   "title": "Xcode",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "Xcode 7",
+    "Xcode 6",
+    "Xcode 5",
+    "Xcode 4",
+    "Xcode IDE"
+   ],
+   "description": "The computer program Xcode is a suite of software development tools for writing programs, such as compiler, debugger, code editor, code highlights, packaged in a unified user interface. It is developed by the software company Apple.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/449d119b-2d66-43a9-9230-7d27f16afbb6&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/0d168770-4d9c-4096-b048-a6577818d306",
+   "title": "Apache Maven",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "Maven"
+   ],
+   "description": "The tool Apache Maven is a software program to perform configuration identification, control, status accounting and audit of software during its development and maintenance.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/0d168770-4d9c-4096-b048-a6577818d306&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/034c29fa-c3ba-45ea-b8f3-bf8e3705e386",
+   "title": "Erlang",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [],
+   "description": "The techniques and principles of software development, such as analysis, algorithms, coding, testing and compiling of programming paradigms in Erlang.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/034c29fa-c3ba-45ea-b8f3-bf8e3705e386&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/b4dc6e4f-dc7d-445f-8ce2-d7b9d225e282",
+   "title": "AJAX",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "Asynchronous Javascript and XML"
+   ],
+   "description": "The techniques and principles of software development, such as analysis, algorithms, coding, testing and compiling of programming paradigms in AJAX.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/b4dc6e4f-dc7d-445f-8ce2-d7b9d225e282&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/69f0167e-75d9-46cf-847f-72a592880ebb",
+   "title": "STAF",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [],
+   "description": "The tool STAF is a software program to perform configuration identification, control, status accounting and audit.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/69f0167e-75d9-46cf-847f-72a592880ebb&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/9973a5a2-7822-4161-99e9-95c781eb63f8",
+   "title": "Objective-C",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "Smalltalk and C",
+    "Objective-C 2.0",
+    "Objective C++",
+    "Obj-C",
+    "Object-C"
+   ],
+   "description": "The techniques and principles of software development, such as analysis, algorithms, coding, testing and compiling of programming paradigms in Objective-C.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/9973a5a2-7822-4161-99e9-95c781eb63f8&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/993b1e23-f2de-4bd8-b33f-f86dde1c8e9d",
+   "title": "CoffeeScript",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [],
+   "description": "The techniques and principles of software development, such as analysis, algorithms, coding, testing and compiling of programming paradigms in CoffeeScript.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/993b1e23-f2de-4bd8-b33f-f86dde1c8e9d&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/8369ede5-4200-4a44-be2e-bc60ef959259",
+   "title": "Microsoft Visual C++",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "MS Visual C++",
+    "VC++",
+    "Visual C++",
+    "MSVC"
+   ],
+   "description": "The computer program Visual C++ is a suite of software development tools for writing programs, such as compiler, debugger, code editor, code highlights, packaged in a unified user interface. It is developed by the software company Microsoft.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/8369ede5-4200-4a44-be2e-bc60ef959259&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/020918ef-4b55-47c1-8430-ab7b8f6a7377",
+   "title": "migrate existing data",
+   "relation": "optional",
+   "skill_type": "skill",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [],
+   "description": "Apply migration and conversion methods for existing data, in order to transfer or convert data between formats, storage or computer systems.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/020918ef-4b55-47c1-8430-ab7b8f6a7377&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/def007fa-5fed-4a5f-91a2-b0d7e3db1be1",
+   "title": "COBOL",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [],
+   "description": "The techniques and principles of software development, such as analysis, algorithms, coding, testing and compiling of programming paradigms in COBOL.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/def007fa-5fed-4a5f-91a2-b0d7e3db1be1&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/b633eb55-8f1f-4ae6-ab4c-2022ffe2cb7f",
+   "title": "C++",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [],
+   "description": "The techniques and principles of software development, such as analysis, algorithms, coding, testing and compiling of programming paradigms in C++.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/b633eb55-8f1f-4ae6-ab4c-2022ffe2cb7f&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/eb0e5615-1575-4a86-a1a2-7d39595033c5",
+   "title": "ABAP",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [],
+   "description": "The techniques and principles of software development, such as analysis, algorithms, coding, testing and compiling of programming paradigms in ABAP.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/eb0e5615-1575-4a86-a1a2-7d39595033c5&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/c7451027-8249-405a-bb1b-342ff0f3fb3b",
+   "title": "Salt (tools for software configuration management)",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [],
+   "description": "The tool Salt is a software program to perform configuration identification, control, status accounting and audit.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/c7451027-8249-405a-bb1b-342ff0f3fb3b&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/dcdd5ddf-82a6-4ac3-8edc-d4b23cae9a88",
+   "title": "VBScript",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [],
+   "description": "The techniques and principles of software development, such as analysis, algorithms, coding, testing and compiling of programming paradigms in VBScript.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/dcdd5ddf-82a6-4ac3-8edc-d4b23cae9a88&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/7814e88f-c133-4c3b-b27f-857afa145d42",
+   "title": "ICT security legislation",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "legal aspects of computing",
+    "cyber-security regulation",
+    "network and information security legislation",
+    "ICT law"
+   ],
+   "description": "The set of legislative rules that safeguards information technology, ICT networks and computer systems and legal consequences which result from their misuse. Regulated measures include firewalls, intrusion detection, anti-virus software and encryption.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/7814e88f-c133-4c3b-b27f-857afa145d42&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/25b291b5-8245-4d9d-b391-86a8a31d7109",
+   "title": "use concurrent programming",
+   "relation": "optional",
+   "skill_type": "skill",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "use parallel computing",
+    "parallel computing"
+   ],
+   "description": "Utilise specialised ICT tools to create programs that can execute concurrent operations by splitting programs into parallel processes and, once computed, combining the outcomes together.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/25b291b5-8245-4d9d-b391-86a8a31d7109&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/ccd0a1d9-afda-43d9-b901-96344886e14d",
+   "title": "Python (computer programming)",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "Python3000",
+    "Python prog",
+    "Python2",
+    "Python 3k",
+    "Py3K",
+    "Python3",
+    "Pyston"
+   ],
+   "description": "The techniques and principles of software development, such as analysis, algorithms, coding, testing and compiling of programming paradigms in Python.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/ccd0a1d9-afda-43d9-b901-96344886e14d&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/0ccdfe98-f845-4598-84a1-3dca66e9d9a3",
+   "title": "Ruby (computer programming)",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "Ruby lang",
+    "Ruby-gnome2",
+    "Ruby prog"
+   ],
+   "description": "The techniques and principles of software development, such as analysis, algorithms, coding, testing and compiling of programming paradigms in Ruby.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/0ccdfe98-f845-4598-84a1-3dca66e9d9a3&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/e8b89eb6-51e8-4c3a-babb-88b2e110376b",
+   "title": "Pascal (computer programming)",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [],
+   "description": "The techniques and principles of software development, such as analysis, algorithms, coding, testing and compiling of programming paradigms in Pascal.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/e8b89eb6-51e8-4c3a-babb-88b2e110376b&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/bb99af26-71ff-4dca-bde7-1eb1f6194426",
+   "title": "SAP R3",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "SAP S/4 HANA",
+    "SAP R/2",
+    "SAP ERP 6.0: Enhancement Packages",
+    "SAP R/1",
+    "SAP ERP",
+    "SAP R/3 Enterprise Central Component",
+    "SAP R/3 Enterprise Edition",
+    "SAP R/3"
+   ],
+   "description": "The techniques and principles of software development, such as analysis, algorithms, coding, testing and compiling of programming paradigms in SAP R3.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/bb99af26-71ff-4dca-bde7-1eb1f6194426&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/f47a1998-0beb-43be-9f46-380aa4d183da",
+   "title": "Jenkins (tools for software configuration management)",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "Jenkins CI",
+    "Jenkins Continuous Integration server"
+   ],
+   "description": "The tool Jenkins is a software program to perform configuration identification, control, status accounting and audit of software during its development and maintenance.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/f47a1998-0beb-43be-9f46-380aa4d183da&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/7d10fcb2-b368-48ab-996b-7c9fafcf68ed",
+   "title": "use automatic programming",
+   "relation": "optional",
+   "skill_type": "skill",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "use visual programming"
+   ],
+   "description": "Utilise specialised software tools to generate computer code from specifications, such as diagrams, structured informations or other means of describing functionality.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/7d10fcb2-b368-48ab-996b-7c9fafcf68ed&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/be80acfc-b6f2-4411-9b8d-b19d9cd2556a",
+   "title": "Swift (computer programming)",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [],
+   "description": "The techniques and principles of software development, such as analysis, algorithms, coding, testing and compiling of programming paradigms in Swift.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/be80acfc-b6f2-4411-9b8d-b19d9cd2556a&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/f5308e60-d763-4ead-be95-88c96fb3e02b",
+   "title": "adapt to changes in technological development plans",
+   "relation": "optional",
+   "skill_type": "skill",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [],
+   "description": "Modify the current design and development activities of technological projects to meet changes in requests or strategies. Ensure that the organisation's or client's needs are met and that any sudden requests which were not previously planned are implemented.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/f5308e60-d763-4ead-be95-88c96fb3e02b&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/5be3d306-6cf1-4b49-aa1d-01651dd4ba4c",
+   "title": "object-oriented modelling",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "object-oriented paradigm"
+   ],
+   "description": "The object-oriented paradigm, which is based on classes, objects, methods and interfaces and their application in software design and analysis, programming organisation and techniques.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/5be3d306-6cf1-4b49-aa1d-01651dd4ba4c&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/6417a4cc-6f61-4459-a114-761a7fa0279d",
+   "title": "Puppet (tools for software configuration management)",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [],
+   "description": "The tool Puppet is a software program to perform configuration identification, control, status accounting and audit.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/6417a4cc-6f61-4459-a114-761a7fa0279d&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/867137fb-ff1b-4ca3-99f3-cb6969aa2c68",
+   "title": "TypeScript",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [],
+   "description": "The techniques and principles of software development, such as analysis, algorithms, coding, testing and compiling of programming paradigms in TypeScript.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/867137fb-ff1b-4ca3-99f3-cb6969aa2c68&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/000f1d3d-220f-4789-9c0a-cc742521fb02",
+   "title": "Haskell",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [],
+   "description": "The techniques and principles of software development, such as analysis, algorithms, coding, testing and compiling of programming paradigms in Haskell.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/000f1d3d-220f-4789-9c0a-cc742521fb02&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/42ed3bfb-1a01-4c8b-9758-fc6438865734",
+   "title": "Smalltalk (computer programming)",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [],
+   "description": "The techniques and principles of software development, such as analysis, algorithms, coding, testing and compiling of programming paradigms in Smalltalk.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/42ed3bfb-1a01-4c8b-9758-fc6438865734&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/6b6a9252-2ed7-4862-a02f-1578f4a532ea",
+   "title": "Eclipse (integrated development environment software)",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "Eclipse IDE"
+   ],
+   "description": "The computer program Eclipse is a suite of software development tools for writing programs, such as compiler, debugger, code editor, code highlights, packaged in a unified user interface. It is developed by the Eclipse Foundation.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/6b6a9252-2ed7-4862-a02f-1578f4a532ea&language=en"
+  }
+ ]
+}

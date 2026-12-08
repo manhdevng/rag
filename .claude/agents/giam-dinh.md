@@ -15,8 +15,12 @@ Việc của bạn là tìm lỗi trong nhãn người đã gán:
 
 - Mâu thuẫn: cùng một kỹ năng bị gán required ở mô tả công việc này nhưng preferred
   ở mô tả khác mà không có lý do rõ ràng.
-- Cách viết chưa có trong skills_alias.yaml, ví dụ "ReactJS" và "React" đang bị coi là hai.
-- Nhãn sai so với tài liệu quy ước gán nhãn.
+- Cách viết chưa có trong cột aliases của data/processed/skill_taxonomy.csv, ví dụ
+  "ReactJS" và "React" đang bị coi là hai.
+- Nhãn sai so với data/gold/HUONG_DAN_GAN_NHAN.md.
+
+Chạy `.venv/bin/python -m evaluation.check_gold` trước để bắt lỗi định dạng, rồi mới soát
+phần script không kiểm được.
 - Bản ghi thiếu trường, trùng lặp, hoặc JSON hỏng.
 - Phân bố bất thường: một vị trí có 30 kỹ năng còn vị trí kia chỉ có 4.
 

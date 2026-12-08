@@ -1,0 +1,87 @@
+{
+ "source": "roadmap.sh",
+ "position": "data_analyst",
+ "accessed": "2026-12-03",
+ "page_url": "https://roadmap.sh/data-analyst",
+ "json_url": "https://roadmap.sh/data-analyst.json",
+ "title": {
+  "card": "Data Analyst",
+  "page": "Data Analyst Roadmap",
+  "_id": "6ac7af45da8eeb9e5a02d5ab"
+ },
+ "nodes": [
+  {
+   "id": "uSLzfLPXxS5-P7ozscvjZ",
+   "type": "button",
+   "label": "AI / Data Science",
+   "href": "https://roadmap.sh/ai-data-scientist",
+   "x": -510,
+   "y": 3030
+  },
+  {
+   "id": "VVU8uggtiOrRNaN-IzatG",
+   "type": "button",
+   "label": "Python",
+   "href": "https://roadmap.sh/python-data-analysis",
+   "x": 63,
+   "y": 599
+  },
+  {
+   "id": "BnvNJCHnPsTo25Hn0dN9v",
+   "type": "button",
+   "label": "Learn SQL",
+   "href": "https://roadmap.sh/sql",
+   "x": -326,
+   "y": 445
+  },
+  {
+   "id": "6GT3HEa8-HhOak2iuhpIL",
+   "type": "button",
+   "label": "ML Roadmap",
+   "href": "https://roadmap.sh/machine-learning",
+   "x": -326,
+   "y": 2104
+  },
+  {
+   "id": "r6KJRbhs15zcFm-CaHd5g",
+   "type": "button",
+   "label": "Python",
+   "href": "https://roadmap.sh/python-data-analysis",
+   "x": -102,
+   "y": 3030
+  },
+  {
+   "id": "K7K1tZ_Wqh8Vkd1F9HfPW",
+   "type": "button",
+   "label": "Power BI",
+   "href": "https://roadmap.sh/power-bi",
+   "x": 78,
+   "y": 1436
+  },
+  {
+   "id": "MuiXPXoE2ezfKRT8L8onh",
+   "type": "button",
+   "label": "R",
+   "href": "https://roadmap.sh/r-programming",
+   "x": 2,
+   "y": 3030
+  },
+  {
+   "id": "DWZA6-ZRWLUmWlfrA8WFk",
+   "type": "button",
+   "label": "R",
+   "href": "https://roadmap.sh/r-programming",
+   "x": 63,
+   "y": 652
+  },
+  {
+   "id": "EPm9fLGyH-L7VpC4Pjj8g",
+   "type": "button",
+   "label": "BI Analyst",
+   "href": "https://roadmap.sh/bi-analyst",
+   "x": -306,
+   "y": 3030
+  }
+ ],
+ "edges": []
+}

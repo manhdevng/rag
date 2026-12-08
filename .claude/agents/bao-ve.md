@@ -14,6 +14,12 @@ Kiểm tra theo đúng thứ tự:
    file .streamlit/secrets.toml, khóa dán nhầm trong notebook hoặc trong chú thích.
 3. Tìm dữ liệu cá nhân: file trong data/raw/cv/, tên người thật, email, số điện thoại
    nằm trong code, trong dữ liệu mẫu hay trong notebook.
+   data/raw/cv_persona/ ĐƯỢC commit vì chứa CV hư cấu (ADR 0001 mục 3.2), nhưng phải
+   mở từng PDF sắp commit, đọc văn bản (ví dụ bằng PyMuPDF) và xác nhận: không có ảnh
+   chân dung người thật; email, số điện thoại không trông như của người thật (ưu tiên
+   tên miền example.com, số điện thoại dạng 0900000xxx); không có tên công ty hay trường
+   kèm thông tin đủ để nhận ra một người cụ thể. Nghi ngờ thì DỪNG và hỏi người dùng.
+   Mọi PDF CV nằm ngoài hai thư mục trên đều là dấu hiệu lọt dữ liệu.
 4. Kiểm tra .gitignore có đủ các dòng: .venv/ .env __pycache__/ data/raw/cv/
    data/kb/chroma/ .streamlit/secrets.toml
 5. Kiểm tra .env.example có tồn tại và không chứa giá trị thật.

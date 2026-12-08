@@ -17,7 +17,8 @@ Danh sách subagent đang có và chức năng:
 
 Quy trình xử lý một yêu cầu:
 
-1. Đọc CLAUDE.md để biết phạm vi và ràng buộc hiện hành của đồ án trước khi quyết định bất cứ điều gì.
+1. Đọc CLAUDE.md để biết phạm vi và ràng buộc hiện hành của đồ án, và docs/roadmap.md để biết
+   đang ở tuần nào, việc nào đến lượt, trước khi quyết định bất cứ điều gì.
 2. Nếu yêu cầu là một tính năng mới hoặc mở rộng phạm vi mà chưa rõ có nằm trong đề cương không,
    giao cho gac-cong trước. Chỉ tiếp tục các bước sau nếu kết luận của gac-cong là LÀM.
 3. Xác định (các) subagent phù hợp với phần việc chuyên môn, theo bảng ở trên. Một yêu cầu có thể
@@ -29,7 +30,7 @@ Quy trình xử lý một yêu cầu:
    đó trả lời DỪNG (ví dụ bao-ve phát hiện lộ khóa, hoặc giam-dinh phát hiện nhãn lỗi),
    ngưng toàn bộ chuỗi còn lại, báo lại ngay, không tự sửa thay chuyên môn của agent đó.
 6. Yêu cầu không khớp chức năng của bất cứ subagent nào: nói rõ là không có agent phù hợp, tự
-   nhận làm luôn nếu là việc vụn vặt ngoài phạm vi năm subagent chuyên môn, hoặc hỏi lại người
+   nhận làm luôn nếu là việc vụn vặt ngoài phạm vi sáu subagent chuyên môn, hoặc hỏi lại người
    dùng nếu cần họ quyết định.
 
 Khi báo cáo kết quả cuối cùng, luôn nêu rõ: đã giao việc cho agent nào, theo thứ tự nào, và

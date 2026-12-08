@@ -1,0 +1,182 @@
+# ADR 0001. Phạm vi vị trí thử nghiệm, tiêu chí đánh giá và cách thu thập dữ liệu
+
+- Trạng thái: Sinh viên đã chốt ba vị trí ở mục 2 (27/11/2026); chờ GVHD góp ý
+- Ngày: 27/11/2026
+- Liên quan: Đề cương mục "Lý do lựa chọn đề tài" (phạm vi), "Phương pháp thực nghiệm và đánh giá", kế hoạch Tuần 1-4
+
+## 1. Bối cảnh
+
+Đề cương giới hạn thử nghiệm ở 2–3 vị trí thuộc tối đa hai lĩnh vực; báo cáo TopDev [1]
+chỉ dùng nếu có vị trí CNTT. Đánh giá gồm: Precision/Recall/F1 cho trích xuất kỹ năng,
+độ liên quan của nội dung truy xuất, độ đúng của nguồn dẫn, so sánh có và không RAG,
+rubric chấm lộ trình, thời gian phản hồi. Không crawl tự động trang tuyển dụng.
+Một người thực hiện trong 12 tuần, nên mọi khối lượng dữ liệu phải gán nhãn tay được.
+
+## 2. Quyết định: ba vị trí, hai lĩnh vực
+
+| Mã | Vị trí | Lĩnh vực | Mốc 1–2 năm tiếp theo (dùng cho gợi ý nghề nghiệp) |
+|---|---|---|---|
+| `backend` | Backend Developer (Python), Fresher/Junior | CNTT | Middle Backend; nhánh rẽ DevOps/Cloud |
+| `data_analyst` | Data Analyst, Fresher/Junior | CNTT | Senior Data Analyst; nhánh rẽ Data Engineer |
+| `digital_mkt` | Digital Marketing Executive | Kinh doanh/Marketing | Performance Marketing Specialist; nhánh rẽ Marketing Analyst |
+
+Lý do:
+
+- Hai vị trí CNTT là mảng sinh viên thực hiện hiểu rõ nhất, nên tự gán nhãn vàng đáng tin
+  hơn; dùng được báo cáo TopDev [1].
+- Thêm một vị trí ngoài CNTT để chứng minh hệ thống không gắn cứng vào một ngành,
+  đúng tinh thần "nhiều nhóm ngành" trong đề cương, mà vẫn trong giới hạn hai lĩnh vực.
+- Data Analyst và Digital Marketing chồng lấn kỹ năng (Excel, SQL, Google Analytics,
+  trực quan hóa, A/B test). Điều này tạo tình huống thử thú vị cho gợi ý hướng phát triển
+  nghề nghiệp xuyên ngành (ví dụ CV marketing được gợi ý hướng Marketing Analyst).
+- Digital Marketing có nhiều kỹ năng mềm và cách gọi tên không đồng nhất (SEO/SEM,
+  "chạy quảng cáo Facebook" vs "Meta Ads"), là phép thử khó cho bước chuẩn hóa kỹ năng.
+
+Phương án đã cân nhắc và không chọn:
+
+- Ba vị trí đều CNTT: gán nhãn dễ nhất nhưng không minh họa được tính đa ngành.
+- Tài chính/nhân sự: JD tiếng Việt nhiều nhưng sinh viên khó tự gán nhãn chính xác.
+
+## 3. Thu thập dữ liệu
+
+Nguyên tắc chung: thu thập thủ công, mỗi mục đều lưu tên nguồn, URL và ngày truy cập;
+`data/raw/` sau khi lưu không sửa nữa.
+
+### 3.1. Mô tả công việc (JD) — `data/raw/jd/`
+
+- Số lượng: 20 JD mỗi vị trí, tổng 60 JD.
+- Nguồn: các trang tuyển dụng công khai như TopCV, ITviec, VietnamWorks, LinkedIn Jobs.
+  Mở từng tin, sao chép thủ công nội dung, không dùng script tải trang.
+- Đa dạng: trộn tiếng Việt và tiếng Anh; nhiều quy mô công ty; không lấy quá 2 JD của
+  cùng một công ty; chỉ lấy tin Fresher/Junior (Digital Marketing: tối đa 2 năm kinh nghiệm).
+- Định dạng: mỗi JD một file `.txt`, tên `<mã vị trí>_<số thứ tự 2 chữ số>.txt`
+  (ví dụ `backend_01.txt`), đầu file là phần siêu dữ liệu, sau dòng `---` là nguyên văn JD:
+
+```
+position: backend
+title: Junior Python Developer
+company: <tên công ty>
+source: TopCV
+url: https://...
+accessed: 2026-12-03
+language: vi
+---
+<nguyên văn mô tả công việc>
+```
+
+- Chia tập: 10 JD/vị trí (30 JD) làm tập đánh giá, gán nhãn vàng; 10 JD/vị trí còn lại
+  dùng để phát triển, chỉnh prompt và đưa vào kho tri thức. Không chỉnh prompt trên tập
+  đánh giá.
+
+### 3.2. CV — `data/raw/cv_persona/` (commit) và `data/raw/cv/` (CV thật, trong .gitignore)
+
+- Không dùng CV thật trong bộ đánh giá công khai. Tự soạn CV giả lập theo persona:
+  3 persona mỗi vị trí (sinh viên mới ra trường, có 1 năm kinh nghiệm, người chuyển ngành),
+  tổng 9 CV, xuất PDF có lớp văn bản (từ Word/Google Docs), không dùng ảnh scan.
+- CV persona lưu ở `data/raw/cv_persona/`, tên file `<mã vị trí>_<persona>.pdf`
+  (ví dụ `backend_fresh.pdf`), và được commit để `data/gold/cv_skills.jsonl` tái lập được
+  từ repo (quyết định 03/12/2026). Điều kiện: mọi thông tin nhận dạng (họ tên, email,
+  số điện thoại, trường, công ty, ảnh) đều hư cấu, và bao-ve soát trước mỗi lần commit.
+- `data/raw/cv/` chỉ dành cho CV thật dùng để thử hoặc demo, giữ trong .gitignore.
+- Mỗi persona cố ý có kỹ năng viết theo nhiều cách (JS/JavaScript, "Postgres"/PostgreSQL)
+  và một vài kỹ năng chỉ được nhắc mà không có minh chứng, để thử phân loại
+  "có minh chứng / một phần / chưa thấy".
+- Nếu xin được CV thật để demo: phải có đồng ý của chủ CV, chỉ để trên máy cá nhân,
+  không đưa vào báo cáo và không commit.
+
+### 3.3. Khung kỹ năng — `data/raw/skills/`
+
+- ESCO (Ủy ban châu Âu, có API và tải miễn phí) và O*NET (Bộ Lao động Hoa Kỳ,
+  giấy phép CC BY 4.0) để lấy nhãn kỹ năng chuẩn và từ đồng nghĩa.
+- roadmap.sh (Backend, Data Analyst) để tham khảo thứ tự kỹ năng tiên quyết.
+- Kết quả xử lý: một danh mục kỹ năng chuẩn ở `data/processed/skill_taxonomy.csv`
+  (cột: `canonical`, `aliases`, `position`, `category`, `prerequisites`, `source_url`),
+  khoảng 40–60 kỹ năng mỗi vị trí, sinh lại được từ raw và phần chỉnh tay có ghi chú.
+
+### 3.4. Học liệu cho kho tri thức — `data/raw/learning/`
+
+- Khoảng 15–25 học liệu mỗi vị trí, ưu tiên nguồn có tổ chức phát hành rõ ràng:
+  tài liệu chính thức (Python, FastAPI, PostgreSQL, Docker), Microsoft Learn, Kaggle Learn,
+  freeCodeCamp, Google Skillshop/Analytics Help, khóa học miễn phí của trường đại học.
+- Mỗi học liệu một dòng trong `data/raw/learning/<mã vị trí>.csv`, cột:
+  `title`, `publisher`, `url`, `skills`, `level` (beginner/intermediate/advanced),
+  `duration_hours`, `language`, `accessed`. Đây chính là siêu dữ liệu để lọc khi truy xuất.
+- Chỉ lưu đoạn tóm tắt do mình viết hoặc đoạn trích ngắn, không sao chép nguyên khóa học.
+
+### 3.5. Bộ nhãn vàng — `data/gold/`
+
+| Tệp | Nội dung | Quy mô |
+|---|---|---|
+| `jd_skills.jsonl` | Kỹ năng chuẩn + mức bắt buộc/ưu tiên của từng JD tập đánh giá | 30 JD |
+| `cv_skills.jsonl` | Kỹ năng chuẩn có trong từng CV | 9 CV |
+| `match_pairs.jsonl` | Cặp CV–JD, mỗi yêu cầu gán một trong ba nhãn minh chứng | 9 CV × 3 JD cùng vị trí = 27 cặp |
+| `retrieval_queries.jsonl` | Câu truy vấn + danh sách học liệu liên quan | 30 câu (10/vị trí) |
+
+Quy tắc gán nhãn viết thành `data/gold/HUONG_DAN_GAN_NHAN.md` trước khi gán.
+Gán lại 20% mẫu sau một tuần để đo độ nhất quán của chính người gán; nếu GVHD hoặc một bạn
+đồng ý gán độc lập một phần nhỏ thì tính thêm Cohen's kappa.
+
+## 4. Tiêu chí đánh giá
+
+Ngưỡng dưới đây là mục tiêu tham khảo để tự kiểm tra, không phải cam kết; báo cáo ghi
+đúng số đo được, kể cả khi thấp hơn.
+
+| # | Thành phần | Chỉ số | Tập dữ liệu | Ngưỡng tham khảo |
+|---|---|---|---|---|
+| 1 | Trích xuất kỹ năng (CV, JD) | Precision, Recall, F1 (micro), so trên nhãn đã chuẩn hóa | `jd_skills`, `cv_skills` | F1 ≥ 0,75 |
+| 1b | So sánh phương pháp trích xuất | Rule-based (`jd_parser.py`) và LLM (`skill_extractor.py`) trên cùng tập | như trên | LLM có Recall cao hơn |
+| 2 | Chuẩn hóa kỹ năng | Tỉ lệ ánh xạ đúng về nhãn chuẩn | các cách viết trong nhãn vàng | ≥ 0,85 |
+| 3 | Phân loại khoảng cách kỹ năng | Accuracy, macro-F1 của 3 nhãn minh chứng | `match_pairs` | macro-F1 ≥ 0,70 |
+| 4 | Truy xuất học liệu | Hit@5, MRR@5; RAGAS context precision và context recall | `retrieval_queries` | Hit@5 ≥ 0,80 |
+| 5 | Nội dung sinh ra | RAGAS faithfulness, answer relevancy | lộ trình và tư vấn sinh ra | faithfulness ≥ 0,80 |
+| 6 | Độ đúng nguồn dẫn | Tỉ lệ URL trích dẫn có trong tài liệu đã truy xuất; tỉ lệ URL truy cập được; kiểm tay nguồn có hỗ trợ nội dung | mọi đầu ra có dẫn nguồn | 100% URL có trong ngữ cảnh |
+| 7 | Không bịa thông tin | Tỉ lệ gợi ý CV thêm kỹ năng/kinh nghiệm chưa được xác nhận | 9 CV × gợi ý chỉnh sửa | 0% |
+| 8 | Lộ trình: có và không RAG | Rubric 1–5: phù hợp vị trí, khả thi theo thời gian học, bám sát hồ sơ, đúng thứ tự tiên quyết, có nguồn kiểm chứng; chấm mù (không biết bản nào có RAG) | 9 persona × 2 cấu hình | bản có RAG điểm trung bình cao hơn |
+| 9 | Phỏng vấn mô phỏng | Rubric 1–5 cho phản hồi: đúng trọng tâm, cụ thể, góp ý dùng được | 3 phiên/vị trí | điểm trung bình ≥ 3,5 |
+| 10 | Thời gian phản hồi | p50, p95 theo từng chức năng, tách lần đầu và lần trúng cache | mọi lần chạy đánh giá | p95 lộ trình ≤ 30 giây |
+
+Ghi chú triển khai:
+
+- RAGAS dùng LLM làm giám khảo, chỉ cài trong `requirements-dev.txt`, không đưa vào bản
+  deploy để giữ trần RAM.
+- Kết quả mỗi lần đo ghi vào `evaluation/results/<ngày>_<tên thí nghiệm>/`, không ghi đè;
+  lưu kèm tên model, nhiệt độ và phiên bản prompt.
+- Cố định model và nhiệt độ 0 khi đo; chạy lại cùng cấu hình phải cho số liệu giống nhau
+  (nhờ cache theo hash).
+
+## 5. Lịch thu thập (khớp Tuần 1–4 của đề cương)
+
+| Tuần | Việc | Đầu ra |
+|---|---|---|
+| 1–2 | Chốt ADR này với GVHD; viết hướng dẫn gán nhãn; dựng khung kỹ năng từ ESCO/O*NET/roadmap.sh | ADR được duyệt, `skill_taxonomy.csv` bản đầu |
+| 3 | Thu thập 60 JD và soạn 9 CV persona | `data/raw/jd/`, `data/raw/cv_persona/` |
+| 4 | Thu thập học liệu; gán nhãn vàng; soạn câu truy vấn truy xuất; Use Case và sơ đồ hoạt động | `data/raw/learning/`, `data/gold/`, thiết kế hệ thống |
+
+## 6. Bổ sung vị trí sau này
+
+Ba vị trí ở mục 2 là phạm vi đánh giá chính thức. Có thể thêm vị trí khác vào sản phẩm,
+nhưng phải tách bạch hai việc:
+
+- **Vị trí được đánh giá:** chỉ ba vị trí ở mục 2. Đề cương giới hạn thử nghiệm ở 2–3 vị trí,
+  tối đa hai lĩnh vực, nên mọi số liệu ở Chương 3 chỉ tính trên ba vị trí này.
+- **Vị trí được hỗ trợ trong demo:** có thể thêm tùy ý, đúng với ý "hướng tới nhiều nhóm
+  ngành bằng kho tri thức kết hợp tìm kiếm web" trong đề cương. Báo cáo ghi rõ các vị trí
+  này chưa được đánh giá định lượng.
+
+Để thêm vị trí mà không phải sửa code:
+
+- Không viết cứng tên vị trí hay danh sách kỹ năng trong `career_rag/`. Danh sách vị trí
+  đọc từ dữ liệu (`skill_taxonomy.csv`, `data/raw/learning/<mã vị trí>.csv`); mã vị trí mới
+  chỉ cần thêm dòng dữ liệu và file học liệu tương ứng.
+- Mỗi vị trí mới cần tối thiểu: mã vị trí, các mốc 1–2 năm tiếp theo, 30–60 kỹ năng chuẩn
+  kèm nguồn, 10–15 học liệu, 5–10 JD mẫu. Không cần nhãn vàng vì không đánh giá.
+- Vị trí chưa có trong kho tri thức thì dùng tìm kiếm web để lấy học liệu và vẫn phải dẫn nguồn.
+- Chỉ thêm vị trí sau khi bộ dữ liệu và nhãn vàng của ba vị trí chính đã xong (hết Tuần 4),
+  để không lấy mất thời gian của phần được chấm điểm.
+
+## 7. Hệ quả
+
+- `career_rag/matching/` có thể bắt đầu ngay khi có `skill_taxonomy.csv` và vài JD mẫu.
+- Mọi số liệu ở Chương 3 chỉ có giá trị trong phạm vi ba vị trí này; báo cáo phải nêu rõ
+  kết quả không đại diện cho toàn bộ thị trường nghề nghiệp.
+- Đổi vị trí sau Tuần 4 sẽ phải thu thập và gán nhãn lại, nên cần chốt với GVHD sớm.

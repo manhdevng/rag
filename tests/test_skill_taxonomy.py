@@ -1,0 +1,262 @@
+"""Test cho scripts/make_skill_candidates.py và scripts/build_skill_taxonomy.py.
+
+Chạy offline: dữ liệu nguồn và quyết định keep trong test là dữ liệu giả lập viết tay,
+không phải quyết định thật của sinh viên.
+"""
+from __future__ import annotations
+
+import csv
+import json
+
+from evaluation import check_gold
+from scripts import build_skill_taxonomy as build_mod
+from scripts import make_skill_candidates as make_mod
+from scripts.fetch_skill_sources import parse_onet_flags
+from scripts.skill_taxonomy_common import REVIEW_COLUMNS, TAXONOMY_COLUMNS
+
+
+def review_row(position, name, keep="", **extra):
+    row = {c: "" for c in REVIEW_COLUMNS}
+    row.update(position=position, canonical_proposed=name, keep=keep, category="cong_cu",
+               source_url=f"https://example.org/{name}")
+    row.update(extra)
+    return row
+
+
+def run_build(review, overrides=(), additions=(), strict=False):
+    return build_mod.build(list(review), list(overrides), list(additions), strict=strict)
+
+
+def by_name(result):
+    return {row["canonical"]: row for row in result.rows}
+
+
+# ---------- build_skill_taxonomy ----------
+
+def test_only_keep_yes_is_included_and_pending_is_warning():
+    result = run_build([
+        review_row("backend", "Git", "yes"),
+        review_row("backend", "COBOL", "no"),
+        review_row("backend", "Perl", ""),
+    ])
+    assert not result.errors
+    assert list(by_name(result)) == ["Git"]
+    assert result.pending == 1 and result.warnings
+
+
+def test_strict_turns_pending_into_error():
+    result = run_build([review_row("backend", "Git", "yes"), review_row("backend", "Perl")], strict=True)
+    assert any("chưa duyệt" in e for e in result.errors)
+
+
+def test_unknown_keep_value_is_error():
+    result = run_build([review_row("backend", "Git", "maybe")])
+    assert any("keep" in e for e in result.errors)
+
+
+def test_same_skill_in_two_positions_becomes_one_row():
+    result = run_build([
+        review_row("backend", "SQL", "yes", category="ngon_ngu_lap_trinh", aliases_proposed="T-SQL"),
+        review_row("data_analyst", "SQL", "Yes", category="ngon_ngu_lap_trinh",
+                   source_url="https://example.org/onet"),
+    ])
+    assert not result.errors
+    row = by_name(result)["SQL"]
+    assert row["position"] == "backend;data_analyst"
+    assert row["source_url"] == "https://example.org/SQL;https://example.org/onet"
+
+
+def test_alias_shared_by_two_canonicals_is_error():
+    result = run_build([
+        review_row("backend", "PostgreSQL", "yes", aliases_proposed="Postgres"),
+        review_row("backend", "MySQL", "yes", aliases_proposed="postgres"),
+    ])
+    assert any("alias 'postgres'" in e for e in result.errors)
+
+
+def test_alias_equal_to_other_canonical_is_error():
+    result = run_build([
+        review_row("backend", "Excel", "yes", aliases_proposed="Google Sheets"),
+        review_row("backend", "Google Sheets", "yes"),
+    ])
+    assert any("trùng canonical" in e for e in result.errors)
+
+
+def test_case_only_duplicate_canonical_is_error():
+    result = run_build([review_row("backend", "Statistics", "yes"),
+                        review_row("data_analyst", "statistics", "yes")])
+    assert any("hoa thường" in e for e in result.errors)
+
+
+def test_missing_prerequisite_is_error_until_cleared_by_override():
+    review = [review_row("backend", "PostgreSQL", "yes", prerequisites="Relational Databases"),
+              review_row("backend", "Relational Databases", "no")]
+    assert any("tiên quyết 'Relational Databases'" in e for e in run_build(review).errors)
+    cleared = run_build(review, overrides=[{"canonical_proposed": "PostgreSQL", "prerequisites": "-"}])
+    assert not cleared.errors
+    assert by_name(cleared)["PostgreSQL"]["prerequisites"] == ""
+
+
+def test_override_renames_merges_and_follows_prerequisites():
+    review = [
+        review_row("backend", "Relational Databases", "yes", category="kien_thuc"),
+        review_row("backend", "PostgreSQL", "yes", prerequisites="Relational Databases"),
+        review_row("data_analyst", "Microsoft Excel", "yes", aliases_proposed="MS Excel"),
+        review_row("digital_mkt", "Excel", "yes"),
+    ]
+    overrides = [
+        {"canonical_proposed": "Relational Databases", "canonical": "Cơ sở dữ liệu quan hệ"},
+        {"canonical_proposed": "Microsoft Excel", "canonical": "Excel"},
+    ]
+    result = run_build(review, overrides)
+    assert not result.errors
+    rows = by_name(result)
+    assert rows["PostgreSQL"]["prerequisites"] == "Cơ sở dữ liệu quan hệ"
+    assert rows["Excel"]["position"] == "data_analyst;digital_mkt"
+    assert rows["Excel"]["aliases"] == "MS Excel"
+    assert "Microsoft Excel" not in rows
+
+
+def test_override_for_unknown_candidate_is_error():
+    result = run_build([review_row("backend", "Git", "yes")],
+                       overrides=[{"canonical_proposed": "Gti", "canonical": "Git"}])
+    assert any("không có trong candidates_review" in e for e in result.errors)
+
+
+def test_category_conflict_and_unknown_category_are_errors():
+    conflict = run_build([review_row("backend", "Tableau", "yes", category="cong_cu"),
+                          review_row("data_analyst", "Tableau", "yes", category="kien_thuc")])
+    assert any("nhiều category" in e for e in conflict.errors)
+    unknown = run_build([review_row("backend", "Git", "yes", category="tool")])
+    assert any("category 'tool'" in e for e in unknown.errors)
+
+
+def test_manual_addition_requires_source_url():
+    ok = run_build([], additions=[{"canonical": "FastAPI", "position": "backend", "category": "framework",
+                                   "source_url": "https://fastapi.tiangolo.com/"}])
+    assert not ok.errors and by_name(ok)["FastAPI"]["position"] == "backend"
+    missing = run_build([], additions=[{"canonical": "FastAPI", "position": "backend", "category": "framework"}])
+    assert any("thiếu source_url" in e for e in missing.errors)
+
+
+def write_csv(path, columns, rows):
+    with path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=columns)
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def test_main_writes_taxonomy_readable_by_check_gold(tmp_path):
+    review = tmp_path / "candidates_review.csv"
+    write_csv(review, REVIEW_COLUMNS, [
+        review_row("backend", "SQL", "yes", category="ngon_ngu_lap_trinh"),
+        review_row("data_analyst", "SQL", "yes", category="ngon_ngu_lap_trinh"),
+        review_row("backend", "COBOL", "no"),
+    ])
+    output = tmp_path / "skill_taxonomy.csv"
+    code = build_mod.main(["--review", str(review), "--overrides", str(tmp_path / "o.csv"),
+                           "--additions", str(tmp_path / "a.csv"), "--output", str(output)])
+    assert code == 0
+    assert (tmp_path / "o.csv").read_text(encoding="utf-8").startswith("canonical_proposed,canonical")
+    with output.open(encoding="utf-8", newline="") as handle:
+        assert csv.DictReader(handle).fieldnames == TAXONOMY_COLUMNS
+    assert check_gold.load_taxonomy(output) == {"SQL"}
+
+
+def test_main_does_not_write_on_error_or_when_nothing_kept(tmp_path):
+    review = tmp_path / "candidates_review.csv"
+    output = tmp_path / "skill_taxonomy.csv"
+    args = ["--review", str(review), "--overrides", str(tmp_path / "o.csv"),
+            "--additions", str(tmp_path / "a.csv"), "--output", str(output)]
+    write_csv(review, REVIEW_COLUMNS, [review_row("backend", "Git", "")])
+    assert build_mod.main(args) == 0 and not output.exists()
+    write_csv(review, REVIEW_COLUMNS, [review_row("backend", "Git", "có")])
+    assert build_mod.main(args) == 1 and not output.exists()
+
+
+# ---------- make_skill_candidates ----------
+
+def write_fake_raw(raw_dir):
+    (raw_dir / "esco").mkdir(parents=True)
+    (raw_dir / "onet").mkdir()
+    (raw_dir / "roadmap_sh").mkdir()
+    (raw_dir / "esco" / "backend.json").write_text(json.dumps({
+        "position": "backend", "accessed": "2026-12-03",
+        "occupation": {"title": "software developer"},
+        "skills": [{"title": "Python (computer programming)", "relation": "optional",
+                    "skill_type": "knowledge", "reuse_level": "sector specific", "url": "https://esco.example/py",
+                    "alt_labels": ["Python2"]}],
+    }), encoding="utf-8")
+    (raw_dir / "onet" / "backend.json").write_text(json.dumps({
+        "position": "backend", "accessed": "2026-12-03",
+        "occupation": {"url": "https://onet.example/15-1252.00"},
+        "technology_flags": {"PostgreSQL": ["Hot Technology"]},
+        "tables": {
+            "technology": {"rows": [{"Category": "DBMS", "Example": "PostgreSQL"},
+                                    {"Category": "Misc", "Example": "PuTTY"}]},
+            "essential_skills": {"rows": [{"Importance": "72", "Essential Skill": "Critical Thinking"},
+                                         {"Importance": "28", "Essential Skill": "Science"}]},
+            "knowledge": {"rows": []},
+        },
+    }), encoding="utf-8")
+    (raw_dir / "roadmap_sh" / "backend.json").write_text(json.dumps({
+        "position": "backend", "accessed": "2026-12-03", "page_url": "https://roadmap.sh/backend",
+        "nodes": [
+            {"id": "t1", "type": "topic", "label": "Relational Databases", "x": 0, "y": 1},
+            {"id": "s1", "type": "subtopic", "label": "PostgreSQL", "x": 0, "y": 2},
+            {"id": "s2", "type": "subtopic", "label": "Python", "x": 0, "y": 3},
+            {"id": "s3", "type": "subtopic", "label": "What is HTTP?", "x": 0, "y": 4},
+        ],
+        "edges": [{"source": "t1", "target": "s1"}],
+    }), encoding="utf-8")
+
+
+def test_candidates_merge_sources_and_leave_keep_empty(tmp_path):
+    raw_dir = tmp_path / "raw"
+    write_fake_raw(raw_dir)
+    review = tmp_path / "candidates_review.csv"
+    assert make_mod.main(raw_dir, review) == 0
+    with review.open(encoding="utf-8", newline="") as handle:
+        rows = {r["canonical_proposed"]: r for r in csv.DictReader(handle)}
+    assert set(rows) == {"Python", "PostgreSQL", "Relational Databases", "Critical Thinking"}
+    assert rows["Python"]["source"] == "ESCO;roadmap.sh"
+    assert rows["Python"]["source_labels"] == "Python (computer programming);Python"
+    assert rows["PostgreSQL"]["source"] == "O*NET;roadmap.sh"
+    assert rows["PostgreSQL"]["prerequisites"] == "Relational Databases"
+    assert rows["PostgreSQL"]["aliases_proposed"] == "Postgres;psql"
+    assert rows["Critical Thinking"]["category"] == "ky_nang_mem"
+    assert all(r["keep"] == "" for r in rows.values())
+
+
+def test_regenerating_candidates_keeps_student_decisions(tmp_path):
+    raw_dir = tmp_path / "raw"
+    write_fake_raw(raw_dir)
+    review = tmp_path / "candidates_review.csv"
+    make_mod.main(raw_dir, review)
+    with review.open(encoding="utf-8", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    for row in rows:
+        if row["canonical_proposed"] == "Python":
+            row.update(keep="yes", note="ghi chú của sinh viên")
+    rows.append(review_row("backend", "Bỏ khỏi nguồn", "no", note="đã quyết định"))
+    write_csv(review, REVIEW_COLUMNS, rows)
+
+    make_mod.main(raw_dir, review)
+    with review.open(encoding="utf-8", newline="") as handle:
+        after = {r["canonical_proposed"]: r for r in csv.DictReader(handle)}
+    assert after["Python"]["keep"] == "yes" and after["Python"]["note"] == "ghi chú của sinh viên"
+    assert after["Bỏ khỏi nguồn"]["keep"] == "no"
+
+
+# ---------- fetch_skill_sources (phần phân tích HTML, không gọi mạng) ----------
+
+def test_parse_onet_flags_reads_hot_and_in_demand():
+    html = (
+        '<a href="/search/tech/example?e=Git&amp;j=15-1252.00" class="x" title="In-Demand Hot Technology">'
+        '<a href="/search/tech/example?e=Microsoft%20Excel&amp;j=15-1252.00" title="Hot Technology">'
+        '<a href="/search/tech/example?e=Other&amp;j=99-9999.00" title="Hot Technology">'
+    )
+    assert parse_onet_flags(html, "15-1252.00") == {
+        "Git": ["In-Demand Hot Technology"],
+        "Microsoft Excel": ["Hot Technology"],
+    }

@@ -28,6 +28,7 @@ OPENAI_CHAT_MODEL = "gpt-4o-mini"
 
 DATA_DIR = PROJECT_ROOT / "data"
 RAW_CV_DIR = DATA_DIR / "raw" / "cv"
+RAW_CV_PERSONA_DIR = DATA_DIR / "raw" / "cv_persona"
 RAW_JD_DIR = DATA_DIR / "raw" / "jd"
 PROCESSED_DIR = DATA_DIR / "processed"
 GOLD_DIR = DATA_DIR / "gold"

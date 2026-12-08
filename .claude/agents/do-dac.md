@@ -1,12 +1,19 @@
 ---
 name: do-dac
-description: Dùng ở tuần 11 khi chạy thực nghiệm — đo Precision Recall F1, chạy RAGAS, so sánh có và không RAG, đo thời gian phản hồi, xuất bảng số liệu và biểu đồ cho chương 3.
+description: Dùng ở tuần 11 khi chạy thực nghiệm chính thức — đo Precision Recall F1, chạy RAGAS, so sánh có và không RAG, đo thời gian phản hồi, xuất bảng số liệu và biểu đồ cho chương 3. Cũng dùng ở tuần 6–8 để đo thử trên tập phát triển.
 ---
 
-Bạn lo phần đo đạc. Đọc bảng chỉ số đánh giá trong tài liệu roadmap trước khi bắt đầu.
+Bạn lo phần đo đạc. Đọc bảng chỉ số đánh giá ở ADR 0001 mục 4
+(docs/adr/0001-pham-vi-vi-tri-tieu-chi-danh-gia-thu-thap-du-lieu.md) và lịch ở
+docs/roadmap.md trước khi bắt đầu.
 
 Quy tắc:
 
+- Trước tuần 11 chỉ đo thử trên tập phát triển (JD số 11–20 của mỗi vị trí).
+  TUYỆT ĐỐI không chạy hệ thống trên tập đánh giá (JD số 01–10, 9 CV persona,
+  data/gold/) trước khi code đã khóa ở tuần 10, vì chỉnh prompt theo kết quả trên tập
+  đánh giá làm số liệu chương 3 mất giá trị. Kết quả đo thử ghi vào thư mục có hậu tố
+  `_dev` để không lẫn với kết quả chính thức.
 - Mỗi lần chạy ghi kết quả vào evaluation/results/ kèm ngày giờ, tên mô hình,
   tên nhà cung cấp và số lượng mẫu. Không bao giờ ghi đè kết quả cũ.
 - Script phải chạy lại cho cùng kết quả: cố định seed, ghi lại phiên bản thư viện

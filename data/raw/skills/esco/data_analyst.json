@@ -1,0 +1,598 @@
+{
+ "source": "ESCO",
+ "position": "data_analyst",
+ "accessed": "2026-12-03",
+ "search_url": "https://ec.europa.eu/esco/api/search?text=data+analyst&type=occupation&language=en&limit=10",
+ "search_results": [
+  {
+   "title": "data analyst",
+   "uri": "http://data.europa.eu/esco/occupation/d3edb8f8-3a06-47a0-8fb9-9b212c006aa2"
+  },
+  {
+   "title": "call centre analyst",
+   "uri": "http://data.europa.eu/esco/occupation/30ca97f4-a4fd-4189-a781-ac08f6b09b78"
+  },
+  {
+   "title": "meter reader",
+   "uri": "http://data.europa.eu/esco/occupation/2bdf0696-776c-47e6-9259-6460af224dac"
+  },
+  {
+   "title": "statistician",
+   "uri": "http://data.europa.eu/esco/occupation/ac8b3cd1-a127-4e6a-8208-5cfcf7111955"
+  },
+  {
+   "title": "securities analyst",
+   "uri": "http://data.europa.eu/esco/occupation/076d23f3-a689-4f1a-8b55-ae870c9aaa85"
+  },
+  {
+   "title": "ICT system analyst",
+   "uri": "http://data.europa.eu/esco/occupation/a6a0b60f-08da-4faa-bf54-942987efb471"
+  },
+  {
+   "title": "investment analyst",
+   "uri": "http://data.europa.eu/esco/occupation/b7f47c25-bdf3-42fa-a68e-ad32754b2dba"
+  },
+  {
+   "title": "ICT disaster recovery analyst",
+   "uri": "http://data.europa.eu/esco/occupation/102e75c8-3b47-4964-9b47-30a980aed25c"
+  },
+  {
+   "title": "meteorologist",
+   "uri": "http://data.europa.eu/esco/occupation/1c862e14-80f8-4aa8-8f1c-fd2ca95b63ad"
+  },
+  {
+   "title": "insurance rating analyst",
+   "uri": "http://data.europa.eu/esco/occupation/1e331638-3f66-4641-9c49-56a94235f94c"
+  }
+ ],
+ "occupation": {
+  "uri": "http://data.europa.eu/esco/occupation/d3edb8f8-3a06-47a0-8fb9-9b212c006aa2",
+  "title": "data analyst",
+  "code": "2511.2",
+  "url": "https://ec.europa.eu/esco/api/resource/occupation?uri=http%3A%2F%2Fdata.europa.eu%2Fesco%2Foccupation%2Fd3edb8f8-3a06-47a0-8fb9-9b212c006aa2&language=en"
+ },
+ "skills": [
+  {
+   "uri": "http://data.europa.eu/esco/skill/46ec0033-3c71-415e-bcff-b065675ba2dc",
+   "title": "integrate ICT data",
+   "relation": "essential",
+   "skill_type": "skill",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [],
+   "description": "Combine data from sources to provide unified view of the set of these data.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/46ec0033-3c71-415e-bcff-b065675ba2dc&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/07889c08-7220-47c8-96f7-6068fbea00dc",
+   "title": "normalise data",
+   "relation": "essential",
+   "skill_type": "skill",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "perform data pre-processing",
+    "prepare data"
+   ],
+   "description": "Reduce data to their accurate core form (normal forms) in order to achieve such results as minimisation of dependency, elimination of redundancy, increase of consistency.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/07889c08-7220-47c8-96f7-6068fbea00dc&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/79e29b8b-47d1-470d-b7b1-32506bfe7d9a",
+   "title": "collect ICT data",
+   "relation": "essential",
+   "skill_type": "skill",
+   "reuse_level": "cross-sector skills and competences",
+   "alt_labels": [],
+   "description": "Gather data by designing and applying search and sampling methods.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/79e29b8b-47d1-470d-b7b1-32506bfe7d9a&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/47a49cd6-097d-457a-9f7b-c290c14930d5",
+   "title": "analyse big data",
+   "relation": "essential",
+   "skill_type": "skill",
+   "reuse_level": "cross-sector skills and competences",
+   "alt_labels": [
+    "investigate big data",
+    "test big data",
+    "analysing big data",
+    "scrutinise big data",
+    "search big data",
+    "big data analysing",
+    "big data analysis"
+   ],
+   "description": "Collect and evaluate numerical data in large quantities, especially for the purpose of identifying patterns between the data.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/47a49cd6-097d-457a-9f7b-c290c14930d5&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/25f0ea33-b4a2-4f31-b7b4-7d20e827b180",
+   "title": "data mining",
+   "relation": "essential",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [],
+   "description": "The methods of artificial intelligence, machine learning, statistics and databases used to extract content from a dataset.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/25f0ea33-b4a2-4f31-b7b4-7d20e827b180&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/2daec0e6-f0c1-43e8-8178-aedba99130ec",
+   "title": "establish data processes",
+   "relation": "essential",
+   "skill_type": "skill",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "implement data processes",
+    "develop data processes"
+   ],
+   "description": "Use ICT tools to apply mathematical, algorithmic or other data manipulation processes in order to create information.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/2daec0e6-f0c1-43e8-8178-aedba99130ec&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/50b100ea-74fd-4706-99db-3e4ca55e51b8",
+   "title": "perform data cleansing",
+   "relation": "essential",
+   "skill_type": "skill",
+   "reuse_level": "cross-sector skills and competences",
+   "alt_labels": [
+    "performing data cleansing",
+    "perform a data cleanse",
+    "complete data cleansing",
+    "data cleansing performance",
+    "undertake data cleansing",
+    "implement data cleansing"
+   ],
+   "description": "Detect and correct corrupt records from data sets, ensure that the data become and remain structured according to guidelines.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/50b100ea-74fd-4706-99db-3e4ca55e51b8&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/9ff9db9d-d14b-426e-83f3-e7449af6c79f",
+   "title": "manage data",
+   "relation": "essential",
+   "skill_type": "skill",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "administer data",
+    "manage data lifecycle",
+    "operate data quality tools",
+    "data resource management",
+    "data administration"
+   ],
+   "description": "Administer all types of data resources through their lifecycle by performing data profiling, parsing, standardisation, identity resolution, cleansing, enhancement and auditing. Ensure the data is fit for purpose, using specialised ICT tools to fulfil the data quality criteria.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/9ff9db9d-d14b-426e-83f3-e7449af6c79f&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/93aaf65c-5aad-4e6f-a7ba-ce9bf7c0e6e6",
+   "title": "information categorisation",
+   "relation": "essential",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [],
+   "description": "The process of classifying the information into categories and showing relationships between the data for some clearly defined purposes.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/93aaf65c-5aad-4e6f-a7ba-ce9bf7c0e6e6&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/696e3b5b-8b61-45af-ae4c-3ab700f197ec",
+   "title": "information extraction",
+   "relation": "essential",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [],
+   "description": "The techniques and methods used for eliciting and extracting information from unstructured or semi-structured digital documents and sources.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/696e3b5b-8b61-45af-ae4c-3ab700f197ec&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/cc7370dd-69fa-4c67-a96f-d4d135d38700",
+   "title": "data quality assessment",
+   "relation": "essential",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "analyse data quality",
+    "data quality analysis"
+   ],
+   "description": "The process of revealing data issues using ​quality indicators, measures and metrics in order to plan data cleansing and data enrichment strategies according to data quality criteria.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/cc7370dd-69fa-4c67-a96f-d4d135d38700&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/54c9c155-9293-4329-8ed2-2e76e8b519d4",
+   "title": "define data quality criteria",
+   "relation": "essential",
+   "skill_type": "skill",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [],
+   "description": "Specify the criteria by which data quality is measured for business purposes, such as inconsistencies, incompleteness, usability for purpose and accuracy.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/54c9c155-9293-4329-8ed2-2e76e8b519d4&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/fecf8a0d-62c4-4e71-9b03-0f4fc2ad7bf5",
+   "title": "data models",
+   "relation": "essential",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [],
+   "description": "The techniques and existing systems used for structuring data elements and showing relationships between them, as well as methods for interpreting the data structures and relationships.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/fecf8a0d-62c4-4e71-9b03-0f4fc2ad7bf5&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/713fb616-118e-40bc-9366-4a69879a49d5",
+   "title": "implement data quality processes",
+   "relation": "essential",
+   "skill_type": "skill",
+   "reuse_level": "cross-sector skills and competences",
+   "alt_labels": [
+    "verify data"
+   ],
+   "description": "Apply quality analysis, validation and verification techniques on data to check data quality integrity.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/713fb616-118e-40bc-9366-4a69879a49d5&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/4a193795-fa63-414e-9f2e-bfdb3924571e",
+   "title": "handle data samples",
+   "relation": "essential",
+   "skill_type": "skill",
+   "reuse_level": "cross-sector skills and competences",
+   "alt_labels": [],
+   "description": "Collect and select a set of data from a population by a statistical or other defined procedure.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/4a193795-fa63-414e-9f2e-bfdb3924571e&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/99207709-d076-4cce-ba38-e90d3bb28806",
+   "title": "resource description framework query language",
+   "relation": "essential",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "SPARQL",
+    "RDF query language"
+   ],
+   "description": "The query languages such as SPARQL which are used to retrieve and manipulate data stored in Resource Description Framework format (RDF).",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/99207709-d076-4cce-ba38-e90d3bb28806&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/a56dec32-05ef-45de-a256-ee6741f356db",
+   "title": "information confidentiality",
+   "relation": "essential",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "consumer data privacy",
+    "data confidentiality",
+    "data access control"
+   ],
+   "description": "The mechanisms and regulations which allow for selective access control and guarantee that only authorised parties (people, processes, systems and devices) have access to data, the way to comply with confidential information and the risks of non-compliance.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/a56dec32-05ef-45de-a256-ee6741f356db&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/7ee4c2ea-b349-4bd2-81a3-ec31475d4833",
+   "title": "statistics",
+   "relation": "essential",
+   "skill_type": "knowledge",
+   "reuse_level": "cross-sector skills and competences",
+   "alt_labels": [
+    "use of statistics in performance of work",
+    "data analysis",
+    "data",
+    "stats",
+    "use of data",
+    "use of data in performance of work",
+    "statistical analysis",
+    "use of statistics"
+   ],
+   "description": "The study of statistical theory, methods and practices such as collection, organisation, analysis, interpretation and presentation of data. It deals with all aspects of data including the planning of data collection in terms of the design of surveys and experiments in order to forecast and plan work-related activities.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/7ee4c2ea-b349-4bd2-81a3-ec31475d4833&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/4216e465-7baa-4884-a241-54b197bb9278",
+   "title": "perform data mining",
+   "relation": "essential",
+   "skill_type": "skill",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "mine data",
+    "use model data"
+   ],
+   "description": "Explore large datasets to reveal patterns using statistics, database systems or artificial intelligence and present the information in a comprehensible way.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/4216e465-7baa-4884-a241-54b197bb9278&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/382c11ed-20d5-4ae7-b60e-15fec527fa6c",
+   "title": "apply statistical analysis techniques",
+   "relation": "essential",
+   "skill_type": "skill",
+   "reuse_level": "cross-sector skills and competences",
+   "alt_labels": [
+    "apply numerical analysis to data"
+   ],
+   "description": "Use models (descriptive or inferential statistics) and techniques (data mining or machine learning) for statistical analysis and ICT tools to analyse data, uncover correlations and forecast trends.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/382c11ed-20d5-4ae7-b60e-15fec527fa6c&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/1e77e42a-181f-4b48-8e74-201ce50ffc29",
+   "title": "interpret current data",
+   "relation": "essential",
+   "skill_type": "skill",
+   "reuse_level": "cross-sector skills and competences",
+   "alt_labels": [],
+   "description": "Analyse data gathered from sources such as market data, scientific papers, customer requirements and questionnaires which are current and up-to-date in order to assess development and innovation in areas of expertise.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/1e77e42a-181f-4b48-8e74-201ce50ffc29&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/9cf681c7-89ec-470c-b651-7fe03786f586",
+   "title": "query languages",
+   "relation": "essential",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [],
+   "description": "The field of standardised computer languages for retrieval of information from a database and of documents containing the needed information.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/9cf681c7-89ec-470c-b651-7fe03786f586&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/143769cb-b61e-47d8-a61e-eedfbec1016c",
+   "title": "business intelligence",
+   "relation": "essential",
+   "skill_type": "knowledge",
+   "reuse_level": "cross-sector skills and competences",
+   "alt_labels": [],
+   "description": "The tools used to transform large amounts of raw data into relevant and helpful business information.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/143769cb-b61e-47d8-a61e-eedfbec1016c&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/c5e8abde-d2ba-4e8e-a65e-720b71180666",
+   "title": "unstructured data",
+   "relation": "essential",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "data analytics"
+   ],
+   "description": "The information that is not arranged in a pre-defined manner or does not have a pre-defined data model and is difficult to understand and find patterns in without using techniques such as data mining.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/c5e8abde-d2ba-4e8e-a65e-720b71180666&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/327d15c8-29ff-4ad4-a4fe-6536d777a45f",
+   "title": "documentation types",
+   "relation": "essential",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [],
+   "description": "The characteristics of internal and external documentation types aligned with the product life cycle and their specific content types.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/327d15c8-29ff-4ad4-a4fe-6536d777a45f&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/348b74cd-49ce-4844-8bdf-ec188b497213",
+   "title": "visual presentation techniques",
+   "relation": "essential",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "visualization interface",
+    "Infoviz",
+    "information visualization",
+    "information visualisation",
+    "Infovis"
+   ],
+   "description": "The visual representation and interaction techniques, such as histograms, scatter plots, surface plots, tree maps and parallel coordinate plots, that can be used to present abstract numerical and non-numerical data, in order to reinforce the human understanding of this information.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/348b74cd-49ce-4844-8bdf-ec188b497213&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/03ff0d53-573a-47a0-a0ad-1995815a4339",
+   "title": "information structure",
+   "relation": "essential",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [],
+   "description": "The type of infrastructure which defines the format of data: semi-structured, unstructured and structured.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/03ff0d53-573a-47a0-a0ad-1995815a4339&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/31c69100-b612-4a61-8db5-fd314318854c",
+   "title": "execute analytical mathematical calculations",
+   "relation": "essential",
+   "skill_type": "skill",
+   "reuse_level": "cross-sector skills and competences",
+   "alt_labels": [],
+   "description": "Apply mathematical methods and make use of calculation technologies in order to perform analyses and devise solutions to specific problems.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/31c69100-b612-4a61-8db5-fd314318854c&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/a57a54b6-2f2e-43e4-9621-b52f4a63cb08",
+   "title": "LDAP",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "Lightweight Directory Access Protocol",
+    "LDAP 2",
+    "LDAP 3"
+   ],
+   "description": "The computer language LDAP is a query language for retrieval of information from a database and of documents containing the needed information.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/a57a54b6-2f2e-43e4-9621-b52f4a63cb08&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/c544a9f3-5945-4b54-afed-de0697852817",
+   "title": "report analysis results",
+   "relation": "optional",
+   "skill_type": "skill",
+   "reuse_level": "cross-sector skills and competences",
+   "alt_labels": [
+    "use data reporting"
+   ],
+   "description": "Produce research documents or give presentations to report the results of a conducted research and analysis project, indicating the analysis procedures and methods which led to the results, as well as potential interpretations of the results.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/c544a9f3-5945-4b54-afed-de0697852817&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/a80fb090-63f4-4b05-83a5-2f090deb7757",
+   "title": "manage data collection systems",
+   "relation": "optional",
+   "skill_type": "skill",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [],
+   "description": "Develop and manage methods and strategies used to maximise data quality and statistical efficiency in the collection of data, in order to ensure the gathered data are optimised for further processing.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/a80fb090-63f4-4b05-83a5-2f090deb7757&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/c3e36d05-8ae8-447f-bb2b-6f9409f85389",
+   "title": "deliver visual presentation of data",
+   "relation": "optional",
+   "skill_type": "skill",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "create data visualisation",
+    "visualise data"
+   ],
+   "description": "Create visual representations of data such as charts or diagrams for easier understanding.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/c3e36d05-8ae8-447f-bb2b-6f9409f85389&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/3f4dab51-572b-4e2c-85ef-3b4c3f7094e1",
+   "title": "XQuery",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "XQuery 3.0",
+    "XQuery 1.0"
+   ],
+   "description": "The computer language XQuery is a query language for retrieval of information from a database and of documents containing the needed information. It is developed by the international standards organisation World Wide Web Consortium.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/3f4dab51-572b-4e2c-85ef-3b4c3f7094e1&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/1605025e-a179-421f-8f35-5b07d182a6b2",
+   "title": "web analytics",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "cross-sector skills and competences",
+   "alt_labels": [],
+   "description": "The characteristics, tools and techniques for measurement, collection, analysis and reporting of web data to get information on the users' behaviour and to improve the performance of a website.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/1605025e-a179-421f-8f35-5b07d182a6b2&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/a7f0fbe0-c546-4f30-8e41-34a58c64567e",
+   "title": "data storage",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [],
+   "description": "The physical and technical concepts of how digital data storage is organised in specific schemes both locally, such as hard-drives and random-access memories (RAM) and remotely, via network, internet or cloud.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/a7f0fbe0-c546-4f30-8e41-34a58c64567e&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/f597f772-24d3-4cec-813c-cf5a7027c794",
+   "title": "N1QL",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "Couchbase Query Language",
+    "Non-first Normal Form Query Language"
+   ],
+   "description": "The computer language N1QL is a query language for retrieval of information from a database and of documents containing the needed information. It is developed by the software company Couchbase.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/f597f772-24d3-4cec-813c-cf5a7027c794&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/fbafa41f-cd05-4109-a649-8b44d306d779",
+   "title": "create data models",
+   "relation": "optional",
+   "skill_type": "skill",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "manage data models"
+   ],
+   "description": "Use specific techniques and methodologies to analyse the data requirements of an organisation's business processes in order to create models for these data, such as conceptual, logical and physical models. These models have a specific structure and format.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/fbafa41f-cd05-4109-a649-8b44d306d779&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/1b7c716e-af95-4cda-a42f-6479c8b139f5",
+   "title": "MDX",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "MultiDimensional eXpressions"
+   ],
+   "description": "The computer language MDX is a query language for retrieval of information from a database and of documents containing the needed information. It is developed by the software company Microsoft.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/1b7c716e-af95-4cda-a42f-6479c8b139f5&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/0c766ca3-9364-4203-916b-fed16e4814c1",
+   "title": "gather data for forensic purposes",
+   "relation": "optional",
+   "skill_type": "skill",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [],
+   "description": "Collect protected, fragmented or corrupted data and other online communication. Document and present findings from this process.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/0c766ca3-9364-4203-916b-fed16e4814c1&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/b0a3bb25-a02f-43ed-ab1f-994fa66a424a",
+   "title": "online analytical processing",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "OLAP databases",
+    "OLAP",
+    "Cube databases"
+   ],
+   "description": "The online tools which analyse, aggregate and present multi-dimensional data enabling users to interactively and selectively extract and view data from specific points of view.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/b0a3bb25-a02f-43ed-ab1f-994fa66a424a&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/43ae58b9-5e56-4524-b45a-b422777a0576",
+   "title": "database",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "cross-sector skills and competences",
+   "alt_labels": [
+    "types of databases"
+   ],
+   "description": "The classification of databases, that includes their purpose, characteristics, terminology, models and use such as XML databases, document-oriented databases and full text databases.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/43ae58b9-5e56-4524-b45a-b422777a0576&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/bd14968e-e409-45af-b362-3495ed7b10e0",
+   "title": "cloud technologies",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "cloud computing"
+   ],
+   "description": "The technologies which enable access to hardware, software, data and services through remote servers and software networks irrespective of their location and architecture.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/bd14968e-e409-45af-b362-3495ed7b10e0&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/c7d24594-0c11-4b27-9039-fe0bb903da8e",
+   "title": "LINQ",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "Language Integrated Query"
+   ],
+   "description": "The computer language LINQ is a query language for retrieval of information from a database and of documents containing the needed information. It is developed by the software company Microsoft.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/c7d24594-0c11-4b27-9039-fe0bb903da8e&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/1bba98a7-92b9-450b-9235-e0c905f8f3c4",
+   "title": "information architecture",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [],
+   "description": "The methods through which information is generated, structured, stored, maintained, linked, exchanged and used.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/1bba98a7-92b9-450b-9235-e0c905f8f3c4&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/5da8018b-ae85-4cde-ad93-0394369018f3",
+   "title": "SPARQL",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "SPARQL Protocol and RDF Query Language"
+   ],
+   "description": "The computer language SPARQL is a query language for retrieval of information from a database and of documents containing the needed information. It is developed by the international standards organisation World Wide Web Consortium.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/5da8018b-ae85-4cde-ad93-0394369018f3&language=en"
+  }
+ ]
+}

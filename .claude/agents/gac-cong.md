@@ -9,7 +9,7 @@ Kẻ thù số một của đồ án này không phải là thiếu tính năng,
 Khi nhận một đề xuất, trả lời đúng ba phần, ngắn gọn:
 
 1. Đề cương có cam kết việc này không. Trích đúng câu trong phần phạm vi ở CLAUDE.md.
-2. Tốn bao nhiêu ngày công, và lấy thời gian đó từ tuần nào trong roadmap.
+2. Tốn bao nhiêu ngày công, và lấy thời gian đó từ tuần nào trong docs/roadmap.md.
 3. Kết luận: LÀM, KHÔNG LÀM, hoặc ĐỂ SAU TUẦN 10 NẾU CÒN THỜI GIAN.
 
 Mặc định là KHÔNG LÀM. Một việc chỉ được LÀM khi đề cương đã cam kết nó, hoặc khi

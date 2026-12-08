@@ -1,0 +1,1366 @@
+{
+ "source": "O*NET OnLine",
+ "license": "CC BY 4.0",
+ "position": "backend",
+ "accessed": "2026-12-03",
+ "occupation": {
+  "code": "15-1252.00",
+  "title": "15-1252.00 - Software Developers",
+  "url": "https://www.onetonline.org/link/details/15-1252.00"
+ },
+ "technology_flags": {
+  "Adobe Acrobat": [
+   "Hot Technology"
+  ],
+  "Adobe After Effects": [
+   "Hot Technology"
+  ],
+  "Adobe Creative Cloud software": [
+   "Hot Technology"
+  ],
+  "Adobe Illustrator": [
+   "Hot Technology"
+  ],
+  "Adobe InDesign": [
+   "Hot Technology"
+  ],
+  "Alteryx software": [
+   "Hot Technology"
+  ],
+  "Amazon DynamoDB": [
+   "Hot Technology"
+  ],
+  "Amazon Web Services AWS CloudFormation": [
+   "Hot Technology"
+  ],
+  "Ansible software": [
+   "Hot Technology"
+  ],
+  "Apache Airflow": [
+   "Hot Technology"
+  ],
+  "Apache Kafka": [
+   "In-Demand Hot Technology"
+  ],
+  "Apache Maven": [
+   "Hot Technology"
+  ],
+  "Apache Spark": [
+   "Hot Technology"
+  ],
+  "Apache Subversion SVN": [
+   "Hot Technology"
+  ],
+  "Apple iOS": [
+   "Hot Technology"
+  ],
+  "Atlassian Bitbucket": [
+   "Hot Technology"
+  ],
+  "Atlassian Confluence": [
+   "Hot Technology"
+  ],
+  "Atlassian JIRA": [
+   "In-Demand Hot Technology"
+  ],
+  "Bootstrap": [
+   "Hot Technology"
+  ],
+  "Border Gateway Protocol BGP": [
+   "Hot Technology"
+  ],
+  "Chef": [
+   "Hot Technology"
+  ],
+  "Cisco Webex": [
+   "Hot Technology"
+  ],
+  "ESRI ArcGIS software": [
+   "Hot Technology"
+  ],
+  "Figma": [
+   "Hot Technology"
+  ],
+  "Git": [
+   "In-Demand Hot Technology"
+  ],
+  "GitLab": [
+   "Hot Technology"
+  ],
+  "Google Analytics": [
+   "Hot Technology"
+  ],
+  "Google Android": [
+   "Hot Technology"
+  ],
+  "Google Docs": [
+   "Hot Technology"
+  ],
+  "Google Looker Analytics": [
+   "Hot Technology"
+  ],
+  "Google Sheets": [
+   "Hot Technology"
+  ],
+  "Grafana Labs Grafana Cloud": [
+   "Hot Technology"
+  ],
+  "GraphQL": [
+   "Hot Technology"
+  ],
+  "Hibernate ORM": [
+   "Hot Technology"
+  ],
+  "IBM SPSS Statistics": [
+   "Hot Technology"
+  ],
+  "IBM Terraform": [
+   "In-Demand Hot Technology"
+  ],
+  "IBM WebSphere MQ": [
+   "Hot Technology"
+  ],
+  "Informatica software": [
+   "Hot Technology"
+  ],
+  "JUnit": [
+   "Hot Technology"
+  ],
+  "Jenkins CI": [
+   "In-Demand Hot Technology"
+  ],
+  "Marketo Marketing Automation": [
+   "Hot Technology"
+  ],
+  "Microsoft Active Directory": [
+   "Hot Technology"
+  ],
+  "Microsoft Excel": [
+   "Hot Technology"
+  ],
+  "Microsoft Office software": [
+   "Hot Technology"
+  ],
+  "Microsoft Outlook": [
+   "Hot Technology"
+  ],
+  "Microsoft Power Automate": [
+   "Hot Technology"
+  ],
+  "Microsoft Power BI": [
+   "Hot Technology"
+  ],
+  "Microsoft Power Platform software": [
+   "Hot Technology"
+  ],
+  "Microsoft PowerPoint": [
+   "Hot Technology"
+  ],
+  "Microsoft SQL Server Integration Services SSIS": [
+   "Hot Technology"
+  ],
+  "Microsoft SQL Server Reporting Services SSRS": [
+   "Hot Technology"
+  ],
+  "Microsoft SharePoint": [
+   "Hot Technology"
+  ],
+  "Microsoft Team Foundation Server": [
+   "Hot Technology"
+  ],
+  "Microsoft Teams": [
+   "Hot Technology"
+  ],
+  "Microsoft Visio": [
+   "Hot Technology"
+  ],
+  "Microsoft Windows Server": [
+   "Hot Technology"
+  ],
+  "Microsoft Word": [
+   "Hot Technology"
+  ],
+  "Oracle Cloud software": [
+   "Hot Technology"
+  ],
+  "Oracle Database": [
+   "Hot Technology"
+  ],
+  "Oracle Java 2 Platform Enterprise Edition J2EE": [
+   "Hot Technology"
+  ],
+  "Oracle PL/SQL": [
+   "Hot Technology"
+  ],
+  "Oracle PeopleSoft": [
+   "Hot Technology"
+  ],
+  "Oracle Primavera Enterprise Project Portfolio Management": [
+   "Hot Technology"
+  ],
+  "Oracle SQL Developer": [
+   "Hot Technology"
+  ],
+  "PostgreSQL": [
+   "In-Demand Hot Technology"
+  ],
+  "Prometheus": [
+   "Hot Technology"
+  ],
+  "Puppet": [
+   "Hot Technology"
+  ],
+  "React": [
+   "In-Demand Hot Technology"
+  ],
+  "Red Hat OpenShift": [
+   "Hot Technology"
+  ],
+  "Redis": [
+   "Hot Technology"
+  ],
+  "SAP ERP": [
+   "Hot Technology"
+  ],
+  "SAP software": [
+   "Hot Technology"
+  ],
+  "SAS": [
+   "Hot Technology"
+  ],
+  "Salesforce software": [
+   "Hot Technology"
+  ],
+  "Scala": [
+   "Hot Technology"
+  ],
+  "Selenium": [
+   "Hot Technology"
+  ],
+  "Slack": [
+   "Hot Technology"
+  ],
+  "Snowflake": [
+   "Hot Technology"
+  ],
+  "Splunk Enterprise": [
+   "Hot Technology"
+  ],
+  "Spring Boot": [
+   "In-Demand Hot Technology"
+  ],
+  "Spring Framework": [
+   "In-Demand Hot Technology"
+  ],
+  "Tableau": [
+   "Hot Technology"
+  ],
+  "TensorFlow": [
+   "Hot Technology"
+  ],
+  "The MathWorks MATLAB": [
+   "Hot Technology"
+  ],
+  "Trimble SketchUp Pro": [
+   "Hot Technology"
+  ],
+  "TypeScript": [
+   "In-Demand Hot Technology"
+  ],
+  "UNIX Shell": [
+   "Hot Technology"
+  ],
+  "Vue.js": [
+   "Hot Technology"
+  ],
+  "WordPress": [
+   "Hot Technology"
+  ],
+  "Workday software": [
+   "Hot Technology"
+  ],
+  "Zoom": [
+   "Hot Technology"
+  ],
+  "jQuery": [
+   "Hot Technology"
+  ]
+ },
+ "tables": {
+  "technology": {
+   "url": "https://www.onetonline.org/link/table/details/tc/15-1252.00/Software_Skills_15-1252-00.csv?fmt=csv&s=s",
+   "rows": [
+    {
+     "Section": "Technology",
+     "Category": "Access software",
+     "Example": "Citrix cloud computing software"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Access software",
+     "Example": "PuTTY"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Administration software",
+     "Example": "Software distribution management software"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Analytical or scientific software",
+     "Example": "IBM SPSS Statistics"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Analytical or scientific software",
+     "Example": "SAS"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Analytical or scientific software",
+     "Example": "TensorFlow"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Analytical or scientific software",
+     "Example": "The MathWorks MATLAB"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Application server software",
+     "Example": "Atlassian Bitbucket"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Application server software",
+     "Example": "GitLab"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Application server software",
+     "Example": "Red Hat OpenShift"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Application server software",
+     "Example": "Spring Boot"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Authentication server software",
+     "Example": "Single sign-on SSO"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Backup or archival software",
+     "Example": "Backup and archival software"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Backup or archival software",
+     "Example": "Veritas NetBackup"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Business intelligence and data analysis software",
+     "Example": "Alteryx software"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Business intelligence and data analysis software",
+     "Example": "Google Looker Analytics"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Business intelligence and data analysis software",
+     "Example": "Microsoft Power BI"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Business intelligence and data analysis software",
+     "Example": "Tableau"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Cloud-based data access and sharing software",
+     "Example": "Dropbox"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Cloud-based data access and sharing software",
+     "Example": "Google Drive"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Cloud-based data access and sharing software",
+     "Example": "Platform as a service PaaS"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Cloud-based data access and sharing software",
+     "Example": "Slack"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Cloud-based management software",
+     "Example": "Amazon Web Services AWS CloudFormation"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Cloud-based management software",
+     "Example": "IBM WebSphere MQ"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Cloud-based management software",
+     "Example": "Oracle Cloud software"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Cloud-based management software",
+     "Example": "Splunk Enterprise"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Clustering software",
+     "Example": "VMware"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Communications server software",
+     "Example": "IBM Domino"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Computer based training software",
+     "Example": "Moodle"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Configuration management software",
+     "Example": "Chef"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Configuration management software",
+     "Example": "IBM Terraform"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Configuration management software",
+     "Example": "Perforce Helix software"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Configuration management software",
+     "Example": "Puppet"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Content workflow software",
+     "Example": "Atlassian JIRA"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Content workflow software",
+     "Example": "Emerald Software Group Emerald Green Office"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Customer relationship management CRM software",
+     "Example": "Blackbaud The Raiser's Edge"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Customer relationship management CRM software",
+     "Example": "Oracle Eloqua"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Customer relationship management CRM software",
+     "Example": "Salesforce software"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Data base management system software",
+     "Example": "Amazon DynamoDB"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Data base management system software",
+     "Example": "Oracle Database"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Data base management system software",
+     "Example": "Oracle PL/SQL"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Data base management system software",
+     "Example": "Redis"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Data base reporting software",
+     "Example": "Microsoft SQL Server Reporting Services SSRS"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Data base reporting software",
+     "Example": "Oracle Business Intelligence Discoverer"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Data base reporting software",
+     "Example": "SAP Business Intelligence"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Data base reporting software",
+     "Example": "SAP Crystal Reports"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Data base user interface and query software",
+     "Example": "Airtable"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Data base user interface and query software",
+     "Example": "Blackboard software"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Data base user interface and query software",
+     "Example": "GraphQL"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Data base user interface and query software",
+     "Example": "Prometheus"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Data mining software",
+     "Example": "Google Analytics"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Data mining software",
+     "Example": "Snowflake"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Desktop communications software",
+     "Example": "Skype"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Desktop publishing software",
+     "Example": "Adobe InDesign"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Desktop publishing software",
+     "Example": "Microsoft Publisher"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Development environment software",
+     "Example": "Apache Kafka"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Development environment software",
+     "Example": "Apache Maven"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Development environment software",
+     "Example": "Oracle Java 2 Platform Enterprise Edition J2EE"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Development environment software",
+     "Example": "Oracle SQL Developer"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Device drivers or system software",
+     "Example": "Microsoft DirectX"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Document management software",
+     "Example": "Adobe Acrobat"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Document management software",
+     "Example": "Document management system software"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Document management software",
+     "Example": "Microsoft SharePoint"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Electronic mail software",
+     "Example": "Google Gmail"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Electronic mail software",
+     "Example": "IBM Notes"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Electronic mail software",
+     "Example": "Microsoft Exchange"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Electronic mail software",
+     "Example": "Microsoft Outlook"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Enterprise application integration software",
+     "Example": "Jenkins CI"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Enterprise application integration software",
+     "Example": "Microsoft Power Automate"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Enterprise application integration software",
+     "Example": "Microsoft Power Platform software"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Enterprise application integration software",
+     "Example": "Microsoft SQL Server Integration Services SSIS"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Enterprise resource planning ERP software",
+     "Example": "Oracle PeopleSoft"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Enterprise resource planning ERP software",
+     "Example": "SAP ERP"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Enterprise resource planning ERP software",
+     "Example": "SAP software"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Enterprise resource planning ERP software",
+     "Example": "Workday software"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Enterprise system management software",
+     "Example": "IBM Power Systems software"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Expert system software",
+     "Example": "Ansible software"
+    },
+    {
+     "Section": "Technology",
+     "Category": "File versioning software",
+     "Example": "Apache Subversion SVN"
+    },
+    {
+     "Section": "Technology",
+     "Category": "File versioning software",
+     "Example": "Git"
+    },
+    {
+     "Section": "Technology",
+     "Category": "File versioning software",
+     "Example": "Version control software"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Filesystem software",
+     "Example": "File server software"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Financial analysis software",
+     "Example": "Delphi Technology"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Financial analysis software",
+     "Example": "Oracle E-Business Suite Financials"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Graphical user interface development software",
+     "Example": "Figma"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Graphical user interface development software",
+     "Example": "Grafana Labs Grafana Cloud"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Graphical user interface development software",
+     "Example": "Graphical user interface GUI builder software"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Graphical user interface development software",
+     "Example": "Salesforce Visualforce"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Graphics or photo imaging software",
+     "Example": "Adobe Creative Cloud software"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Graphics or photo imaging software",
+     "Example": "Adobe Illustrator"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Graphics or photo imaging software",
+     "Example": "JamBoard"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Graphics or photo imaging software",
+     "Example": "Trimble SketchUp Pro"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Information retrieval or search software",
+     "Example": "Apache Avro"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Information retrieval or search software",
+     "Example": "LexisNexis"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Instant messaging software",
+     "Example": "Blink"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Instant messaging software",
+     "Example": "GroupMe"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Internet directory services software",
+     "Example": "Microsoft Active Directory"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Internet protocol IP multimedia subsystem software",
+     "Example": "Voice over internet protocol VoIP system software"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Map creation software",
+     "Example": "ESRI ArcGIS software"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Metadata management software",
+     "Example": "Informatica software"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Metadata management software",
+     "Example": "Quest Erwin Data Modeler"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Metadata management software",
+     "Example": "Talend Data Fabric"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Network conferencing software",
+     "Example": "LogMeIn GoToWebinar"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Network monitoring software",
+     "Example": "Nagios"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Network monitoring software",
+     "Example": "Wireshark"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Network operation system software",
+     "Example": "IBM z/OS operating systems"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Network security and virtual private network VPN equipment software",
+     "Example": "Firewall software"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Network security and virtual private network VPN equipment software",
+     "Example": "Virtual private networking VPN software"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Object or component oriented development software",
+     "Example": "Apache Spark"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Object or component oriented development software",
+     "Example": "jQuery"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Object or component oriented development software",
+     "Example": "Scala"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Object or component oriented development software",
+     "Example": "TypeScript"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Object oriented data base management software",
+     "Example": "Hibernate ORM"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Object oriented data base management software",
+     "Example": "PostgreSQL"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Office suite software",
+     "Example": "LibreOffice"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Office suite software",
+     "Example": "Microsoft Office software"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Operating system software",
+     "Example": "Apple iOS"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Operating system software",
+     "Example": "Google Android"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Operating system software",
+     "Example": "Microsoft Windows Server"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Operating system software",
+     "Example": "UNIX Shell"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Platform interconnectivity software",
+     "Example": "Migration software"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Portal server software",
+     "Example": "Apache HTTP Server"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Presentation software",
+     "Example": "Google Slides"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Presentation software",
+     "Example": "Microsoft PowerPoint"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Procedure management software",
+     "Example": "Apache Airflow"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Process mapping and design software",
+     "Example": "Microsoft Visio"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Program testing software",
+     "Example": "Hewlett Packard LoadRunner"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Program testing software",
+     "Example": "JUnit"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Program testing software",
+     "Example": "Selenium"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Program testing software",
+     "Example": "SonarQube"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Project management software",
+     "Example": "Atlassian Confluence"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Project management software",
+     "Example": "Microsoft Team Foundation Server"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Project management software",
+     "Example": "Microsoft Teams"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Project management software",
+     "Example": "Oracle Primavera Enterprise Project Portfolio Management"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Requirements analysis and system architecture software",
+     "Example": "IBM Rational RequisitePro"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Requirements analysis and system architecture software",
+     "Example": "Requirements management software"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Requirements analysis and system architecture software",
+     "Example": "Unified modeling language UML"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Sales and marketing software",
+     "Example": "Marketo Marketing Automation"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Spreadsheet software",
+     "Example": "Google Sheets"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Spreadsheet software",
+     "Example": "Microsoft Excel"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Storage networking software",
+     "Example": "Amazon Simple Storage Service S3"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Storage networking software",
+     "Example": "Storage area network SAN software"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Switch or router software",
+     "Example": "Border Gateway Protocol BGP"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Transaction security and virus protection software",
+     "Example": "Encryption software"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Transaction security and virus protection software",
+     "Example": "McAfee"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Transaction security and virus protection software",
+     "Example": "NortonLifeLock cybersecurity software"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Transaction server software",
+     "Example": "Customer information control system CICS"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Transaction server software",
+     "Example": "IBM Middleware"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Transaction server software",
+     "Example": "Microsoft Internet Information Services (IIS)"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Transaction server software",
+     "Example": "Object Management Group Object Request Broker"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Video conferencing software",
+     "Example": "Cisco Webex"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Video conferencing software",
+     "Example": "Google Meet"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Video conferencing software",
+     "Example": "LogMeIn GoToMeeting"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Video conferencing software",
+     "Example": "Zoom"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Video creation and editing software",
+     "Example": "Adobe After Effects"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Video creation and editing software",
+     "Example": "Flipgrid"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Video creation and editing software",
+     "Example": "Screencastify"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Video creation and editing software",
+     "Example": "YouTube"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Web page creation and editing software",
+     "Example": "Adobe Dreamweaver"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Web page creation and editing software",
+     "Example": "Google Sites"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Web page creation and editing software",
+     "Example": "Social media sites"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Web page creation and editing software",
+     "Example": "WordPress"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Web platform development software",
+     "Example": "Bootstrap"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Web platform development software",
+     "Example": "React"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Web platform development software",
+     "Example": "Spring Framework"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Web platform development software",
+     "Example": "Vue.js"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Word processing software",
+     "Example": "3M Post-it App"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Word processing software",
+     "Example": "Google Docs"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Word processing software",
+     "Example": "Microsoft OneNote"
+    },
+    {
+     "Section": "Technology",
+     "Category": "Word processing software",
+     "Example": "Microsoft Word"
+    }
+   ]
+  },
+  "essential_skills": {
+   "url": "https://www.onetonline.org/link/table/details/sb/15-1252.00/Essential_Skills_15-1252-00.csv?fmt=csv&s=IM&t=-10",
+   "rows": [
+    {
+     "Importance": "72",
+     "Essential Skill": "Critical Thinking",
+     "Essential Skill Description": "Using logic and reasoning to identify the strengths and weaknesses of alternative solutions, conclusions, or approaches to problems."
+    },
+    {
+     "Importance": "63",
+     "Essential Skill": "Active Learning",
+     "Essential Skill Description": "Understanding the implications of new information for both current and future problem-solving and decision-making."
+    },
+    {
+     "Importance": "63",
+     "Essential Skill": "Reading Comprehension",
+     "Essential Skill Description": "Understanding written sentences and paragraphs in work-related documents."
+    },
+    {
+     "Importance": "60",
+     "Essential Skill": "Active Listening",
+     "Essential Skill Description": "Giving full attention to what other people are saying, taking time to understand the points being made, asking questions as appropriate, and not interrupting at inappropriate times."
+    },
+    {
+     "Importance": "56",
+     "Essential Skill": "Writing",
+     "Essential Skill Description": "Communicating effectively in writing as appropriate for the needs of the audience."
+    },
+    {
+     "Importance": "53",
+     "Essential Skill": "Speaking",
+     "Essential Skill Description": "Talking to others to convey information effectively."
+    },
+    {
+     "Importance": "50",
+     "Essential Skill": "Monitoring",
+     "Essential Skill Description": "Monitoring/Assessing performance of yourself, other individuals, or organizations to make improvements or take corrective action."
+    },
+    {
+     "Importance": "44",
+     "Essential Skill": "Mathematics",
+     "Essential Skill Description": "Using mathematics to solve problems."
+    },
+    {
+     "Importance": "41",
+     "Essential Skill": "Learning Strategies",
+     "Essential Skill Description": "Selecting and using training/instructional methods and procedures appropriate for the situation when learning or teaching new things."
+    },
+    {
+     "Importance": "28",
+     "Essential Skill": "Science",
+     "Essential Skill Description": "Using scientific rules and methods to solve problems."
+    }
+   ]
+  },
+  "knowledge": {
+   "url": "https://www.onetonline.org/link/table/details/kn/15-1252.00/Knowledge_15-1252-00.csv?fmt=csv&s=IM&t=-10",
+   "rows": [
+    {
+     "Importance": "94",
+     "Knowledge": "Computers and Electronics",
+     "Knowledge Description": "Knowledge of circuit boards, processors, chips, electronic equipment, and computer hardware and software, including applications and programming."
+    },
+    {
+     "Importance": "64",
+     "Knowledge": "Customer and Personal Service",
+     "Knowledge Description": "Knowledge of principles and processes for providing customer and personal services. This includes customer needs assessment, meeting quality standards for services, and evaluation of customer satisfaction."
+    },
+    {
+     "Importance": "64",
+     "Knowledge": "Mathematics",
+     "Knowledge Description": "Knowledge of arithmetic, algebra, geometry, calculus, statistics, and their applications."
+    },
+    {
+     "Importance": "57",
+     "Knowledge": "English Language",
+     "Knowledge Description": "Knowledge of the structure and content of the English language including the meaning and spelling of words, and rules of composition and grammar."
+    },
+    {
+     "Importance": "46",
+     "Knowledge": "Education and Training",
+     "Knowledge Description": "Knowledge of principles and methods for curriculum and training design, teaching and instruction for individuals and groups, and the measurement of training effects."
+    },
+    {
+     "Importance": "45",
+     "Knowledge": "Engineering and Technology",
+     "Knowledge Description": "Knowledge of the practical application of engineering science and technology. This includes applying principles, techniques, procedures, and equipment to the design and production of various goods and services."
+    },
+    {
+     "Importance": "43",
+     "Knowledge": "Design",
+     "Knowledge Description": "Knowledge of design techniques, tools, and principles involved in production of precision technical plans, blueprints, drawings, and models."
+    },
+    {
+     "Importance": "41",
+     "Knowledge": "Telecommunications",
+     "Knowledge Description": "Knowledge of transmission, broadcasting, switching, control, and operation of telecommunications systems."
+    },
+    {
+     "Importance": "39",
+     "Knowledge": "Production and Processing",
+     "Knowledge Description": "Knowledge of raw materials, production processes, quality control, costs, and other techniques for maximizing the effective manufacture and distribution of goods."
+    },
+    {
+     "Importance": "39",
+     "Knowledge": "Public Safety and Security",
+     "Knowledge Description": "Knowledge of relevant equipment, policies, procedures, and strategies to promote effective local, state, or national security operations for the protection of people, data, property, and institutions."
+    },
+    {
+     "Importance": "37",
+     "Knowledge": "Economics and Accounting",
+     "Knowledge Description": "Knowledge of economic and accounting principles and practices, the financial markets, banking, and the analysis and reporting of financial data."
+    },
+    {
+     "Importance": "34",
+     "Knowledge": "Personnel and Human Resources",
+     "Knowledge Description": "Knowledge of principles and procedures for personnel recruitment, selection, training, compensation and benefits, labor relations and negotiation, and personnel information systems."
+    },
+    {
+     "Importance": "31",
+     "Knowledge": "Administration and Management",
+     "Knowledge Description": "Knowledge of business and management principles involved in strategic planning, resource allocation, human resources modeling, leadership technique, production methods, and coordination of people and resources."
+    },
+    {
+     "Importance": "30",
+     "Knowledge": "Sales and Marketing",
+     "Knowledge Description": "Knowledge of principles and methods for showing, promoting, and selling products or services. This includes marketing strategy and tactics, product demonstration, sales techniques, and sales control systems."
+    },
+    {
+     "Importance": "28",
+     "Knowledge": "Administrative",
+     "Knowledge Description": "Knowledge of administrative and office procedures and systems such as word processing, managing files and records, stenography and transcription, designing forms, and workplace terminology."
+    },
+    {
+     "Importance": "19",
+     "Knowledge": "Communications and Media",
+     "Knowledge Description": "Knowledge of media production, communication, and dissemination techniques and methods. This includes alternative ways to inform and entertain via written, oral, and visual media."
+    },
+    {
+     "Importance": "19",
+     "Knowledge": "Law and Government",
+     "Knowledge Description": "Knowledge of laws, legal codes, court procedures, precedents, government regulations, executive orders, agency rules, and the democratic political process."
+    },
+    {
+     "Importance": "18",
+     "Knowledge": "Transportation",
+     "Knowledge Description": "Knowledge of principles and methods for moving people or goods by air, rail, sea, or road, including the relative costs and benefits."
+    },
+    {
+     "Importance": "15",
+     "Knowledge": "Psychology",
+     "Knowledge Description": "Knowledge of human behavior and performance; individual differences in ability, personality, and interests; learning and motivation; psychological research methods; and the assessment and treatment of behavioral and affective disorders."
+    },
+    {
+     "Importance": "10",
+     "Knowledge": "Mechanical",
+     "Knowledge Description": "Knowledge of machines and tools, including their designs, uses, repair, and maintenance."
+    },
+    {
+     "Importance": "8",
+     "Knowledge": "Sociology and Anthropology",
+     "Knowledge Description": "Knowledge of group behavior and dynamics, societal trends and influences, human migrations, ethnicity, cultures, and their history and origins."
+    },
+    {
+     "Importance": "7",
+     "Knowledge": "Geography",
+     "Knowledge Description": "Knowledge of principles and methods for describing the features of land, sea, and air masses, including their physical characteristics, locations, interrelationships, and distribution of plant, animal, and human life."
+    },
+    {
+     "Importance": "7",
+     "Knowledge": "Physics",
+     "Knowledge Description": "Knowledge and prediction of physical principles, laws, their interrelationships, and applications to understanding fluid, material, and atmospheric dynamics, and mechanical, electrical, atomic and sub-atomic structures and processes."
+    },
+    {
+     "Importance": "6",
+     "Knowledge": "Chemistry",
+     "Knowledge Description": "Knowledge of the chemical composition, structure, and properties of substances and of the chemical processes and transformations that they undergo. This includes uses of chemicals and their interactions, danger signs, production techniques, and disposal methods."
+    },
+    {
+     "Importance": "4",
+     "Knowledge": "Biology",
+     "Knowledge Description": "Knowledge of plant and animal organisms, their tissues, cells, functions, interdependencies, and interactions with each other and the environment."
+    },
+    {
+     "Importance": "4",
+     "Knowledge": "Foreign Language",
+     "Knowledge Description": "Knowledge of the structure and content of a foreign (non-English) language including the meaning and spelling of words, rules of composition and grammar, and pronunciation."
+    },
+    {
+     "Importance": "4",
+     "Knowledge": "Philosophy and Theology",
+     "Knowledge Description": "Knowledge of different philosophical systems and religions. This includes their basic principles, values, ethics, ways of thinking, customs, practices, and their impact on human culture."
+    },
+    {
+     "Importance": "3",
+     "Knowledge": "Building and Construction",
+     "Knowledge Description": "Knowledge of materials, methods, and the tools involved in the construction or repair of houses, buildings, or other structures such as highways and roads."
+    },
+    {
+     "Importance": "3",
+     "Knowledge": "Food Production",
+     "Knowledge Description": "Knowledge of techniques and equipment for planting, growing, and harvesting food products (both plant and animal) for consumption, including storage/handling techniques."
+    },
+    {
+     "Importance": "1",
+     "Knowledge": "History and Archeology",
+     "Knowledge Description": "Knowledge of historical events and their causes, indicators, and effects on civilizations and cultures."
+    },
+    {
+     "Importance": "1",
+     "Knowledge": "Therapy and Counseling",
+     "Knowledge Description": "Knowledge of principles, methods, and procedures for diagnosis, treatment, and rehabilitation of physical and mental dysfunctions, and for career counseling and guidance."
+    },
+    {
+     "Importance": "0",
+     "Knowledge": "Fine Arts",
+     "Knowledge Description": "Knowledge of the theory and techniques required to compose, produce, and perform works of music, dance, visual arts, drama, and sculpture."
+    },
+    {
+     "Importance": "0",
+     "Knowledge": "Medicine and Dentistry",
+     "Knowledge Description": "Knowledge of the information and techniques needed to diagnose and treat human injuries, diseases, and deformities. This includes symptoms, treatment alternatives, drug properties and interactions, and preventive health-care measures."
+    }
+   ]
+  }
+ }
+}

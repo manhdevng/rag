@@ -1,0 +1,602 @@
+{
+ "source": "ESCO",
+ "position": "digital_mkt",
+ "accessed": "2026-12-03",
+ "search_url": "https://ec.europa.eu/esco/api/search?text=digital+marketing&type=occupation&language=en&limit=10",
+ "search_results": [
+  {
+   "title": "marketeer",
+   "uri": "http://data.europa.eu/esco/occupation/4791e217-d607-40d5-9f84-df1d0a071cbc"
+  },
+  {
+   "title": "online marketer",
+   "uri": "http://data.europa.eu/esco/occupation/356227b9-2263-4dbd-81e9-7dfc6d3f3af7"
+  },
+  {
+   "title": "marketing assistant",
+   "uri": "http://data.europa.eu/esco/occupation/47e81c7f-2d04-4a60-a8ff-9913c36d8344"
+  },
+  {
+   "title": "digital artist",
+   "uri": "http://data.europa.eu/esco/occupation/d5c4ab26-c293-4f4d-ad89-fe776f49a67f"
+  },
+  {
+   "title": "digital printer",
+   "uri": "http://data.europa.eu/esco/occupation/6175b828-026d-4fb4-8be7-418394e1add0"
+  },
+  {
+   "title": "advertising media planner",
+   "uri": "http://data.europa.eu/esco/occupation/b55718eb-e8ff-4485-8ad0-bbac32cbd77b"
+  },
+  {
+   "title": "digital prototyper",
+   "uri": "http://data.europa.eu/esco/occupation/196a4c75-9591-436f-9677-67252df34c22"
+  },
+  {
+   "title": "business and marketing vocational teacher",
+   "uri": "http://data.europa.eu/esco/occupation/9a6d8a84-a8a9-4c9b-9ead-59a710e93759"
+  },
+  {
+   "title": "marketing manager",
+   "uri": "http://data.europa.eu/esco/occupation/6fcf4638-e7c7-4978-9302-9a7b63a3d57c"
+  },
+  {
+   "title": "digital literacy teacher",
+   "uri": "http://data.europa.eu/esco/occupation/4588cd69-e6a5-4668-94c7-f02a3d86a649"
+  }
+ ],
+ "occupation": {
+  "uri": "http://data.europa.eu/esco/occupation/356227b9-2263-4dbd-81e9-7dfc6d3f3af7",
+  "title": "online marketer",
+  "code": "2431.10.4",
+  "url": "https://ec.europa.eu/esco/api/resource/occupation?uri=http%3A%2F%2Fdata.europa.eu%2Fesco%2Foccupation%2F356227b9-2263-4dbd-81e9-7dfc6d3f3af7&language=en"
+ },
+ "skills": [
+  {
+   "uri": "http://data.europa.eu/esco/skill/ce592b28-4467-4908-b2e6-64bbe18da631",
+   "title": "perform copywriting",
+   "relation": "essential",
+   "skill_type": "skill",
+   "reuse_level": "cross-sector skills and competences",
+   "alt_labels": [
+    "performing copywriting",
+    "perform copy writing",
+    "complete copywriting",
+    "copywriting performance",
+    "undertake copywriting",
+    "implement copywriting"
+   ],
+   "description": "Write creative texts targeted to a specific audience for marketing and advertising purposes and ensure that the message convinces potential customers to buy a product or a service and facilitates a positive outlook on the organisation.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/ce592b28-4467-4908-b2e6-64bbe18da631&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/21c5790c-0930-4d74-b3b0-84caf5af12ea",
+   "title": "manage budgets",
+   "relation": "essential",
+   "skill_type": "skill",
+   "reuse_level": "cross-sector skills and competences",
+   "alt_labels": [],
+   "description": "Plan, monitor and report on the budget.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/21c5790c-0930-4d74-b3b0-84caf5af12ea&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/f08e2bd6-0366-4948-a670-1f03f130126f",
+   "title": "create new concepts",
+   "relation": "essential",
+   "skill_type": "skill",
+   "reuse_level": "cross-sector skills and competences",
+   "alt_labels": [
+    "invent new concepts",
+    "create abstract ideas",
+    "create new ideas",
+    "create  new inventions",
+    "imagine new concepts"
+   ],
+   "description": "Come up with new concepts.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/f08e2bd6-0366-4948-a670-1f03f130126f&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/b1272de4-1f5f-408b-8b26-061f2550fc72",
+   "title": "e-commerce systems",
+   "relation": "essential",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "e-commerce system",
+    "e commerce structure",
+    "e commerce organisation",
+    "e-commerce arrangement",
+    "e-commercial system",
+    "e-commercial systems",
+    "e-commerce scheme"
+   ],
+   "description": "Basic digital architecture and commercial transactions for trading products or services conducted via Internet, e-mail, mobile devices, social media, etc.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/b1272de4-1f5f-408b-8b26-061f2550fc72&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/736ef286-fbd3-4e5c-a4b4-d1e2008c9898",
+   "title": "plan digital marketing",
+   "relation": "essential",
+   "skill_type": "skill",
+   "reuse_level": "cross-sector skills and competences",
+   "alt_labels": [
+    "plan marketing digitally",
+    "develop digital marketing strategies",
+    "manage internet advertising"
+   ],
+   "description": "Develop digital marketing strategies for both leisure and business purposes, create websites and deal with mobile technology and social networking.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/736ef286-fbd3-4e5c-a4b4-d1e2008c9898&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/91ba97f5-7518-4638-b2d2-308996db3cf8",
+   "title": "perform image editing",
+   "relation": "essential",
+   "skill_type": "skill",
+   "reuse_level": "cross-sector skills and competences",
+   "alt_labels": [
+    "performing image editing",
+    "undertake image editing",
+    "image editing performance",
+    "complete image editing",
+    "implement image editing"
+   ],
+   "description": "Edit various types of images such as analogue and digital photographs or illustrations.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/91ba97f5-7518-4638-b2d2-308996db3cf8&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/56a10e3e-c9e7-4d39-b6f1-6013398fcb3a",
+   "title": "use content management system software",
+   "relation": "essential",
+   "skill_type": "skill",
+   "reuse_level": "cross-sector skills and competences",
+   "alt_labels": [
+    "content management system software use",
+    "adopt content management system software",
+    "use a content management system software",
+    "handle content management system software",
+    "operate content management system software",
+    "apply content management system software",
+    "using content management system software"
+   ],
+   "description": "Use software that allows publishing, editing and modifying content as well as maintenance from a central interface.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/56a10e3e-c9e7-4d39-b6f1-6013398fcb3a&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/5ce80f97-b385-4a41-9339-a6593d0709c1",
+   "title": "perform video editing",
+   "relation": "essential",
+   "skill_type": "skill",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "use video editing techniques",
+    "perform editing of video",
+    "perform  video edit",
+    "master video editing techniques"
+   ],
+   "description": "Rearrange and edit video footage in the course of the post-production process. Edit the footage using a variety of sofware, tools, and techniques such as colour correction and effects, speed effects, and audio enhancing.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/5ce80f97-b385-4a41-9339-a6593d0709c1&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/6c870993-9341-438b-91c0-c7fe4f96d8f5",
+   "title": "apply strategic thinking",
+   "relation": "essential",
+   "skill_type": "skill",
+   "reuse_level": "cross-sector skills and competences",
+   "alt_labels": [
+    "move strategically",
+    "strategic thinking and it's implementation",
+    "think strategically",
+    "apply techniques for strategic thinking",
+    "apply strategic thinking techniques"
+   ],
+   "description": "Apply generation and effective application of business insights and possible opportunities, in order to achieve competitive business advantage on a long-term basis.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/6c870993-9341-438b-91c0-c7fe4f96d8f5&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/b99aa3b8-0066-46b2-a027-30afae444ad8",
+   "title": "implement sales strategies",
+   "relation": "essential",
+   "skill_type": "skill",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [],
+   "description": "Carry out the plan to gain competitive advantage on the market by positioning the company's brand or product and by targeting the right audience to sell this brand or product to.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/b99aa3b8-0066-46b2-a027-30afae444ad8&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/b0560439-14eb-41d1-aa53-1938efc24123",
+   "title": "content marketing strategy",
+   "relation": "essential",
+   "skill_type": "knowledge",
+   "reuse_level": "cross-sector skills and competences",
+   "alt_labels": [
+    "content marketing blueprint",
+    "content marketing proposal",
+    "a contents marketing strategy",
+    "contents marketing strategy",
+    "content marketing plan",
+    "content marketing strategies"
+   ],
+   "description": "The process of creation and share of media and publishing content in order to acquire customers.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/b0560439-14eb-41d1-aa53-1938efc24123&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/ed392b45-1087-44a7-89a9-d514224639ff",
+   "title": "conduct mobile marketing",
+   "relation": "essential",
+   "skill_type": "skill",
+   "reuse_level": "cross-sector skills and competences",
+   "alt_labels": [
+    "conduct mobile marketing campaign",
+    "manage mobile marketing",
+    "carry out mobile marketing",
+    "conducting mobile marketing",
+    "organise mobile marketing",
+    "mobile marketing conducting",
+    "undertake mobile marketing"
+   ],
+   "description": "Conduct mobile marketing using a mobile device e.g. tablet or smartphone. Gather personalised information and transfer it to customers in order to promote services or goods.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/ed392b45-1087-44a7-89a9-d514224639ff&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/13e2378e-0d10-450d-843a-b3592575826e",
+   "title": "implement marketing strategies",
+   "relation": "essential",
+   "skill_type": "skill",
+   "reuse_level": "cross-sector skills and competences",
+   "alt_labels": [
+    "implementing marketing strategies",
+    "administer marketing strategies",
+    "utilise marketing strategies",
+    "marketing strategies implementation",
+    "execute marketing strategies",
+    "implement a marketing strategy",
+    "introduce marketing strategies"
+   ],
+   "description": "Implement strategies which aim to promote a specific product or service, using the developed marketing strategies.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/13e2378e-0d10-450d-843a-b3592575826e&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/a9dc215e-4e26-4ac0-b1e8-a721a88af813",
+   "title": "execute conversion testing",
+   "relation": "essential",
+   "skill_type": "skill",
+   "reuse_level": "occupation specific skills and competences",
+   "alt_labels": [
+    "undertake  conversion testing",
+    "executing conversion testing",
+    "carry out  conversion testing",
+    "execute a conversion test",
+    "achieve  conversion testing",
+    "conversion testing execution",
+    "enact  conversion testing"
+   ],
+   "description": "Plan, execute, and measure conversion tests and experiments.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/a9dc215e-4e26-4ac0-b1e8-a721a88af813&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/f75b740c-b36c-495e-bc67-efe347bbc6b5",
+   "title": "company policies",
+   "relation": "essential",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "policies of a company",
+    "company policy",
+    "employer's policies",
+    "corporation's policies"
+   ],
+   "description": "The set of rules that govern the activity of a company.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/f75b740c-b36c-495e-bc67-efe347bbc6b5&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/36931cb7-ca3f-4be1-8428-f38eefc8e1ed",
+   "title": "execute email marketing",
+   "relation": "essential",
+   "skill_type": "skill",
+   "reuse_level": "cross-sector skills and competences",
+   "alt_labels": [
+    "achieve email marketing",
+    "execution of email marketing",
+    "email marketing execution",
+    "carry out email marketing",
+    "executing email marketing",
+    "undertake email marketing",
+    "enact email marketing"
+   ],
+   "description": "Conceptualise and write targeted customer emails, manage customer emails for the brand email marketing programmes in order to ensure enhanced profit and improved customer communication and prospection.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/36931cb7-ca3f-4be1-8428-f38eefc8e1ed&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/062320e5-79d1-45e8-8b7e-5deeb53279a2",
+   "title": "perform online data analysis",
+   "relation": "essential",
+   "skill_type": "skill",
+   "reuse_level": "cross-sector skills and competences",
+   "alt_labels": [
+    "implement online data analysis",
+    "performing online data analysis",
+    "undertake online data analysis",
+    "complete online data analysis",
+    "perform an online data analysis",
+    "performing an online data analysis"
+   ],
+   "description": "Analyse online experiences and online data for purposes of understanding user behaviour, triggers of online attention, and other factors that could optimise webpage development and exposure.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/062320e5-79d1-45e8-8b7e-5deeb53279a2&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/cd5efa8c-e44d-4cbc-91c6-796018dbed68",
+   "title": "perform project management",
+   "relation": "essential",
+   "skill_type": "skill",
+   "reuse_level": "cross-sector skills and competences",
+   "alt_labels": [
+    "conduct project management",
+    "manage projects",
+    "perform management of projects",
+    "perform projects management",
+    "project manage",
+    "performing project management",
+    "do project management"
+   ],
+   "description": "Manage and plan various resources, such as human resources, budget, deadline, results, and quality necessary for a specific project, and monitor the project's progress in order to achieve a specific goal within a set time and budget.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/cd5efa8c-e44d-4cbc-91c6-796018dbed68&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/fe39d4db-4cb5-4299-bb9f-896c8fd6ab13",
+   "title": "perform market research",
+   "relation": "essential",
+   "skill_type": "skill",
+   "reuse_level": "cross-sector skills and competences",
+   "alt_labels": [
+    "performing market research",
+    "market research performance",
+    "implement market research",
+    "complete market research",
+    "undertake market research"
+   ],
+   "description": "Gather, assess and represent data about target market and customers in order to facilitate strategic development and feasibility studies. Identify market trends.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/fe39d4db-4cb5-4299-bb9f-896c8fd6ab13&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/64e09849-a7db-4d6b-a932-66264420eb97",
+   "title": "apply social media marketing",
+   "relation": "essential",
+   "skill_type": "skill",
+   "reuse_level": "cross-sector skills and competences",
+   "alt_labels": [
+    "administer social media marketing",
+    "employ social media marketing",
+    "social media marketing application",
+    "application of social media marketing",
+    "applying social media marketing",
+    "implement social media marketing",
+    "utilise social media marketing"
+   ],
+   "description": "Employ website traffic of social media such as Facebook and Twitter to generate attention and participation of existing and potential customers through discussion forums, web logs, microblogging and social communities for gaining a quick overview or insight into topics and opinions in the social web and handle inbound leads or inquiries.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/64e09849-a7db-4d6b-a932-66264420eb97&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/f37d9f67-2e79-4958-8307-1ce9d6dcc8bd",
+   "title": "apply customer engagement strategy",
+   "relation": "essential",
+   "skill_type": "skill",
+   "reuse_level": "cross-sector skills and competences",
+   "alt_labels": [
+    "utilise  customer engagement strategy",
+    "administer  customer engagement strategy",
+    "applying customer engagement strategies",
+    "implement  customer engagement strategy",
+    "applying a customer engagement strategy",
+    "employ  customer engagement strategy",
+    "customer engagement strategy application"
+   ],
+   "description": "Engage customers with a company or a brand by employing several methods such as humanisation of the brand and social media usage. The initiative for engagement can come either from the consumer or the company and the medium of engagement can be online as well as offline.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/f37d9f67-2e79-4958-8307-1ce9d6dcc8bd&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/a571ae14-3e16-4fd3-a615-5646e0b0b696",
+   "title": "inspect data",
+   "relation": "essential",
+   "skill_type": "skill",
+   "reuse_level": "cross-sector skills and competences",
+   "alt_labels": [
+    "assess data",
+    "data inspection",
+    "look at data",
+    "check data",
+    "inspecting data",
+    "inspection of data",
+    "appraise data"
+   ],
+   "description": "Analyse, transform and model data in order to discover useful information and to support decision-making.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/a571ae14-3e16-4fd3-a615-5646e0b0b696&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/415abd43-e8e5-4643-b5da-5f11307af57a",
+   "title": "use different communication channels",
+   "relation": "essential",
+   "skill_type": "skill",
+   "reuse_level": "cross-sector skills and competences",
+   "alt_labels": [
+    "utilise specific communication channels",
+    "operate specific communication channels",
+    "use of different communication channels",
+    "handle specific communication channels",
+    "using different communication channels",
+    "apply specific communication channels"
+   ],
+   "description": "Make use of various types of communication channels such as verbal, handwritten, digital and telephonic communication with the purpose of constructing and sharing ideas or information.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/415abd43-e8e5-4643-b5da-5f11307af57a&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/86d2e2ea-1ba2-4aa6-b465-8a1f9abc81b8",
+   "title": "apply information security policies",
+   "relation": "optional",
+   "skill_type": "skill",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "ensure CIA",
+    "comply with data protection regulations",
+    "ensure confidentiality, integrity and availability principles",
+    "data security",
+    "protect data",
+    "data protection regulations",
+    "apply data protection",
+    "information security policy",
+    "protect information",
+    "secure data"
+   ],
+   "description": "Implement policies, methods and regulations for data and information security in order to respect confidentiality, integrity and availability principles.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/86d2e2ea-1ba2-4aa6-b465-8a1f9abc81b8&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/ab5c3fac-238f-4006-a122-1114082a2f46",
+   "title": "supervise brand management",
+   "relation": "optional",
+   "skill_type": "skill",
+   "reuse_level": "cross-sector skills and competences",
+   "alt_labels": [
+    "brand management supervision",
+    "supervising brand management",
+    "supervise a brand management",
+    "manage brand management",
+    "watch over brand management",
+    "monitor brand management",
+    "oversee brand management"
+   ],
+   "description": "Supervise the promotion of a particular brand of goods, by liasing with the appropriate departments.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/ab5c3fac-238f-4006-a122-1114082a2f46&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/a56dec32-05ef-45de-a256-ee6741f356db",
+   "title": "information confidentiality",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "consumer data privacy",
+    "data confidentiality",
+    "data access control"
+   ],
+   "description": "The mechanisms and regulations which allow for selective access control and guarantee that only authorised parties (people, processes, systems and devices) have access to data, the way to comply with confidential information and the risks of non-compliance.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/a56dec32-05ef-45de-a256-ee6741f356db&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/2ad081e6-0a3f-4612-ac15-7ace75d39e26",
+   "title": "intellectual property law",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "cross-sector skills and competences",
+   "alt_labels": [
+    "the law of intellectual property",
+    "intellectual property rules",
+    "intellectual property laws",
+    "intellectual property regulation",
+    "intellectual property legislation",
+    "the laws of intellectual property",
+    "intellectual property statutes"
+   ],
+   "description": "The regulations that govern the set of rights protecting products of the intellect from unlawful infringement.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/2ad081e6-0a3f-4612-ac15-7ace75d39e26&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/a0bf9b9d-e53f-418c-a839-5d99eff718fe",
+   "title": "conduct search engine optimisation",
+   "relation": "optional",
+   "skill_type": "skill",
+   "reuse_level": "cross-sector skills and competences",
+   "alt_labels": [
+    "conducting a search engine optimisation",
+    "organise search engine optimisation",
+    "carry out search engine optimisation",
+    "conducting search engine optimisation",
+    "conduct a search engine optimisation",
+    "undertake search engine optimisation",
+    "manage search engine optimisation"
+   ],
+   "description": "Execute optimal marketing research and strategies on search engine processes, also known as search engine marketing (SEM), in order to increase online traffic and website exposure.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/a0bf9b9d-e53f-418c-a839-5d99eff718fe&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/ce5598ec-5ca4-4f3e-92a2-c55c90ce6038",
+   "title": "competition law",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "cross-sector skills and competences",
+   "alt_labels": [
+    "competition statutes",
+    "competition laws",
+    "competition rules",
+    "competition legislation",
+    "competition regulation",
+    "laws of competition"
+   ],
+   "description": "The legal regulations that maintain market competition by regulating anti-competitive behaviour of companies and organisations.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/ce5598ec-5ca4-4f3e-92a2-c55c90ce6038&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/6e4f75b4-c60f-4623-a9ba-760c8245753b",
+   "title": "ICT communications protocols",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "IT communications protocols"
+   ],
+   "description": "The system of rules which allow the exchange of information between computers or other devices via computer networks.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/6e4f75b4-c60f-4623-a9ba-760c8245753b&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/7a66b8a3-502f-408e-ac69-46e72dec6ede",
+   "title": "deal with pressure from unexpected circumstances",
+   "relation": "optional",
+   "skill_type": "skill",
+   "reuse_level": "sector specific skills and competences",
+   "alt_labels": [
+    "respond positively to unexpected contingencies",
+    "cope with unexpected circumstances",
+    "respond positively to unexpected events",
+    "dealing with pressure from unexpected circumstances",
+    "respond positively to unexpected circumstances",
+    "cope with unexpected contingencies",
+    "cope with unexpected events"
+   ],
+   "description": "Strive to achieve objectives despite the pressures arising from unexpected factors outside of your control.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/7a66b8a3-502f-408e-ac69-46e72dec6ede&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/2daa2d63-07ef-4c16-b0f3-697bbb6fc205",
+   "title": "adapt to change in marketing",
+   "relation": "optional",
+   "skill_type": "skill",
+   "reuse_level": "occupation specific skills and competences",
+   "alt_labels": [
+    "alter to changes in marketing",
+    "modify a change in marketing",
+    "adapt to changes in marketing",
+    "adapt to a change in marketing",
+    "adapting to change in marketing",
+    "adjust to changes in marketing",
+    "revise a change in marketing"
+   ],
+   "description": "Stay informed and adapt to developments, innovations and trends concerning marketing such as marketing tools and marketing technologies.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/2daa2d63-07ef-4c16-b0f3-697bbb6fc205&language=en"
+  },
+  {
+   "uri": "http://data.europa.eu/esco/skill/a507f45d-0894-4803-b1cd-9ca7f15c9299",
+   "title": "printed goods processes",
+   "relation": "optional",
+   "skill_type": "knowledge",
+   "reuse_level": "cross-sector skills and competences",
+   "alt_labels": [
+    "measurement of printed goods",
+    "printed goods processing",
+    "printed goods process",
+    "printed goods production",
+    "processing printed goods"
+   ],
+   "description": "The various types and characteristics of producing printed goods such as catalogues, flyers, etc.",
+   "url": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/a507f45d-0894-4803-b1cd-9ca7f15c9299&language=en"
+  }
+ ]
+}

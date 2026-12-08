@@ -9,5 +9,12 @@ __pycache__/
 data/raw/cv/
 data/kb/chroma/
 
+# Giấy phép roadmap.sh không cho đăng lại nội dung; chạy scripts/fetch_skill_sources.py để tải
+data/raw/skills/roadmap_sh/*.json
+!data/raw/skills/roadmap_sh/*_links.json
+
+# Kết quả thử nghiệm sinh từ CV ngoài repo
+sandbox/out/
+
 # Secrets Streamlit
 .streamlit/secrets.toml

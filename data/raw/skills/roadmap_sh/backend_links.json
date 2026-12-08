@@ -1,0 +1,87 @@
+{
+ "source": "roadmap.sh",
+ "position": "backend",
+ "accessed": "2026-12-03",
+ "page_url": "https://roadmap.sh/backend",
+ "json_url": "https://roadmap.sh/backend.json",
+ "title": {
+  "card": "Backend",
+  "page": "Backend Developer",
+  "_id": "6986094d45613096ac8d34a0"
+ },
+ "nodes": [
+  {
+   "id": "HEQGhXCFv9Fi82V7MyRwt",
+   "type": "button",
+   "label": "Design & Architecture",
+   "href": "https://roadmap.sh/software-design-architecture",
+   "x": -300,
+   "y": 2787
+  },
+  {
+   "id": "apYJ_HEOinr5L0w82IBYL",
+   "type": "button",
+   "label": "DevOps",
+   "href": "https://roadmap.sh/devops",
+   "x": -328,
+   "y": 3777
+  },
+  {
+   "id": "sSG9zK0ZGTBSk-nFIOq8A",
+   "type": "button",
+   "label": "API Security Best Practices",
+   "href": "https://roadmap.sh/best-practices/api-security",
+   "x": 54,
+   "y": 1523
+  },
+  {
+   "id": "94oRYuULJPdOMI1wihFrU",
+   "type": "button",
+   "label": "Docker",
+   "href": "https://roadmap.sh/docker",
+   "x": -284,
+   "y": 2408
+  },
+  {
+   "id": "vDaxr8AIaPbG_3mHr0N6X",
+   "type": "button",
+   "label": "Kubernetes",
+   "href": "https://roadmap.sh/kubernetes",
+   "x": -286,
+   "y": 2573
+  },
+  {
+   "id": "yAWJWj4D761M0i8iERID3",
+   "type": "button",
+   "label": "Basic Operations Skills",
+   "href": "https://roadmap.sh/devops?r=devops-beginner",
+   "x": 45,
+   "y": 3136
+  },
+  {
+   "id": "q1EM7Wog8l_MbYlKsb7Y5",
+   "type": "button",
+   "label": "Full Stack",
+   "href": "https://roadmap.sh/full-stack",
+   "x": 44,
+   "y": 3777
+  },
+  {
+   "id": "ruK1Bf7XVIgOHguNFxYlY",
+   "type": "button",
+   "label": "System Design",
+   "href": "https://roadmap.sh/system-design",
+   "x": -300,
+   "y": 2734
+  },
+  {
+   "id": "uSLzfLPXxS5-P7ozscvjZ",
+   "type": "button",
+   "label": "System Design",
+   "href": "https://roadmap.sh/system-design",
+   "x": -142,
+   "y": 3777
+  }
+ ],
+ "edges": []
+}
