@@ -68,3 +68,5 @@ bao-ve hoặc giam-dinh trả lời DỪNG thì ngưng cả chuỗi và báo sin
 - 08/12/2026: File lộ trình roadmap.sh (`data/raw/skills/roadmap_sh/<vị trí>.json`) không
   commit do giấy phép chỉ cho dùng cá nhân; chỉ commit `*_links.json` và script tải lại.
 - 08/12/2026: Gắn ngày cho từng tuần (tuần 1 từ 26/11/2026); khóa code trước Tết 2027.
+- 08/12/2026: GVHD đã duyệt ADR 0001. Hoàn tất mốc "ADR được duyệt" của tuần 1–2;
+  còn lại `skill_taxonomy.csv` bản đầu (hạn 11/12).

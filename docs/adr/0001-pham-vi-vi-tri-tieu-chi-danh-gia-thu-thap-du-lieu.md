@@ -1,6 +1,6 @@
 # ADR 0001. Phạm vi vị trí thử nghiệm, tiêu chí đánh giá và cách thu thập dữ liệu
 
-- Trạng thái: Sinh viên đã chốt ba vị trí ở mục 2 (27/11/2026); chờ GVHD góp ý
+- Trạng thái: Đã duyệt (GVHD Ths. Nguyễn Thị Hiền duyệt ngày 08/12/2026)
 - Ngày: 27/11/2026
 - Liên quan: Đề cương mục "Lý do lựa chọn đề tài" (phạm vi), "Phương pháp thực nghiệm và đánh giá", kế hoạch Tuần 1-4
 
