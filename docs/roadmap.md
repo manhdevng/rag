@@ -1,6 +1,8 @@
 # Lộ trình dự án và phân công subagent
 
-- Cập nhật: 03/12/2026 (đang ở tuần 2/12)
+- Cập nhật: 08/12/2026 (cuối tuần 2/12)
+- Mốc tính tuần: tuần 1 bắt đầu 26/11/2026 (ngày commit đầu tiên); tuần 12 kết thúc 17/02/2027.
+  Nếu đề cương ghi ngày bắt đầu khác thì dịch cả cột thời gian.
 - Căn cứ: CLAUDE.md, ADR 0001 (mục 4 tiêu chí đánh giá, mục 5 lịch tuần 1–4),
   data/gold/HUONG_DAN_GAN_NHAN.md
 - Bảng chỉ số đánh giá: xem ADR 0001 mục 4; tài liệu này không chép lại để tránh lệch nhau.
@@ -11,22 +13,29 @@ lộ trình cải thiện → học liệu có dẫn nguồn. Kèm theo: gợi �
 
 ## 1. Lộ trình theo tuần
 
-| Tuần | Việc chính | Đầu ra kiểm chứng được | Phụ trách |
-|---|---|---|---|
-| 1–2 | Duyệt ADR 0001 với GVHD; viết hướng dẫn gán nhãn; dựng `skill_taxonomy.csv` bản đầu; commit bộ công cụ nhãn vàng | ADR ghi "Đã duyệt"; 40–60 kỹ năng mỗi vị trí; commit sạch | Sinh viên; tho-code (script sinh taxonomy từ raw); bao-ve |
-| 3 | Thu thập 60 JD; soạn 9 CV persona dạng PDF | `data/raw/jd/` đủ 60 file đúng siêu dữ liệu; 9 PDF có lớp chữ | Sinh viên |
-| 4 | Thu thập học liệu; gán nhãn vàng; soạn 30 truy vấn; Use Case và sơ đồ hoạt động | `data/raw/learning/*.csv`; 4 file nhãn qua `check_gold.py`; giam-dinh không còn báo lỗi | Sinh viên gán; giam-dinh soát; viet-luan viết phần thiết kế ở chương 2 |
-| 5 | `matching`: chuẩn hóa kỹ năng, phân 3 mức minh chứng, mức độ phù hợp, bảng khoảng cách | `career_rag/matching/` có test chạy không cần mạng | tho-code; bao-ve |
-| 6 | `rag`: nạp kho Chroma từ học liệu, truy xuất có lọc theo siêu dữ liệu | Script nạp kho; hàm truy xuất trả về nguồn và URL; Hit@5 đo thử trên tập phát triển | tho-code; do-dac (đo thử); bao-ve |
-| 7 | `generation`: lộ trình theo khoảng cách kỹ năng, có dẫn nguồn, chạy được cả có và không RAG | Đầu ra gồm nội dung và danh sách nguồn; có cờ tắt RAG | tho-code; bao-ve |
-| 8 | `generation`: gợi ý sửa CV không bịa kỹ năng; phỏng vấn mô phỏng bằng văn bản | Test kiểm tra không thêm kỹ năng chưa được xác nhận | gac-cong nếu phân vân phạm vi; tho-code; bao-ve |
-| 9 | Ghép giao diện Streamlit theo luồng sản phẩm; deploy thử | App chạy trên Community Cloud, RAM dưới trần | tho-code; bao-ve (bắt buộc trước deploy) |
-| 10 | Dự phòng rủi ro: sửa lỗi, chỉnh prompt trên tập phát triển; khóa code | Gắn tag phiên bản dùng để đo | Sinh viên; tho-code; gac-cong cắt việc nếu trễ |
-| 11 | Đo đủ chỉ số ở ADR 0001 mục 4; sinh viên chấm rubric mù | `evaluation/results/<ngày>_*`; bảng số liệu cho chương 3 | giam-dinh soát lại nhãn, rồi do-dac đo |
-| 12 | Hoàn thiện báo cáo, làm slide, nộp | Bản thảo đủ chương, số liệu khớp `evaluation/results/` | viet-luan; bao-ve trước lần push cuối |
+| Tuần | Thời gian | Việc chính | Đầu ra kiểm chứng được | Phụ trách |
+|---|---|---|---|---|
+| 1–2 | 26/11–09/12 | Duyệt ADR 0001 với GVHD; viết hướng dẫn gán nhãn; dựng `skill_taxonomy.csv` bản đầu; commit bộ công cụ nhãn vàng | ADR ghi "Đã duyệt"; 40–60 kỹ năng mỗi vị trí; commit sạch | Sinh viên; tho-code (script sinh taxonomy từ raw); bao-ve |
+| 3 | 10/12–16/12 | Thu thập 60 JD; soạn 9 CV persona dạng PDF (JD trước, CV sau) | `data/raw/jd/` đủ 60 file đúng siêu dữ liệu; 9 PDF có lớp chữ | Sinh viên |
+| 4 | 17/12–23/12 | Thu thập học liệu; gán nhãn vàng; soạn 30 truy vấn; Use Case và sơ đồ hoạt động | `data/raw/learning/*.csv`; 4 file nhãn qua `check_gold.py`; giam-dinh không còn báo lỗi | Sinh viên gán; giam-dinh soát; viet-luan viết phần thiết kế ở chương 2 |
+| 5 | 24/12–30/12 | `matching`: chuẩn hóa kỹ năng, phân 3 mức minh chứng, mức độ phù hợp, bảng khoảng cách | `career_rag/matching/` có test chạy không cần mạng | tho-code; bao-ve |
+| 6 | 31/12–06/01 | `rag`: nạp kho Chroma từ học liệu, truy xuất có lọc theo siêu dữ liệu | Script nạp kho; hàm truy xuất trả về nguồn và URL; Hit@5 đo thử trên tập phát triển | tho-code; do-dac (đo thử); bao-ve |
+| 7 | 07/01–13/01 | `generation`: lộ trình theo khoảng cách kỹ năng, có dẫn nguồn, chạy được cả có và không RAG | Đầu ra gồm nội dung và danh sách nguồn; có cờ tắt RAG | tho-code; bao-ve |
+| 8 | 14/01–20/01 | `generation`: gợi ý sửa CV không bịa kỹ năng; phỏng vấn mô phỏng bằng văn bản | Test kiểm tra không thêm kỹ năng chưa được xác nhận | gac-cong nếu phân vân phạm vi; tho-code; bao-ve |
+| 9 | 21/01–27/01 | Ghép giao diện Streamlit theo luồng sản phẩm; deploy thử | App chạy trên Community Cloud, RAM dưới trần | tho-code; bao-ve (bắt buộc trước deploy) |
+| 10 | 28/01–03/02 | Dự phòng rủi ro: sửa lỗi, chỉnh prompt trên tập phát triển; gán lại 20% nhãn; **khóa code trước Tết** | Gắn tag phiên bản dùng để đo (ví dụ `v1.0-eval`) | Sinh viên; tho-code; gac-cong cắt việc nếu trễ |
+| 11 | 04/02–10/02 (Tết) | Đo đủ chỉ số ở ADR 0001 mục 4: chỉ số tự động (1–7, 10) chạy trước Tết; sinh viên chấm rubric mù (8, 9) sau Tết | `evaluation/results/<ngày>_*`; bảng số liệu cho chương 3 | giam-dinh soát lại nhãn, rồi do-dac đo |
+| 12 | 11/02–17/02 | Hoàn thiện báo cáo, làm slide, nộp | Bản thảo đủ chương, số liệu khớp `evaluation/results/` | viet-luan; bao-ve trước lần push cuối |
 
 Tuần 10 là đệm. Trễ ở tuần nào thì lấy từ tuần 10 trước; hết đệm thì hỏi gac-cong việc
-nào cắt và ghi vào mục hạn chế của báo cáo.
+nào cắt và ghi vào mục hạn chế của báo cáo. Ứng viên cắt đầu tiên: chỉ số 9 (phỏng vấn mô phỏng).
+
+Tết Nguyên Đán 2027 (khoảng 06/02) trùng tuần 10–11, nên tuần 10 không còn là đệm trọn vẹn:
+code phải khóa trước 04/02. Đường găng là dữ liệu ở tuần 2–4 (việc chỉ sinh viên làm);
+code có thể chuẩn bị song song với dữ liệu giả.
+
+Gặp GVHD: gửi ADR 0001 trong tuần 2; báo tiến độ cuối tuần 4 (đủ dữ liệu) và cuối tuần 9
+(app chạy được).
 
 ## 2. Thứ tự gọi subagent khi làm một module
 
@@ -53,3 +62,9 @@ bao-ve hoặc giam-dinh trả lời DỪNG thì ngưng cả chuỗi và báo sin
 - 03/12/2026: CV persona lưu ở `data/raw/cv_persona/` và được commit (sau khi bao-ve
   soát), để `cv_skills.jsonl` tái lập được từ repo. `data/raw/cv/` chỉ dành cho CV thật,
   vẫn trong `.gitignore`. Chi tiết ở ADR 0001 mục 3.2.
+- 08/12/2026: Giữ nguyên ba vị trí của ADR 0001. Bộ 38 CV IT fresher tự soạn ngoài repo chỉ
+  dùng làm dữ liệu phát triển; `data_analyst_fresh` lấy từ bản tiếng Việt của bộ đó,
+  8 CV persona còn lại sinh viên soạn mới.
+- 08/12/2026: File lộ trình roadmap.sh (`data/raw/skills/roadmap_sh/<vị trí>.json`) không
+  commit do giấy phép chỉ cho dùng cá nhân; chỉ commit `*_links.json` và script tải lại.
+- 08/12/2026: Gắn ngày cho từng tuần (tuần 1 từ 26/11/2026); khóa code trước Tết 2027.
