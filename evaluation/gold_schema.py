@@ -4,9 +4,11 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from career_rag.config import SKILL_TAXONOMY_PATH
+
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 GOLD_DIR = PROJECT_ROOT / "data" / "gold"
-TAXONOMY_PATH = PROJECT_ROOT / "data" / "processed" / "skill_taxonomy.csv"
+TAXONOMY_PATH = SKILL_TAXONOMY_PATH
 LEARNING_DIR = PROJECT_ROOT / "data" / "raw" / "learning"
 
 # Phạm vi đánh giá chính thức chốt trong ADR 0001; vị trí demo thêm sau không gán nhãn.

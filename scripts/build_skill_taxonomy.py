@@ -20,8 +20,13 @@ mục 3.3). Một kỹ năng dùng cho nhiều vị trí là MỘT dòng, positi
 
 Kiểm tra (lỗi thì không ghi file, mã thoát 1): keep giá trị lạ; trùng dòng ứng viên;
 override trỏ tới ứng viên không có; category ngoài bộ cố định hoặc mâu thuẫn khi gộp;
-canonical chỉ khác nhau hoa thường; alias trùng giữa hai canonical hoặc trùng canonical
+hai canonical trùng khóa so khớp; alias trùng giữa hai canonical hoặc trùng canonical
 khác; prerequisites trỏ tới canonical không có trong danh mục; thiếu source_url.
+
+Mọi phép so trùng tên (canonical với canonical, alias với alias, alias với canonical) dùng
+career_rag.matching.normalizer.match_key, tức cùng khóa mà load_taxonomy dùng khi nạp.
+Bất biến: file nào script này ghi ra được thì load_taxonomy nạp được không lỗi
+(tests/test_skill_taxonomy.py kiểm tra). Không tự so trùng bằng casefold() hay lower().
 """
 from __future__ import annotations
 
@@ -34,6 +39,7 @@ from pathlib import Path
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from career_rag.matching.normalizer import match_key  # noqa: E402
 from scripts.skill_taxonomy_common import (  # noqa: E402
     ADDITION_COLUMNS,
     ADDITIONS_PATH,
@@ -175,7 +181,7 @@ def collect_entries(review: list[dict[str, str]], overrides: list[dict[str, str]
 
 def merge_entries(entries: list[Entry], result: BuildResult) -> dict[str, TaxonomyRow]:
     merged: dict[str, TaxonomyRow] = {}
-    spelling: dict[str, str] = {}  # casefold -> cách viết đầu tiên
+    spelling: dict[str, str] = {}  # match_key -> cách viết đầu tiên
     for entry in entries:
         name = entry.canonical
         if not name:
@@ -184,17 +190,21 @@ def merge_entries(entries: list[Entry], result: BuildResult) -> dict[str, Taxono
         if SEP in name:
             result.errors.append(f"{entry.where}: canonical '{name}' chứa dấu '{SEP}'")
             continue
-        folded = name.casefold()
-        if folded in spelling and spelling[folded] != name:
+        key = match_key(name)
+        if not key:
+            result.errors.append(f"{entry.where}: canonical '{name}' chỉ gồm dấu câu/khoảng trắng")
+            continue
+        if key in spelling and spelling[key] != name:
             result.errors.append(
-                f"{entry.where}: canonical '{name}' trùng '{spelling[folded]}' (chỉ khác hoa thường); "
+                f"{entry.where}: canonical '{name}' trùng '{spelling[key]}' (chỉ khác hoa thường, "
+                "khoảng trắng, ký tự toàn chiều rộng hoặc dấu câu bao ngoài); "
                 "thống nhất một cách viết trong manual_overrides.csv"
             )
             continue
-        spelling.setdefault(folded, name)
+        spelling.setdefault(key, name)
         if entry.category not in CATEGORIES:
             result.errors.append(f"{entry.where}: category '{entry.category}' không thuộc {', '.join(CATEGORIES)}")
-        if not entry.position:
+        if not split_multi(entry.position):
             result.errors.append(f"{entry.where}: thiếu position")
         if not entry.source_urls:
             result.errors.append(f"{entry.where}: '{name}' thiếu source_url")
@@ -213,21 +223,28 @@ def merge_entries(entries: list[Entry], result: BuildResult) -> dict[str, Taxono
 
 
 def check_aliases(merged: dict[str, TaxonomyRow], result: BuildResult) -> None:
-    canonical_by_fold = {name.casefold(): name for name in merged}
+    """Kiểm tra alias theo match_key, cùng quy tắc với load_taxonomy; bỏ alias thừa."""
+    canonical_by_key = {match_key(name): name for name in merged}
     owner: dict[str, str] = {}
     for row in merged.values():
+        own_key = match_key(row.canonical)
         cleaned = []
+        cleaned_keys: set[str] = set()
         for alias in row.aliases:
-            folded = alias.casefold()
-            if folded == row.canonical.casefold():
+            key = match_key(alias)
+            if not key:
+                result.warnings.append(f"bỏ alias '{alias}' của '{row.canonical}': chỉ gồm dấu câu/khoảng trắng")
+                continue
+            if key == own_key:
                 continue  # alias trùng chính tên chuẩn thì bỏ, không phải lỗi
-            if folded in canonical_by_fold:
-                result.errors.append(f"alias '{alias}' của '{row.canonical}' trùng canonical '{canonical_by_fold[folded]}'")
-            elif folded in owner and owner[folded] != row.canonical:
-                result.errors.append(f"alias '{alias}' dùng cho cả '{owner[folded]}' và '{row.canonical}'")
+            if key in canonical_by_key:
+                result.errors.append(f"alias '{alias}' của '{row.canonical}' trùng canonical '{canonical_by_key[key]}'")
+            elif key in owner and owner[key] != row.canonical:
+                result.errors.append(f"alias '{alias}' dùng cho cả '{owner[key]}' và '{row.canonical}'")
             else:
-                owner[folded] = row.canonical
-                if folded not in {a.casefold() for a in cleaned}:
+                owner[key] = row.canonical
+                if key not in cleaned_keys:
+                    cleaned_keys.add(key)
                     cleaned.append(alias)
         row.aliases = cleaned
 

@@ -31,6 +31,8 @@ RAW_CV_DIR = DATA_DIR / "raw" / "cv"
 RAW_CV_PERSONA_DIR = DATA_DIR / "raw" / "cv_persona"
 RAW_JD_DIR = DATA_DIR / "raw" / "jd"
 PROCESSED_DIR = DATA_DIR / "processed"
+# Danh mục kỹ năng chuẩn (ADR 0001 mục 3.3), sinh bằng scripts/build_skill_taxonomy.py.
+SKILL_TAXONOMY_PATH = PROCESSED_DIR / "skill_taxonomy.csv"
 GOLD_DIR = DATA_DIR / "gold"
 CHROMA_DIR = DATA_DIR / "kb" / "chroma"
 

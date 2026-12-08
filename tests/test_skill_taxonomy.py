@@ -8,11 +8,12 @@ from __future__ import annotations
 import csv
 import json
 
+from career_rag.matching import normalizer
 from evaluation import check_gold
 from scripts import build_skill_taxonomy as build_mod
 from scripts import make_skill_candidates as make_mod
 from scripts.fetch_skill_sources import parse_onet_flags
-from scripts.skill_taxonomy_common import REVIEW_COLUMNS, TAXONOMY_COLUMNS
+from scripts.skill_taxonomy_common import ADDITION_COLUMNS, REVIEW_COLUMNS, TAXONOMY_COLUMNS
 
 
 def review_row(position, name, keep="", **extra):
@@ -172,6 +173,81 @@ def test_main_does_not_write_on_error_or_when_nothing_kept(tmp_path):
     assert build_mod.main(args) == 0 and not output.exists()
     write_csv(review, REVIEW_COLUMNS, [review_row("backend", "Git", "có")])
     assert build_mod.main(args) == 1 and not output.exists()
+
+
+
+# ---------- bất biến: build ghi ra được thì load_taxonomy nạp được ----------
+
+def build_then_load(tmp_path, review, additions=()):
+    """Chạy main() trên file tạm; trả về (mã thoát, đường dẫn đầu ra)."""
+    review_path = tmp_path / "candidates_review.csv"
+    additions_path = tmp_path / "a.csv"
+    write_csv(review_path, REVIEW_COLUMNS, list(review))
+    write_csv(additions_path, ADDITION_COLUMNS, list(additions))
+    output = tmp_path / "skill_taxonomy.csv"
+    code = build_mod.main(["--review", str(review_path), "--overrides", str(tmp_path / "o.csv"),
+                           "--additions", str(additions_path), "--output", str(output)])
+    return code, output
+
+
+def test_aliases_differing_only_by_whitespace_or_fullwidth_are_rejected(tmp_path):
+    # 'Node  JS' (hai dấu cách) và 'Ｎｏｄｅ JS' (toàn chiều rộng) cùng match_key với 'node js'.
+    for other_alias in ("Node  JS", "Ｎｏｄｅ JS", "(node js)"):
+        review = [review_row("backend", "Node.js", "yes", aliases_proposed="Node JS"),
+                  review_row("backend", "Deno", "yes", aliases_proposed=other_alias)]
+        result = run_build(review)
+        assert any("dùng cho cả" in e for e in result.errors), other_alias
+        code, output = build_then_load(tmp_path, review)
+        assert code == 1 and not output.exists()
+
+
+def test_alias_equal_to_other_canonical_by_match_key_is_rejected(tmp_path):
+    review = [review_row("backend", "C#", "yes", category="ngon_ngu_lap_trinh"),
+              review_row("backend", "Visual C++", "yes", aliases_proposed="C♯")]
+    result = run_build(review)
+    assert any("trùng canonical 'C#'" in e for e in result.errors)
+    code, output = build_then_load(tmp_path, review)
+    assert code == 1 and not output.exists()
+
+
+def test_canonicals_differing_only_by_fullwidth_are_rejected():
+    result = run_build([review_row("backend", "SQL", "yes"), review_row("data_analyst", "ＳＱＬ", "yes")])
+    assert any("trùng 'SQL'" in e for e in result.errors)
+
+
+def test_canonical_with_empty_match_key_is_rejected():
+    result = run_build([review_row("backend", "\"()\"", "yes")])
+    assert any("chỉ gồm dấu câu" in e for e in result.errors)
+
+
+def test_aliases_equal_to_own_canonical_by_match_key_are_dropped():
+    result = run_build([review_row("backend", "PostgreSQL", "yes",
+                                   aliases_proposed="postgresql;Postgres;POSTGRES ;Ｐｏｓｔｇｒｅｓ")])
+    assert not result.errors
+    assert by_name(result)["PostgreSQL"]["aliases"] == "Postgres"
+
+
+def test_built_taxonomy_loads_with_normalizer(tmp_path):
+    review = [
+        review_row("backend", "C#", "yes", category="ngon_ngu_lap_trinh", aliases_proposed="C Sharp;c♯"),
+        review_row("backend", "C++", "yes", category="ngon_ngu_lap_trinh", aliases_proposed="cpp"),
+        review_row("backend", "SQL", "yes", category="ngon_ngu_lap_trinh", aliases_proposed="T-SQL"),
+        review_row("data_analyst", "SQL", "yes", category="ngon_ngu_lap_trinh", aliases_proposed="ＳＱＬ;(sql)"),
+        review_row("backend", "Node.js", "yes", aliases_proposed="NodeJS;Node  JS"),
+        review_row("backend", "COBOL", "no"),
+    ]
+    additions = [{"canonical": ".NET", "aliases": "dotnet", "position": "backend", "category": "framework",
+                  "source_url": "https://example.org/dotnet"}]
+    code, output = build_then_load(tmp_path, review, additions)
+    assert code == 0 and output.exists()
+    taxonomy = normalizer.load_taxonomy(output)
+    assert set(taxonomy.entries) == {"C#", "C++", "SQL", "Node.js", ".NET"}
+    assert taxonomy.normalize("C♯") == "C#"
+    assert taxonomy.normalize("c sharp") == "C#"
+    assert taxonomy.normalize("Node JS") == "Node.js"
+    assert taxonomy.normalize("ｓｑｌ", position="data_analyst") == "SQL"
+    assert taxonomy.normalize("C") is None
+    assert check_gold.load_taxonomy(output) == set(taxonomy.entries)
 
 
 # ---------- make_skill_candidates ----------

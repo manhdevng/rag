@@ -24,15 +24,22 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from career_rag.config import SKILL_TAXONOMY_PATH
+# Định dạng danh mục định nghĩa một lần ở career_rag; import lại để script cũ không phải đổi.
+from career_rag.matching.taxonomy_io import (  # noqa: F401
+    SEP,
+    TAXONOMY_COLUMNS,
+    join_multi,
+    split_multi,
+)
+
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 RAW_SKILLS_DIR = PROJECT_ROOT / "data" / "raw" / "skills"
 REVIEW_DIR = PROJECT_ROOT / "data" / "gold" / "skills"
 REVIEW_PATH = REVIEW_DIR / "candidates_review.csv"
 OVERRIDES_PATH = REVIEW_DIR / "manual_overrides.csv"
 ADDITIONS_PATH = REVIEW_DIR / "manual_additions.csv"
-TAXONOMY_PATH = PROJECT_ROOT / "data" / "processed" / "skill_taxonomy.csv"
-
-SEP = ";"
+TAXONOMY_PATH = SKILL_TAXONOMY_PATH
 
 CATEGORIES = (
     "ngon_ngu_lap_trinh",
@@ -64,21 +71,7 @@ REVIEW_COLUMNS = REVIEW_MACHINE_COLUMNS + REVIEW_HUMAN_COLUMNS
 
 OVERRIDE_COLUMNS = ["canonical_proposed", "canonical", "aliases", "category", "prerequisites", "note"]
 ADDITION_COLUMNS = ["canonical", "aliases", "position", "category", "prerequisites", "source_url", "note"]
-TAXONOMY_COLUMNS = ["canonical", "aliases", "position", "category", "prerequisites", "source_url"]
 
 # Giá trị '-' trong manual_overrides.csv nghĩa là xóa trắng ô đó.
 CLEAR_MARK = "-"
 
-
-def split_multi(value: str | None) -> list[str]:
-    """Tách ô nhiều giá trị, bỏ khoảng trắng và phần tử rỗng, giữ thứ tự, bỏ trùng."""
-    items: list[str] = []
-    for part in (value or "").split(SEP):
-        part = part.strip()
-        if part and part not in items:
-            items.append(part)
-    return items
-
-
-def join_multi(values) -> str:
-    return SEP.join(split_multi(SEP.join(values)))

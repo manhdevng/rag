@@ -18,6 +18,7 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from career_rag.matching.taxonomy_io import read_taxonomy_rows
 from evaluation.gold_schema import (
     CV_FILE,
     EVIDENCE,
@@ -75,10 +76,14 @@ def load_jsonl(path: Path, report: Report) -> list[tuple[int, dict]]:
 
 
 def load_taxonomy(path: Path) -> set[str] | None:
+    """Tập tên chuẩn trong danh mục; None nếu chưa có file.
+
+    Chỉ cần cột canonical nên không dựng bảng tra alias của career_rag.matching.normalizer
+    (bảng đó báo lỗi khi alias tranh chấp, còn ở đây chỉ kiểm tra tên trong nhãn vàng).
+    """
     if not path.exists():
         return None
-    with path.open(encoding="utf-8", newline="") as handle:
-        return {row["canonical"].strip() for row in csv.DictReader(handle) if row.get("canonical")}
+    return {row["canonical"].strip() for row in read_taxonomy_rows(path) if row.get("canonical", "").strip()}
 
 
 def load_learning_urls(directory: Path) -> set[str] | None:
