@@ -8,13 +8,15 @@ from __future__ import annotations
 import hashlib
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, TypeVar
 
 from pydantic import BaseModel
 
 from career_rag import config
 
 config.LLM_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+
+SchemaT = TypeVar("SchemaT", bound=BaseModel)
 
 
 class SkillList(BaseModel):
@@ -44,17 +46,45 @@ def _write_cache(namespace: str, key: str, value: Any) -> None:
     path.write_text(json.dumps(value, ensure_ascii=False), encoding="utf-8")
 
 
+def chat_model_name() -> str:
+    """Tên chat model đang dùng theo LLM_PROVIDER."""
+    return config.GOOGLE_CHAT_MODEL if config.LLM_PROVIDER == "google" else config.OPENAI_CHAT_MODEL
+
+
+def model_metadata() -> dict[str, Any]:
+    """Cấu hình mô hình cần ghi kèm mỗi kết quả đo (ADR 0001 mục 4): nhà cung cấp, model, nhiệt độ.
+
+    Phiên bản prompt do từng module sinh nội dung tự thêm (ví dụ evidence_llm.PROMPT_VERSION).
+    """
+    return {
+        "provider": config.LLM_PROVIDER,
+        "model": chat_model_name(),
+        "temperature": config.LLM_TEMPERATURE,
+    }
+
+
+def _model_signature() -> str:
+    """Phần đầu khóa cache: đổi nhà cung cấp, model hay nhiệt độ thì không trúng cache cũ."""
+    return f"{config.LLM_PROVIDER}:{chat_model_name()}:t={config.LLM_TEMPERATURE}"
+
+
 def get_chat_model():
-    """Trả về chat model LangChain theo LLM_PROVIDER đã chốt trong .env."""
+    """Trả về chat model LangChain theo LLM_PROVIDER, nhiệt độ lấy từ config.LLM_TEMPERATURE."""
     api_key = config.require_api_key()
     if config.LLM_PROVIDER == "google":
         from langchain_google_genai import ChatGoogleGenerativeAI
 
-        return ChatGoogleGenerativeAI(model=config.GOOGLE_CHAT_MODEL, google_api_key=api_key)
+        return ChatGoogleGenerativeAI(
+            model=config.GOOGLE_CHAT_MODEL,
+            google_api_key=api_key,
+            temperature=config.LLM_TEMPERATURE,
+        )
 
     from langchain_openai import ChatOpenAI
 
-    return ChatOpenAI(model=config.OPENAI_CHAT_MODEL, api_key=api_key)
+    return ChatOpenAI(
+        model=config.OPENAI_CHAT_MODEL, api_key=api_key, temperature=config.LLM_TEMPERATURE
+    )
 
 
 def get_embedding_model():
@@ -66,9 +96,8 @@ def get_embedding_model():
 
 
 def chat(prompt: str) -> str:
-    """Gọi chat model một lần, có cache theo hash của (provider, model, prompt)."""
-    model_name = config.GOOGLE_CHAT_MODEL if config.LLM_PROVIDER == "google" else config.OPENAI_CHAT_MODEL
-    cache_key = f"{config.LLM_PROVIDER}:{model_name}:{prompt}"
+    """Gọi chat model một lần, có cache theo hash của (provider, model, nhiệt độ, prompt)."""
+    cache_key = f"{_model_signature()}:{prompt}"
     cached = _read_cache("chat", cache_key)
     if cached is not None:
         return cached["text"]
@@ -90,11 +119,10 @@ def extract_skills_structured(text: str) -> SkillList:
     Chỉ trích những kỹ năng thực sự được nhắc tới trong `text`, không chuẩn hóa/alias
     (việc đó thuộc career_rag/matching/, không phải ở đây).
 
-    Cache theo hash của (provider, model, text) ở namespace riêng "skills" — tách khỏi
+    Cache theo hash của (provider, model, nhiệt độ, text) ở namespace riêng "skills" — tách khỏi
     cache "chat" hiện có — để không gọi lại model khi gặp đúng đầu vào đã xử lý.
     """
-    model_name = config.GOOGLE_CHAT_MODEL if config.LLM_PROVIDER == "google" else config.OPENAI_CHAT_MODEL
-    cache_key = f"{config.LLM_PROVIDER}:{model_name}:{text}"
+    cache_key = f"{_model_signature()}:{text}"
     cached = _read_cache("skills", cache_key)
     if cached is not None:
         return SkillList(**cached)
@@ -122,6 +150,36 @@ def extract_skills_structured(text: str) -> SkillList:
 
     _write_cache("skills", cache_key, skill_list.model_dump())
     return skill_list
+
+
+def invoke_structured(prompt: str, schema: type[SchemaT], namespace: str) -> SchemaT:
+    """Gọi chat model một lần, ép trả JSON theo `schema` (Pydantic), có cache.
+
+    Dùng chung cho mọi tác vụ cần Structured Output ngoài trích kỹ năng (ví dụ phân loại
+    minh chứng ở career_rag/matching/evidence_llm.py), để không module nào phải tự gọi
+    get_chat_model(). Khóa cache gồm (provider, model, nhiệt độ, tên schema, prompt) và lưu ở
+    namespace riêng; prompt nên chứa phiên bản prompt để đổi prompt thì không trúng cache cũ.
+    """
+    cache_key = f"{_model_signature()}:{schema.__name__}:{prompt}"
+    cached = _read_cache(namespace, cache_key)
+    if cached is not None:
+        return schema.model_validate(cached)
+
+    model = get_chat_model()
+    result = model.with_structured_output(schema).invoke(prompt)
+    if isinstance(result, schema):
+        parsed = result
+    elif isinstance(result, dict):
+        parsed = schema.model_validate(result)
+    elif isinstance(result, BaseModel):
+        parsed = schema.model_validate(result.model_dump())
+    else:
+        raise TypeError(
+            f"with_structured_output({schema.__name__}) trả về kiểu không mong đợi: {type(result)!r}"
+        )
+
+    _write_cache(namespace, cache_key, parsed.model_dump())
+    return parsed
 
 
 def embed_texts(texts: list[str]) -> list[list[float]]:

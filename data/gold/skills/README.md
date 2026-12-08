@@ -9,6 +9,7 @@ và không sửa.
 | `candidates_review.csv` | script ghi cột máy sinh; sinh viên chỉ điền `keep`, `note` | ứng viên từ ESCO, O*NET, roadmap.sh |
 | `manual_overrides.csv` | sinh viên | sửa `canonical`, `aliases`, `category`, `prerequisites` của một ứng viên |
 | `manual_additions.csv` | sinh viên | kỹ năng thêm tay, bắt buộc có `source_url` |
+| `related_skills.csv` | sinh viên | cặp kỹ năng gần, thay thế được cho nhau (`skill_a`, `skill_b`, `note`) |
 
 ## Các bước
 
@@ -25,6 +26,13 @@ và không sửa.
    Có lỗi thì script không ghi file và in rõ dòng cần sửa. Trước khi chốt thì chạy thêm
    `--strict` để coi dòng chưa duyệt là lỗi.
 7. `python -m evaluation.check_gold` để kiểm tra nhãn vàng theo danh mục mới.
+8. Điền `related_skills.csv`: mỗi dòng một cặp kỹ năng gần, ví dụ `PostgreSQL,MySQL,cùng là
+   CSDL quan hệ`. Quan hệ là hai chiều nên mỗi cặp chỉ ghi một lần. Chỉ ghi cặp thay thế
+   được thật (đã dùng cái này thì học cái kia nhanh), không ghi chỉ vì cùng nhóm; hai kỹ năng
+   phải là tên chuẩn (`canonical`) có trong danh mục và cùng `category`, sai thì bộ đọc
+   (`career_rag/matching/related_skills.py`) báo lỗi kèm số dòng. Để file chỉ có tiêu đề
+   nghĩa là không xét kỹ năng gần. Bảng này dùng chung cho cả bản phân loại minh chứng
+   rule-based và bản LLM, nên sửa bảng thì phải đo lại cả hai.
 
 Cột `aliases_proposed`, `category`, `prerequisites` và tên rút gọn (ví dụ `SEO` thay cho
 "conduct search engine optimisation") là gợi ý của script, không phải của nguồn; tên gốc

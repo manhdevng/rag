@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 
 from career_rag.config import SKILL_TAXONOMY_PATH
+# Tập nhãn định nghĩa một lần trong career_rag (giống taxonomy_io), import lại ở đây.
+from career_rag.matching.schema import EVIDENCE, LEVELS  # noqa: F401
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 GOLD_DIR = PROJECT_ROOT / "data" / "gold"
@@ -17,9 +19,6 @@ PERSONAS = ("fresh", "exp1", "switch")
 EVAL_JD_NUMBERS = range(1, 11)
 JDS_PER_CV = 3
 QUERIES_PER_POSITION = 10
-
-LEVELS = {"required", "preferred"}
-EVIDENCE = {"evidenced", "partial", "missing"}
 
 JD_FILE = "jd_skills.jsonl"
 CV_FILE = "cv_skills.jsonl"

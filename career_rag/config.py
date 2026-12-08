@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+from collections.abc import Mapping
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -26,6 +27,29 @@ EMBEDDING_MODEL = "models/gemini-embedding-001"
 GOOGLE_CHAT_MODEL = "gemini-2.5-flash"
 OPENAI_CHAT_MODEL = "gpt-4o-mini"
 
+
+def read_llm_temperature(environ: Mapping[str, str] | None = None) -> float:
+    """Đọc nhiệt độ sinh từ biến LLM_TEMPERATURE; không đặt thì là 0.
+
+    ADR 0001 mục 4: cố định model và nhiệt độ 0 khi đo, để chạy lại cùng cấu hình cho
+    cùng số liệu. Giá trị không phải số hoặc âm thì báo lỗi rõ, không âm thầm dùng mặc định.
+    """
+    env = os.environ if environ is None else environ
+    raw = (env.get("LLM_TEMPERATURE") or "").strip()
+    if not raw:
+        return 0.0
+    try:
+        value = float(raw)
+    except ValueError as exc:
+        raise RuntimeError(f"LLM_TEMPERATURE không phải số: {raw!r}.") from exc
+    if value < 0:
+        raise RuntimeError(f"LLM_TEMPERATURE không được âm: {raw!r}.")
+    return value
+
+
+# Nhiệt độ dùng cho mọi lần gọi chat model (cả google và openai); nằm trong khóa cache.
+LLM_TEMPERATURE = read_llm_temperature()
+
 DATA_DIR = PROJECT_ROOT / "data"
 RAW_CV_DIR = DATA_DIR / "raw" / "cv"
 RAW_CV_PERSONA_DIR = DATA_DIR / "raw" / "cv_persona"
@@ -34,6 +58,9 @@ PROCESSED_DIR = DATA_DIR / "processed"
 # Danh mục kỹ năng chuẩn (ADR 0001 mục 3.3), sinh bằng scripts/build_skill_taxonomy.py.
 SKILL_TAXONOMY_PATH = PROCESSED_DIR / "skill_taxonomy.csv"
 GOLD_DIR = DATA_DIR / "gold"
+# Cặp kỹ năng gần (thay thế được cho nhau) do sinh viên điền tay; đọc bằng
+# career_rag/matching/related_skills.py. File chỉ có tiêu đề hoặc chưa có thì không xét kỹ năng gần.
+RELATED_SKILLS_PATH = GOLD_DIR / "skills" / "related_skills.csv"
 CHROMA_DIR = DATA_DIR / "kb" / "chroma"
 
 LLM_CACHE_DIR = PROJECT_ROOT / ".cache" / "llm"
