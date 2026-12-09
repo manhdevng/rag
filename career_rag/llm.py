@@ -203,3 +203,20 @@ def embed_texts(texts: list[str]) -> list[list[float]]:
             _write_cache("embed", f"{config.EMBEDDING_MODEL}:{text}", {"vector": vector})
 
     return vectors  # type: ignore[return-value]
+
+
+def embed_query(text: str) -> list[float]:
+    """Nhúng một câu truy vấn, có cache theo hash của (tên embedding model, text).
+
+    Dùng `embed_query` của LangChain (khác `embed_documents` ở embed_texts: Gemini nhúng
+    truy vấn và tài liệu theo hai task type khác nhau), nên lưu ở namespace riêng
+    "embed_query" để vector truy vấn không lẫn với vector tài liệu trong cache.
+    """
+    cache_key = f"{config.EMBEDDING_MODEL}:{text}"
+    cached = _read_cache("embed_query", cache_key)
+    if cached is not None:
+        return cached["vector"]
+
+    vector = list(get_embedding_model().embed_query(text))
+    _write_cache("embed_query", cache_key, {"vector": vector})
+    return vector

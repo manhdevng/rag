@@ -70,3 +70,5 @@ bao-ve hoặc giam-dinh trả lời DỪNG thì ngưng cả chuỗi và báo sin
 - 08/12/2026: Gắn ngày cho từng tuần (tuần 1 từ 26/11/2026); khóa code trước Tết 2027.
 - 08/12/2026: GVHD đã duyệt ADR 0001. Hoàn tất mốc "ADR được duyệt" của tuần 1–2;
   còn lại `skill_taxonomy.csv` bản đầu (hạn 11/12).
+- 10/12/2026: Thêm cột tùy chọn `summary` vào schema học liệu (ADR 0001 mục 3.4) và hàm
+  `embed_query` có cache trong `career_rag/llm.py` cho câu truy vấn RAG.

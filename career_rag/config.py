@@ -62,6 +62,12 @@ GOLD_DIR = DATA_DIR / "gold"
 # career_rag/matching/related_skills.py. File chỉ có tiêu đề hoặc chưa có thì không xét kỹ năng gần.
 RELATED_SKILLS_PATH = GOLD_DIR / "skills" / "related_skills.csv"
 CHROMA_DIR = DATA_DIR / "kb" / "chroma"
+# Học liệu cho kho tri thức (ADR 0001 mục 3.4): mỗi vị trí một file <mã vị trí>.csv.
+RAW_LEARNING_DIR = DATA_DIR / "raw" / "learning"
+# Tên collection Chroma chứa học liệu; đổi EMBEDDING_MODEL thì phải nạp lại kho.
+CHROMA_COLLECTION = "learning_resources"
+# Số tài liệu truy xuất mặc định (khớp Hit@5, MRR@5 của ADR 0001 mục 4).
+RETRIEVAL_TOP_K = 5
 
 LLM_CACHE_DIR = PROJECT_ROOT / ".cache" / "llm"
 

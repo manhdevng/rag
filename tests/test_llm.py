@@ -76,3 +76,27 @@ def test_temperature_is_in_cache_key_and_metadata(monkeypatch, tmp_path):
     assert llm.model_metadata() == {
         "provider": "google", "model": config.GOOGLE_CHAT_MODEL, "temperature": 0.5,
     }
+
+
+def test_embed_query_is_cached_by_model_and_text(monkeypatch, tmp_path):
+    monkeypatch.setattr(config, "LLM_CACHE_DIR", tmp_path)
+    calls: list[str] = []
+
+    class _FakeEmbeddings:
+        def embed_query(self, text):
+            calls.append(text)
+            return [float(len(text)), 1.0]
+
+    monkeypatch.setattr(llm, "get_embedding_model", lambda: _FakeEmbeddings())
+    first = llm.embed_query("học FastAPI")
+    second = llm.embed_query("học FastAPI")
+    assert first == second == [float(len("học FastAPI")), 1.0]
+    assert calls == ["học FastAPI"]
+
+    llm.embed_query("học Docker")
+    assert calls == ["học FastAPI", "học Docker"]
+
+    # Đổi embedding model thì không trúng cache cũ.
+    monkeypatch.setattr(config, "EMBEDDING_MODEL", "models/model-khac")
+    llm.embed_query("học FastAPI")
+    assert calls == ["học FastAPI", "học Docker", "học FastAPI"]

@@ -101,6 +101,9 @@ language: vi
 - Mỗi học liệu một dòng trong `data/raw/learning/<mã vị trí>.csv`, cột:
   `title`, `publisher`, `url`, `skills`, `level` (beginner/intermediate/advanced),
   `duration_hours`, `language`, `accessed`. Đây chính là siêu dữ liệu để lọc khi truy xuất.
+- Cột tùy chọn `summary` (bổ sung 10/12/2026): 2–3 câu do sinh viên tự viết sau khi đọc
+  tài liệu. Khi có, `summary` được đưa vào văn bản nhúng (cùng tiêu đề, nhà phát hành,
+  kỹ năng, mức độ) để tăng chất lượng truy xuất; file 8 cột không có `summary` vẫn đọc được.
 - Chỉ lưu đoạn tóm tắt do mình viết hoặc đoạn trích ngắn, không sao chép nguyên khóa học.
 
 ### 3.5. Bộ nhãn vàng — `data/gold/`
