@@ -664,6 +664,7 @@ def suggest_cv_edits(
         build_prompt(redacted.text, gap_report, position, confirmed, limit),
         CVSuggestionDraft,
         CACHE_NAMESPACE,
+        personal=True,  # prompt chứa văn bản CV: app không ghi cache đĩa
     )
 
     target_keys = {match_key(item.requirement.canonical): item.requirement.canonical

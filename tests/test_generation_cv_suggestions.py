@@ -55,10 +55,11 @@ def _gap():
 def _fake_llm(monkeypatch, edits, summary=""):
     seen = {"calls": 0, "prompt": ""}
 
-    def fake(prompt, schema, namespace):
+    def fake(prompt, schema, namespace, **kwargs):
         assert schema is CVSuggestionDraft
         seen["calls"] += 1
         seen["prompt"] = prompt
+        seen["personal"] = kwargs.get("personal", False)
         return CVSuggestionDraft(summary=summary, edits=edits)
 
     monkeypatch.setattr(llm, "invoke_structured", fake)
@@ -70,8 +71,9 @@ def _edit(original, suggested, skill=""):
 
 
 def test_valid_rewrite_kept_with_section(monkeypatch):
-    _fake_llm(monkeypatch, [_edit(LINE_API, "Xây dựng API bằng Python và FastAPI phục vụ 200 người dùng", "fastapi")])
+    seen = _fake_llm(monkeypatch, [_edit(LINE_API, "Xây dựng API bằng Python và FastAPI phục vụ 200 người dùng", "fastapi")])
     result = suggest_cv_edits(CV, _gap(), "backend")
+    assert seen["personal"] is True  # prompt chứa CV: không ghi cache đĩa
     assert len(result.edits) == 1
     edit = result.edits[0]
     assert edit.section == "projects"

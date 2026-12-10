@@ -151,7 +151,8 @@ class LLMEvidenceClassifier:
             ]
 
         response = llm.invoke_structured(
-            build_prompt(cv_text, requirements, self.related_skills), EvidenceJudgementList, CACHE_NAMESPACE
+            build_prompt(cv_text, requirements, self.related_skills), EvidenceJudgementList, CACHE_NAMESPACE,
+            personal=True,  # prompt chứa văn bản CV: app không ghi cache đĩa
         )
         judgements: dict[str, EvidenceJudgement] = {}
         for item in response.items:

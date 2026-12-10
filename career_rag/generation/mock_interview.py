@@ -501,6 +501,7 @@ def review_answer(
         build_feedback_prompt(session.position, question, answer),
         FeedbackDraft,
         FEEDBACK_CACHE_NAMESPACE,
+        personal=True,  # prompt chứa câu trả lời của người dùng: app không ghi cache đĩa
     )
     clean = _Cleaner()
 

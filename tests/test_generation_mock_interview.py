@@ -51,8 +51,9 @@ class _FakeLLM:
         self.feedback = feedback
         self.calls = []
 
-    def __call__(self, prompt, schema, namespace):
+    def __call__(self, prompt, schema, namespace, **kwargs):
         self.calls.append((schema, prompt))
+        self.personal = getattr(self, "personal", []) + [(schema, kwargs.get("personal", False))]
         if schema is QuestionDraftList:
             return self.questions
         assert schema is FeedbackDraft
@@ -171,6 +172,7 @@ def test_feedback_has_no_score_or_hiring_verdict(monkeypatch, no_retrieval):
     assert new_session.next_index == 1 and new_session.turns[0].answer == answer
     prompt = fake.calls[0][1]
     assert answer in prompt and "không cho điểm" in prompt.casefold()
+    assert fake.personal == [(FeedbackDraft, True)]  # câu trả lời không ghi cache đĩa
 
 
 def test_outline_with_invented_numbers_dropped(monkeypatch, no_retrieval):

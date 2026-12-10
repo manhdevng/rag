@@ -83,7 +83,39 @@ INTERVIEW_MAX_QUESTIONS = 10
 INTERVIEW_DOCS_PER_QUESTION = 2
 INTERVIEW_MAX_ANSWER_CHARS = 4000
 
+# Đọc CV PDF (career_rag/pipeline.py): ít hơn ngần này ký tự (không tính khoảng trắng) trên
+# toàn file thì coi là PDF không có lớp chữ (CV ảnh/scan, ngoài phạm vi) và báo lỗi. Một CV
+# thật dù ngắn nhất cũng có tên, liên hệ, học vấn, kỹ năng nên vượt xa ngưỡng này.
+CV_MIN_TEXT_CHARS = 100
+# Trang có ít hơn ngần này ký tự thì cảnh báo "trang có thể là ảnh" (không chặn).
+CV_MIN_PAGE_TEXT_CHARS = 20
+
 LLM_CACHE_DIR = PROJECT_ROOT / ".cache" / "llm"
+
+
+def read_bool_env(name: str, default: bool, environ: Mapping[str, str] | None = None) -> bool:
+    """Đọc biến môi trường kiểu bật/tắt (1/0, true/false, yes/no, on/off); sai giá trị thì báo lỗi."""
+    env = os.environ if environ is None else environ
+    raw = (env.get(name) or "").strip().casefold()
+    if not raw:
+        return default
+    if raw in ("1", "true", "yes", "on"):
+        return True
+    if raw in ("0", "false", "no", "off"):
+        return False
+    raise RuntimeError(f"{name} phải là 1/0 hoặc true/false, nhận {raw!r}.")
+
+
+# Cache lần gọi mô hình có NỘI DUNG CÁ NHÂN (văn bản CV, câu trả lời phỏng vấn):
+# - False (mặc định, áp cho app Streamlit): chỉ cache trong bộ nhớ tiến trình, không ghi đĩa.
+# - True (bật khi chạy script đo ở evaluation/ hoặc scripts/, bằng LLM_DISK_CACHE_PERSONAL=1
+#   trong môi trường): ghi .cache/llm/ như mọi lần gọi khác, để chạy lại cho đúng số liệu.
+#   Chỉ dùng với CV persona tự soạn, không dùng với CV thật.
+# Lần gọi không có nội dung cá nhân (trích kỹ năng từ JD, lộ trình, câu hỏi phỏng vấn,
+# embedding) luôn cache đĩa.
+LLM_DISK_CACHE_PERSONAL = read_bool_env("LLM_DISK_CACHE_PERSONAL", False)
+# Số kết quả tối đa giữ trong cache bộ nhớ (bỏ mục cũ nhất khi đầy) để không phình RAM.
+LLM_MEMORY_CACHE_MAX_ITEMS = 256
 
 
 def require_api_key() -> str:

@@ -162,3 +162,14 @@ def test_related_skill_outside_table_becomes_missing(monkeypatch):
     result = LLMEvidenceClassifier().classify(SQL_CV, [SkillRequirement("PostgreSQL", "required")])[0]
     assert result.evidence == "missing" and result.quote == ""
     assert "không có trong bảng kỹ năng gần" in result.note
+
+
+def test_cv_prompt_is_not_written_to_disk_by_default(monkeypatch, tmp_path):
+    """Prompt chứa văn bản CV: với cờ mặc định (tắt), không file cache nào được tạo."""
+    monkeypatch.setattr(config, "LLM_CACHE_DIR", tmp_path)
+    monkeypatch.setattr(config, "LLM_DISK_CACHE_PERSONAL", False)
+    counter = _fake(monkeypatch, [{"canonical": "Kubernetes", "evidence": "missing", "quote": ""}])
+    LLMEvidenceClassifier().classify(FAKE_CV, REQUIREMENTS)
+    LLMEvidenceClassifier().classify(FAKE_CV, REQUIREMENTS)
+    assert counter["calls"] == 1
+    assert list(tmp_path.iterdir()) == []

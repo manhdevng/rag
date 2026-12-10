@@ -100,3 +100,69 @@ def test_embed_query_is_cached_by_model_and_text(monkeypatch, tmp_path):
     monkeypatch.setattr(config, "EMBEDDING_MODEL", "models/model-khac")
     llm.embed_query("học FastAPI")
     assert calls == ["học FastAPI", "học Docker", "học FastAPI"]
+
+
+class _FakeStructuredModel:
+    def __init__(self, counter):
+        self.counter = counter
+
+    def with_structured_output(self, schema):
+        counter = self.counter
+
+        class _Runner:
+            def invoke(self, prompt):
+                counter["n"] += 1
+                return schema(skills=["Python"])
+
+        return _Runner()
+
+
+def test_personal_calls_stay_in_memory_when_disk_flag_off(monkeypatch, tmp_path):
+    monkeypatch.setattr(config, "LLM_CACHE_DIR", tmp_path)
+    monkeypatch.setattr(config, "LLM_DISK_CACHE_PERSONAL", False)
+    counter = {"n": 0}
+    monkeypatch.setattr(llm, "get_chat_model", lambda: _FakeStructuredModel(counter))
+
+    first = llm.invoke_structured("CV: Nguyễn Văn Giả", llm.SkillList, "evidence", personal=True)
+    second = llm.invoke_structured("CV: Nguyễn Văn Giả", llm.SkillList, "evidence", personal=True)
+    assert first == second and counter["n"] == 1  # trúng cache bộ nhớ
+    assert list(tmp_path.iterdir()) == []  # không có file nào trên đĩa
+
+    llm.clear_memory_cache()
+    llm.invoke_structured("CV: Nguyễn Văn Giả", llm.SkillList, "evidence", personal=True)
+    assert counter["n"] == 2 and list(tmp_path.iterdir()) == []
+
+    # Lần gọi không cá nhân vẫn ghi đĩa như cũ.
+    llm.invoke_structured("JD: cần Python", llm.SkillList, "jd_skills")
+    assert [f.name.split("_")[0] for f in tmp_path.iterdir()] == ["jd"]
+
+
+def test_personal_calls_go_to_disk_when_flag_on(monkeypatch, tmp_path):
+    monkeypatch.setattr(config, "LLM_CACHE_DIR", tmp_path)
+    monkeypatch.setattr(config, "LLM_DISK_CACHE_PERSONAL", True)
+    counter = {"n": 0}
+    monkeypatch.setattr(llm, "get_chat_model", lambda: _FakeStructuredModel(counter))
+    llm.invoke_structured("CV persona", llm.SkillList, "evidence", personal=True)
+    llm.clear_memory_cache()
+    llm.invoke_structured("CV persona", llm.SkillList, "evidence", personal=True)
+    assert counter["n"] == 1
+    assert len(list(tmp_path.glob("evidence_*.json"))) == 1
+
+
+def test_memory_cache_is_bounded(monkeypatch, tmp_path):
+    monkeypatch.setattr(config, "LLM_CACHE_DIR", tmp_path)
+    monkeypatch.setattr(config, "LLM_DISK_CACHE_PERSONAL", False)
+    monkeypatch.setattr(config, "LLM_MEMORY_CACHE_MAX_ITEMS", 2)
+    counter = {"n": 0}
+    monkeypatch.setattr(llm, "get_chat_model", lambda: _FakeStructuredModel(counter))
+    for prompt in ("a", "b", "c", "a"):
+        llm.invoke_structured(prompt, llm.SkillList, "evidence", personal=True)
+    assert counter["n"] == 4  # "a" đã bị đẩy ra khi thêm "c"
+
+
+def test_read_bool_env():
+    assert config.read_bool_env("X", False, {}) is False
+    assert config.read_bool_env("X", False, {"X": "1"}) is True
+    assert config.read_bool_env("X", True, {"X": "off"}) is False
+    with pytest.raises(RuntimeError):
+        config.read_bool_env("X", False, {"X": "có"})

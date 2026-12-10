@@ -100,3 +100,18 @@ bao-ve hoặc giam-dinh trả lời DỪNG thì ngưng cả chuỗi và báo sin
     chưa có chỉ hỏi kiến thức nền.
   - Nhận xét phỏng vấn chỉ định tính, không điểm số, không kết luận tuyển dụng; học liệu
     chỉ gắn kèm làm tham khảo (tối đa 2 mỗi câu), không làm căn cứ chấm.
+- 10/12/2026: Khâu nối JD → yêu cầu → phân tích (`career_rag/extraction/jd_requirements.py`,
+  `career_rag/pipeline.py`, `career_rag/errors.py`), chuẩn bị cho giao diện tuần 9:
+  - Một lần gọi mô hình mỗi JD; mô hình gắn mức cho từng kỹ năng. Dòng ở mục Ưu tiên luôn
+    `preferred`; mệnh đề (tách theo `;` và dấu chấm cuối câu) không có từ giảm nhẹ luôn
+    `required`; mệnh đề có từ giảm nhẹ thì theo mức mô hình gắn cho từng kỹ năng, nếu mô
+    hình gắn `required` hết thì cả mệnh đề thành `preferred` (HUONG_DAN mục 4.1).
+  - Mục mô tả công việc chỉ nhận công cụ nêu đích danh, mức `required` (trừ khi có từ
+    giảm nhẹ); mục quyền lợi bỏ qua. Tên kỹ năng phải có nguyên văn trong JD, không thì loại.
+  - Kỹ năng không chuẩn hóa được theo taxonomy chỉ cảnh báo, không tính điểm. Nhóm "chọn
+    một" chỉ nhận dạng "A, B hoặc Z" trong cùng một dòng.
+  - Các lời gọi mô hình có nội dung CV hoặc câu trả lời phỏng vấn không ghi cache xuống
+    đĩa trong app (chỉ giữ trong bộ nhớ); script đo bật `LLM_DISK_CACHE_PERSONAL=1` để tái
+    lập số liệu.
+  - Lỗi hiển thị cho người dùng bằng tiếng Việt; lỗi lạ chỉ hiện tên loại lỗi, không hiện
+    nội dung để tránh lộ khóa API hay nội dung CV.
