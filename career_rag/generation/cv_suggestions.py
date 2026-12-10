@@ -24,6 +24,8 @@ lỗi đầu tiên, để đo chỉ số 7 trước và sau lọc:
 - `new_entity`: câu đề xuất có từ viết hoa kiểu tên riêng (công ty, sản phẩm, trường) không
   có ở đâu trong CV.
 - `new_url`: câu đề xuất có link không có trong câu gốc.
+- `stronger_claim`: câu đề xuất có động từ/cụm thể hiện vai trò hay thành tích mạnh hơn
+  ("tối ưu", "dẫn dắt", "chịu trách nhiệm", "thiết kế", ...) mà câu gốc không có.
 - `unchanged`, `empty`, `duplicate`: không phải lỗi bịa, chỉ là gợi ý vô ích; bị loại.
 Chỉnh sửa có bất kỳ lỗi nào đều bị loại. Nhóm lỗi bịa (FABRICATION_REASONS) là tử số của chỉ
 số 7.
@@ -40,8 +42,12 @@ Giới hạn của heuristic (ghi vào báo cáo):
 - Tên riêng viết thường, hoặc từ viết hoa đứng đầu câu, không bị phát hiện; ngược lại từ viết
   tắt hợp lệ chưa có trong CV (ví dụ "REST") bị coi là tên riêng mới và gợi ý bị loại
   (thiên về an toàn: thà bỏ gợi ý đúng còn hơn giữ gợi ý bịa).
-- Diễn đạt lại kiểu "dẫn dắt nhóm" từ "tham gia nhóm" (phóng đại vai trò) không có từ khóa
-  nào để bắt; chỉ dựa vào prompt và kiểm tay khi chấm chỉ số 7.
+- Phóng đại vai trò/thành tích (`stronger_claim`) chỉ bắt được qua danh sách cố định
+  STRONG_CLAIM_PHRASES ("tối ưu", "dẫn dắt", "chịu trách nhiệm", "thiết kế", ...): từ đồng
+  nghĩa ngoài danh sách ("đảm nhận chính", "làm chủ") lọt qua; ngược lại một câu dùng "thiết
+  kế" hợp lý nhưng câu gốc diễn đạt khác ("tạo các bảng dữ liệu") bị loại oan. Phần còn lại dựa vào
+  prompt và kiểm tay khi chấm chỉ số 7. Mã này tính vào nhóm bịa (FABRICATION_REASONS) nên
+  số đo chỉ số 7 trước và sau khi thêm mã (prompt v1 → v2) không so trực tiếp được.
 - Kỹ năng đã xác nhận được phép xuất hiện trong mọi câu đề xuất, kể cả câu về một dự án cụ
   thể; hệ thống không biết kỹ năng đó có thật được dùng trong dự án ấy hay không.
 
@@ -62,6 +68,7 @@ Nguồn: gợi ý sửa CV dựa trên chính CV và JD người dùng chọn, k
 from __future__ import annotations
 
 import re
+from bisect import bisect_right
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from typing import Any
@@ -81,7 +88,7 @@ from career_rag.matching.normalizer import SkillTaxonomy, match_key
 from career_rag.matching.schema import EVIDENCE_DISPLAY, LEVEL_DISPLAY
 from career_rag.rag.citations import extract_urls, normalize_url
 
-PROMPT_VERSION = "cv-suggestions-v1"
+PROMPT_VERSION = "cv-suggestions-v2"
 CACHE_NAMESPACE = "cv_suggestions"
 
 # Phạm vi kiểm kỹ năng trong câu đề xuất (quyết định 3):
@@ -97,6 +104,7 @@ REASON_SKILL_NOT_IN_ORIGINAL = "skill_not_in_original"
 REASON_NEW_NUMBER = "new_number"
 REASON_NEW_ENTITY = "new_entity"
 REASON_NEW_URL = "new_url"
+REASON_STRONGER_CLAIM = "stronger_claim"
 REASON_UNCHANGED = "unchanged"
 REASON_EMPTY = "empty"
 REASON_DUPLICATE = "duplicate"
@@ -104,7 +112,7 @@ REASON_DUPLICATE = "duplicate"
 # Lỗi tính là "thêm kỹ năng/kinh nghiệm chưa được xác nhận" (tử số chỉ số 7).
 FABRICATION_REASONS: frozenset[str] = frozenset({
     REASON_UNCONFIRMED_SKILL, REASON_SKILL_NOT_IN_ORIGINAL, REASON_NEW_NUMBER,
-    REASON_NEW_ENTITY, REASON_NEW_URL,
+    REASON_NEW_ENTITY, REASON_NEW_URL, REASON_STRONGER_CLAIM,
 })
 # Riêng phần kỹ năng (đúng định nghĩa hẹp của chỉ số 7: "thêm kỹ năng chưa xác nhận").
 SKILL_REASONS: frozenset[str] = frozenset({REASON_UNCONFIRMED_SKILL, REASON_SKILL_NOT_IN_ORIGINAL})
@@ -116,6 +124,7 @@ REASON_DISPLAY: dict[str, str] = {
     REASON_NEW_NUMBER: "Thêm con số không có trong câu gốc",
     REASON_NEW_ENTITY: "Thêm tên riêng không có trong CV",
     REASON_NEW_URL: "Thêm link không có trong câu gốc",
+    REASON_STRONGER_CLAIM: "Dùng động từ thể hiện vai trò/thành tích mạnh hơn câu gốc",
     REASON_UNCHANGED: "Câu đề xuất giống câu gốc",
     REASON_EMPTY: "Thiếu câu gốc hoặc câu đề xuất",
     REASON_DUPLICATE: "Trùng câu gốc với gợi ý trước",
@@ -309,6 +318,41 @@ def new_entities(suggested: str, original: str, cv_text: str) -> list[str]:
             continue
         if token.casefold() not in known and token not in found:
             found.append(token)
+    return found
+
+
+# Động từ/cụm thể hiện vai trò hoặc thành tích mạnh (đã casefold). Có trong câu đề xuất mà
+# không có trong câu gốc → `stronger_claim`. Danh sách cố định, cố ý hẹp: chỉ những từ khẳng
+# định một việc CV không nói ("Viết truy vấn" → "Tối ưu truy vấn"; "tham gia" → "dẫn dắt").
+STRONG_CLAIM_PHRASES: tuple[str, ...] = (
+    "tối ưu", "tối ưu hóa", "tối ưu hoá", "dẫn dắt", "lãnh đạo", "chỉ đạo", "chủ trì",
+    "chủ động", "chịu trách nhiệm", "phụ trách", "trưởng nhóm", "điều phối", "đứng đầu",
+    "thiết kế", "kiến trúc", "khởi xướng", "sáng lập", "đề xuất và triển khai", "độc lập",
+    "một mình", "toàn bộ", "cải thiện", "nâng cao hiệu năng", "tăng tốc", "đào tạo",
+    "kèm cặp", "hướng dẫn thành viên",
+    "optimize", "optimized", "optimizing", "optimise", "optimised", "lead", "led", "leading",
+    "spearheaded", "architected", "designed", "owned", "managed", "mentored", "improved",
+    "single-handedly", "independently", "responsible for",
+)
+_STRONG_CLAIM_PATTERNS = tuple(
+    (phrase, re.compile(rf"(?<!\w){re.escape(phrase)}(?!\w)"))
+    for phrase in sorted(STRONG_CLAIM_PHRASES, key=len, reverse=True)  # cụm dài trước
+)
+
+
+def stronger_claims(original: str, suggested: str) -> list[str]:
+    """Cụm trong STRONG_CLAIM_PHRASES có trong câu đề xuất mà không có trong câu gốc.
+
+    So không phân biệt hoa thường, theo ranh giới từ, bỏ qua chỗ trống [...]. Cụm ngắn nằm
+    trong cụm dài hơn đã bắt (ví dụ "tối ưu" trong "tối ưu hóa") không báo lại.
+    """
+    suggested_key = " ".join(normalize_text(_strip_placeholders(suggested)).casefold().split())
+    original_key = " ".join(normalize_text(original).casefold().split())
+    found: list[str] = []
+    for phrase, pattern in _STRONG_CLAIM_PATTERNS:
+        if pattern.search(suggested_key) and not pattern.search(original_key):
+            if not any(phrase in longer or longer in phrase for longer in found):
+                found.append(phrase)
     return found
 
 
@@ -534,7 +578,11 @@ def build_prompt(
         "trừ kỹ năng trong danh sách người dùng tự xác nhận. KHÔNG thêm con số, thời lượng, "
         "tên công ty, tên sản phẩm, link mà câu gốc không có. Nếu nên có số liệu, để chỗ trống "
         "trong ngoặc vuông cho người dùng tự điền, ví dụ 'giảm [X]% thời gian xử lý'.\n"
-        "- Không phóng đại vai trò (ví dụ 'tham gia' không được thành 'dẫn dắt').\n"
+        "- Không phóng đại vai trò hay thành tích: KHÔNG thêm động từ mạnh hơn câu gốc như "
+        "'tối ưu', 'dẫn dắt', 'chịu trách nhiệm chính', 'thiết kế', 'cải thiện', 'độc lập' nếu "
+        "câu gốc không có (ví dụ 'tham gia' không được thành 'dẫn dắt', 'viết truy vấn' không "
+        "được thành 'tối ưu truy vấn'). Giữ nguyên động từ gốc hoặc dùng từ đồng nghĩa cùng "
+        "mức.\n"
         f"- Tối đa {max_edits} chỉnh sửa, mỗi chỉnh sửa một câu gốc khác nhau; câu nào đã tốt "
         "thì không cần sửa.\n"
         "- reason: 1 câu, vì sao chỉnh như vậy giúp CV khớp JD hơn. target_skill: kỹ năng trong "
@@ -583,6 +631,10 @@ class _Checker:
         if entities:
             reasons.append(REASON_NEW_ENTITY)
             details.append("tên riêng mới: " + ", ".join(entities))
+        claims = stronger_claims(original, suggested)
+        if claims:
+            reasons.append(REASON_STRONGER_CLAIM)
+            details.append("vai trò/thành tích mạnh hơn câu gốc: " + ", ".join(claims))
         urls = new_urls(original, suggested)
         if urls:
             reasons.append(REASON_NEW_URL)
@@ -596,12 +648,29 @@ class _Checker:
 
 
 def _section_of(original: str, cv_text: str) -> str:
-    """Mục CV chứa câu gốc (theo cv_sections); không xác định được thì 'other'."""
-    key = " ".join(normalize_text(original).casefold().split())
-    for line in split_sections(cv_text):
-        if key and key in " ".join(line.text.casefold().split()):
-            return line.section
-    return SECTION_OTHER
+    """Mục CV chứa câu gốc (theo cv_sections); không xác định được thì 'other'.
+
+    Câu gốc có thể trải qua nhiều dòng (PDF ngắt dòng giữa câu, mô hình chép thành một câu
+    liền), nên tìm trên chuỗi nối mọi dòng bằng một khoảng trắng rồi lấy mục của dòng chứa
+    ký tự đầu tiên của câu gốc.
+    """
+    key = " ".join(normalize_text(original).casefold().split()).strip(" \t\"'“”‘’«»…")
+    if not key:
+        return SECTION_OTHER
+    lines = split_sections(cv_text)
+    starts: list[int] = []
+    parts: list[str] = []
+    offset = 0
+    for line in lines:
+        text = " ".join(line.text.casefold().split())
+        starts.append(offset)
+        parts.append(text)
+        offset += len(text) + 1
+    index = " ".join(parts).find(key)
+    if index < 0:
+        return SECTION_OTHER
+    position = bisect_right(starts, index) - 1
+    return lines[position].section if position >= 0 else SECTION_OTHER
 
 
 # ---------------------------------------------------------------- hàm chính

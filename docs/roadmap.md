@@ -122,3 +122,13 @@ bao-ve hoặc giam-dinh trả lời DỪNG thì ngưng cả chuỗi và báo sin
   chuyển sang bộ luật và ghi rõ trên màn hình; trích yêu cầu JD bắt buộc cần mô hình. CV chỉ
   nằm trong phiên, có nút xóa dữ liệu phiên; `.streamlit/config.toml` tắt hiển thị traceback.
   Chỗ chọn JD mẫu chỉ nhận JD phát triển 11–20.
+- 10/12/2026: Chạy thử lần đầu với mô hình thật (taxonomy tạm từ gợi ý AI, một CV phát
+  triển, JD giả; không phải số liệu đánh giá) và sửa lỗi phát hiện được:
+  - `jd_parser` nhận tiêu đề là dòng ngắn chỉ gồm cụm tiêu đề đã biết ("Yêu cầu", "Ưu
+    tiên", "Quyền lợi"…) dù không có dấu ':' — thay đổi phương pháp rule-based của chỉ số 1b.
+  - Gộp kỹ năng: cùng mức thì lần nhắc ở mục yêu cầu/ưu tiên thắng lần nhắc ở mục mô tả, để
+    nhóm "PostgreSQL hoặc MySQL" không bị vỡ.
+  - Gợi ý sửa CV loại câu dùng động từ mạnh hơn câu gốc (tối ưu, dẫn dắt, chịu trách
+    nhiệm…; mã `stronger_claim`, tính vào chỉ số 7); prompt `cv-suggestions-v2`.
+  - Chưa quyết: giới hạn "thinking" của gemini-2.5-flash để giảm thời gian phản hồi (đổi
+    mọi đầu ra và cache, cần ADR riêng).

@@ -31,8 +31,12 @@ Bám data/gold/HUONG_DAN_GAN_NHAN.md mục 3 và 4.1. Các bước:
    xạ được mà có '/' thì thử tách, chỉ nhận khi mọi phần đều ánh xạ được.
 6. Kỹ năng không chuẩn hóa được → `unmapped`, chỉ hiển thị, KHÔNG vào chấm điểm (không có
    tên chuẩn thì không có alias để tìm trong CV, không có học liệu gắn kỹ năng).
-7. Khử trùng lặp theo tên chuẩn: `required` thắng `preferred`; cùng mức thì bản đứng riêng
-   thắng bản nằm trong nhóm "chọn một"; còn lại lấy lần xuất hiện đầu.
+7. Khử trùng lặp theo tên chuẩn: `required` thắng `preferred`; cùng mức thì bản ở mục
+   yêu cầu/ưu tiên thắng bản ở mục mô tả công việc; vẫn ngang thì bản đứng riêng thắng bản
+   nằm trong nhóm "chọn một"; còn lại lấy lần xuất hiện đầu.
+   (Thứ hai là quy tắc thêm sau lần chạy thử: mô tả "Làm việc với PostgreSQL" cộng yêu cầu
+   "PostgreSQL hoặc MySQL" thì giữ nhóm chọn một, vì mục yêu cầu là chỗ JD nói ứng viên cần
+   gì; trước đây bản đứng riêng ở mục mô tả làm vỡ nhóm.)
 
 Nhóm "chọn một" (mục 3, 4.2), bảo thủ, chỉ trong CÙNG MỘT DÒNG: dạng "A, B, ... hoặc Z" —
 giữa các kỹ năng chỉ có dấu phẩy, chỗ nối cuối là "hoặc"/"or". Có từ nào khác ("và", "(",
@@ -63,7 +67,12 @@ from career_rag.errors import (
     EmptyJDError,
     UnsupportedPositionError,
 )
-from career_rag.extraction.jd_parser import JDSections, parse_job_description
+from career_rag.extraction.jd_parser import (  # noqa: F401  (tái xuất cho mã cũ)
+    DESCRIPTION_KEYWORDS,
+    NON_DESCRIPTION_KEYWORDS,
+    JDSections,
+    parse_job_description,
+)
 from career_rag.extraction.skill_extractor import (
     JD_SECTION_DESCRIPTION,
     JD_SECTION_PREFERRED,
@@ -88,19 +97,6 @@ _SOFTENING_RE = re.compile(
 )
 # Ranh giới mệnh đề: ';' hoặc '.' đứng cuối câu (theo sau là khoảng trắng hoặc hết dòng).
 _CLAUSE_BREAK_RE = re.compile(r";|\.(?=\s|$)")
-
-# Tiêu đề mục mô tả công việc (đã casefold, so chứa chuỗi). Tiêu đề có từ trong
-# NON_DESCRIPTION_KEYWORDS thì không phải mục mô tả, kể cả khi có "công việc".
-DESCRIPTION_KEYWORDS: tuple[str, ...] = (
-    "mô tả công việc", "mô tả", "trách nhiệm", "nhiệm vụ", "công việc", "vai trò",
-    "job description", "description", "responsibilities", "responsibility", "duties",
-    "what you will do", "what you'll do", "your role", "the role",
-)
-NON_DESCRIPTION_KEYWORDS: tuple[str, ...] = (
-    "quyền lợi", "phúc lợi", "đãi ngộ", "lương", "thu nhập", "chế độ", "địa điểm",
-    "thời gian", "giới thiệu", "về chúng tôi", "về công ty", "benefit", "perks", "salary",
-    "about us", "about the company", "why join", "location", "working time",
-)
 
 _COMMA_GAP_RE = re.compile(r"^\s*,\s*$")
 _OR_GAP_RE = re.compile(r"^\s*,?\s*(?:hoặc|hoac|or)\s*$", re.IGNORECASE)
@@ -180,6 +176,7 @@ class _Occurrence:
     raw: str
     group: str | None
     order: int
+    section: str = JD_SECTION_REQUIRED
 
 
 def has_softening(text: str) -> bool:
@@ -385,18 +382,25 @@ def _occurrences(
     for item in sorted(items, key=lambda it: (it.line.number, it.span or (0, 0))):
         for part, canonical in mapped[id(item)]:
             occurrences.append(_Occurrence(
-                canonical, item.level, part, group_of.get(id(item)), len(occurrences)
+                canonical, item.level, part, group_of.get(id(item)), len(occurrences),
+                item.line.section,
             ))
     return occurrences
 
 
 def _merge(occurrences: Sequence[_Occurrence]) -> list[SkillRequirement]:
-    """Mỗi tên chuẩn một yêu cầu: required thắng preferred, đứng riêng thắng trong nhóm."""
+    """Mỗi tên chuẩn một yêu cầu: required thắng preferred; cùng mức thì mục yêu cầu/ưu tiên
+    thắng mục mô tả; rồi đứng riêng thắng trong nhóm (bước 7 docstring module)."""
+
+    def rank(occ: _Occurrence) -> tuple[bool, bool, bool]:
+        return (
+            occ.level == "required", occ.section != JD_SECTION_DESCRIPTION, occ.group is None
+        )
+
     best: dict[str, _Occurrence] = {}
     for occ in occurrences:
         current = best.get(occ.canonical)
-        rank_new = (occ.level == "required", occ.group is None)
-        if current is None or rank_new > (current.level == "required", current.group is None):
+        if current is None or rank(occ) > rank(current):
             best[occ.canonical] = occ
     chosen = sorted(best.values(), key=lambda occ: occ.order)
     sizes: dict[str, int] = {}

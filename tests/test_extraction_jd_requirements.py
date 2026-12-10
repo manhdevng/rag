@@ -271,3 +271,46 @@ def test_extract_jd_skills_one_cached_call_on_disk(monkeypatch):
     assert not kwargs.get("personal", False)  # JD không phải dữ liệu cá nhân
     assert prompt.startswith(f"[{JD_PROMPT_VERSION}]")
     assert "1. [yêu cầu] Thành thạo Python" in build_jd_prompt(lines)
+
+
+# --- Hồi quy: nhóm "chọn một" sau ';' và khi mục mô tả nhắc riêng một thành viên ---------
+
+_GROUP_TAXONOMY = SkillTaxonomy.from_rows([
+    {"canonical": c, "aliases": "", "position": "backend", "category": "x"}
+    for c in ("Python", "SQL", "PostgreSQL", "MySQL", "Redis", "CI/CD", "Docker")
+])
+_GROUP_VOCAB = ("Python", "SQL", "PostgreSQL", "MySQL", "Redis", "CI/CD", "Docker")
+_GROUP_JD = """Backend (mẫu viết tay)
+
+Mô tả công việc
+- Làm việc với cơ sở dữ liệu PostgreSQL, viết truy vấn.
+
+Yêu cầu
+- Nắm vững Python.
+- Biết SQL; sử dụng PostgreSQL hoặc MySQL.
+
+Ưu tiên
+- Có kinh nghiệm với Redis.
+- Hiểu biết cơ bản về CI/CD.
+"""
+
+
+def test_plain_headings_give_preferred_and_choice_group_after_semicolon():
+    result = extract_requirements(
+        _GROUP_JD, "backend", _GROUP_TAXONOMY, extractor=FakeExtractor(vocab=_GROUP_VOCAB)
+    )
+    by = _by(result)
+    assert NO_SECTIONS_WARNING not in result.warnings
+    assert by["Redis"].level == "preferred"
+    assert by["CI/CD"].level == "preferred"
+    assert by["SQL"].level == "required" and by["SQL"].group is None
+    # Mệnh đề sau ';' xét riêng: SQL không vào nhóm; PostgreSQL/MySQL là một nhóm, dù mục
+    # mô tả có nhắc riêng PostgreSQL.
+    assert by["PostgreSQL"].group is not None
+    assert by["PostgreSQL"].group == by["MySQL"].group
+    assert by["PostgreSQL"].level == by["MySQL"].level == "required"
+
+
+def test_find_choice_groups_semicolon_breaks_chain():
+    line = "Biết SQL; sử dụng PostgreSQL hoặc MySQL."
+    assert find_choice_groups(line, ["SQL", "PostgreSQL", "MySQL"]) == [["PostgreSQL", "MySQL"]]

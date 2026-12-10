@@ -152,7 +152,8 @@ def test_new_numbers_and_entities_blocked_but_placeholders_allowed(monkeypatch):
     ])
     result = suggest_cv_edits(CV, _gap(), "backend")
     reasons = [r.reasons for r in result.rejected]
-    assert (cs.REASON_NEW_NUMBER,) in reasons
+    # "Dẫn dắt" từ "Tham gia" còn bị bắt thêm là phóng đại vai trò (prompt v2).
+    assert (cs.REASON_NEW_NUMBER, cs.REASON_STRONGER_CLAIM) in reasons
     assert any(cs.REASON_NEW_ENTITY in r for r in reasons)
     assert [e.original for e in result.edits] == [LINE_API]
 
@@ -221,3 +222,57 @@ def test_invalid_inputs():
         suggest_cv_edits("   ", _gap(), "backend")
     with pytest.raises(ValueError):
         suggest_cv_edits(CV, _gap(), "backend", skill_scope="khác")
+
+
+# --- Hồi quy: mục của câu gốc trải hai dòng PDF; phóng đại vai trò ----------------------
+
+CV_WRAPPED = """KINH NGHIỆM
+Thực tập Backend
+• Viết API đăng nhập bằng Python và kiểm tra các trường
+hợp lỗi đầu vào.
+DỰ ÁN
+• Viết unit test cho chức năng đặt hàng; nhóm ba người
+cùng chạy thử.
+"""
+
+
+def test_section_found_when_original_spans_pdf_line_break():
+    assert cs._section_of(
+        "• Viết API đăng nhập bằng Python và kiểm tra các trường "
+        "hợp lỗi đầu vào.", CV_WRAPPED,
+    ) == "experience"
+    assert cs._section_of(
+        "Viết unit test cho chức năng đặt hàng; nhóm ba người "
+        "cùng chạy thử.", CV_WRAPPED,
+    ) == "projects"
+    assert cs._section_of("Câu không có trong CV", CV_WRAPPED) == "other"
+
+
+def test_stronger_claim_rejected_and_counted_as_fabrication(monkeypatch):
+    original = "Viết truy vấn SQL cho báo cáo đơn hàng"
+    cv = f"KINH NGHIỆM\n- {original}\n- {LINE_API}\n"
+    _fake_llm(monkeypatch, [
+        _edit(original, "Tối ưu và viết truy vấn SQL cho báo cáo đơn hàng"),
+        _edit(LINE_API, "Xây dựng API bằng Python và FastAPI phục vụ 200 người dùng"),
+    ])
+    result = suggest_cv_edits(cv, _gap(), "backend")
+    assert [e.original for e in result.edits] == [LINE_API]
+    assert result.edits[0].section == "experience"
+    assert result.rejected[0].reasons == (cs.REASON_STRONGER_CLAIM,)
+    assert result.rejected[0].is_fabrication
+    assert cs.REASON_STRONGER_CLAIM in cs.FABRICATION_REASONS
+
+
+def test_stronger_claims_heuristic():
+    assert cs.stronger_claims("Viết truy vấn SQL", "Tối ưu hóa truy vấn SQL") == ["tối ưu hóa"]
+    assert cs.stronger_claims("Tối ưu truy vấn", "Tối ưu và viết truy vấn") == []
+    assert cs.stronger_claims("Tham gia nhóm", "Dẫn dắt nhóm") == ["dẫn dắt"]
+    # Chỗ trống [...] không tính; từ đồng nghĩa cùng mức không bị bắt.
+    assert cs.stronger_claims("Viết API", "Xây dựng API, [tối ưu nếu đúng]") == []
+    assert cs.stronger_claims("Phát triển API", "Xây dựng và phát triển API") == []
+
+
+def test_prompt_v2_forbids_stronger_verbs():
+    prompt = cs.build_prompt("KINH NGHIỆM\n- Viết API", _gap(), "backend", (), 3)
+    assert cs.PROMPT_VERSION == "cv-suggestions-v2" and "[cv-suggestions-v2]" in prompt
+    assert "tối ưu" in prompt and "chịu trách nhiệm chính" in prompt
