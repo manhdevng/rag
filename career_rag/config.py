@@ -72,6 +72,16 @@ RETRIEVAL_TOP_K = 5
 # Nhỏ hơn RETRIEVAL_TOP_K vì một lộ trình gom nhiều kỹ năng vào một prompt; 3 tài liệu/kỹ năng
 # đủ cho mỗi bước có lựa chọn mà prompt không quá dài.
 LEARNING_PATH_DOCS_PER_SKILL = 3
+# Số gợi ý sửa CV tối đa xin mô hình trong một lần (career_rag/generation/cv_suggestions.py).
+# Giới hạn để người dùng đọc hết được và prompt/đầu ra không quá dài.
+CV_SUGGESTION_MAX_EDITS = 8
+# Phỏng vấn mô phỏng (career_rag/generation/mock_interview.py): số câu hỏi mặc định và tối đa,
+# số học liệu tham khảo gắn kèm mỗi câu hỏi, độ dài tối đa của một câu trả lời (ký tự) để
+# một câu trả lời quá dài không đốt hạn mức.
+INTERVIEW_DEFAULT_QUESTIONS = 5
+INTERVIEW_MAX_QUESTIONS = 10
+INTERVIEW_DOCS_PER_QUESTION = 2
+INTERVIEW_MAX_ANSWER_CHARS = 4000
 
 LLM_CACHE_DIR = PROJECT_ROOT / ".cache" / "llm"
 

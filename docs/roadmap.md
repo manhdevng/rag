@@ -86,3 +86,17 @@ bao-ve hoặc giam-dinh trả lời DỪNG thì ngưng cả chuỗi và báo sin
     thì báo lỗi. Bản không RAG dùng chung prompt, không có link, ghi rõ không có nguồn
     được kiểm chứng.
   - Số trích dẫn bị loại, số URL bị xóa và tỷ lệ bước có nguồn báo kèm chỉ số 6.
+- 10/12/2026: Gợi ý sửa CV và phỏng vấn mô phỏng (`career_rag/generation/cv_suggestions.py`,
+  `mock_interview.py`), làm sớm phần tuần 8:
+  - Lược phần đầu CV, mục liên hệ và dòng có email/số điện thoại/ngày sinh/địa chỉ trước
+    khi gửi mô hình.
+  - Kỹ năng missing không vào prompt sửa CV; code sinh lời nhắc "nếu đã có, hãy bổ sung
+    minh chứng".
+  - Câu đề xuất chỉ được nêu kỹ năng có trong chính câu gốc hoặc đã được người dùng xác
+    nhận; thêm kỹ năng, con số, tên riêng hay link mới thì loại và tính vào chỉ số 7.
+    Cho phép chỗ trống `[X]` để người dùng tự điền số liệu.
+  - Gợi ý sửa CV lấy nguồn là CV và JD, không gắn link ngoài (ghi ở ADR 0001 mục 4).
+  - Câu hỏi phỏng vấn do code xếp thứ tự, luôn có câu về kỹ năng yếu hoặc thiếu; kỹ năng
+    chưa có chỉ hỏi kiến thức nền.
+  - Nhận xét phỏng vấn chỉ định tính, không điểm số, không kết luận tuyển dụng; học liệu
+    chỉ gắn kèm làm tham khảo (tối đa 2 mỗi câu), không làm căn cứ chấm.

@@ -146,6 +146,14 @@ Ghi chú triển khai:
   lưu kèm tên model, nhiệt độ và phiên bản prompt.
 - Cố định model và nhiệt độ 0 khi đo; chạy lại cùng cấu hình phải cho số liệu giống nhau
   (nhờ cache theo hash).
+- Nguồn của gợi ý sửa CV (bổ sung 10/12/2026, cần trao đổi với GVHD): gợi ý sửa CV chỉ
+  viết lại nội dung đã có, nên nguồn của nó là chính CV và JD người dùng đưa vào. Mỗi gợi ý
+  kèm câu gốc trích nguyên văn từ CV và ghi rõ căn cứ là CV và JD; không gắn link ngoài.
+  Yêu cầu "kèm tên và link nguồn" áp dụng cho học liệu, lộ trình và học liệu tham khảo
+  kèm câu hỏi phỏng vấn.
+- Chỉ số 7 báo tỉ lệ trước bộ lọc chống bịa (bộ lọc và bộ đo dùng chung luật, nên tỉ lệ
+  sau lọc luôn là 0%), kèm kiểm tay các trường hợp luật không bắt được: số viết bằng chữ,
+  tên riêng viết thường, phóng đại vai trò.
 
 ## 5. Lịch thu thập (khớp Tuần 1–4 của đề cương)
 
