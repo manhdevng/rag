@@ -68,6 +68,10 @@ RAW_LEARNING_DIR = DATA_DIR / "raw" / "learning"
 CHROMA_COLLECTION = "learning_resources"
 # Số tài liệu truy xuất mặc định (khớp Hit@5, MRR@5 của ADR 0001 mục 4).
 RETRIEVAL_TOP_K = 5
+# Số học liệu truy xuất cho MỖI kỹ năng khi lập lộ trình (career_rag/generation/learning_path.py).
+# Nhỏ hơn RETRIEVAL_TOP_K vì một lộ trình gom nhiều kỹ năng vào một prompt; 3 tài liệu/kỹ năng
+# đủ cho mỗi bước có lựa chọn mà prompt không quá dài.
+LEARNING_PATH_DOCS_PER_SKILL = 3
 
 LLM_CACHE_DIR = PROJECT_ROOT / ".cache" / "llm"
 

@@ -72,3 +72,17 @@ bao-ve hoặc giam-dinh trả lời DỪNG thì ngưng cả chuỗi và báo sin
   còn lại `skill_taxonomy.csv` bản đầu (hạn 11/12).
 - 10/12/2026: Thêm cột tùy chọn `summary` vào schema học liệu (ADR 0001 mục 3.4) và hàm
   `embed_query` có cache trong `career_rag/llm.py` cho câu truy vấn RAG.
+- 10/12/2026: Lộ trình học (`career_rag/generation/learning_path.py`), làm sớm phần tuần 7:
+  - Code xếp thứ tự bước (bắt buộc trước ưu tiên, missing trước partial, kéo kỹ năng
+    tiên quyết lên trước); mô hình chỉ viết nội dung, kỹ năng mô hình tự thêm bị loại.
+  - Nhóm "chọn một": đã có thành viên evidenced thì bỏ cả nhóm; nếu không chỉ học thành
+    viên được tính điểm, các thành viên khác ghi là có thể thay thế.
+  - Mỗi kỹ năng truy xuất 3 học liệu; một lần gọi mô hình cho cả lộ trình.
+  - Prompt không chứa link và không chứa nội dung CV; link do code gắn từ kết quả truy
+    xuất; URL mô hình tự viết bị xóa và đếm.
+  - Mỗi bước chỉ được dẫn học liệu truy xuất cho chính kỹ năng của bước đó; mã thuộc kỹ
+    năng khác bị loại và đếm riêng (`cross_skill_citations`), tách khỏi mã bịa.
+  - Có RAG mà không có học liệu phù hợp thì vẫn sinh lộ trình kèm ghi chú; kho chưa nạp
+    thì báo lỗi. Bản không RAG dùng chung prompt, không có link, ghi rõ không có nguồn
+    được kiểm chứng.
+  - Số trích dẫn bị loại, số URL bị xóa và tỷ lệ bước có nguồn báo kèm chỉ số 6.
