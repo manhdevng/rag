@@ -54,6 +54,10 @@ DATA_DIR = PROJECT_ROOT / "data"
 RAW_CV_DIR = DATA_DIR / "raw" / "cv"
 RAW_CV_PERSONA_DIR = DATA_DIR / "raw" / "cv_persona"
 RAW_JD_DIR = DATA_DIR / "raw" / "jd"
+# Số thứ tự JD thuộc tập PHÁT TRIỂN (ADR 0001 mục 3.1: 01–10 là tập đánh giá, 11–20 là tập
+# phát triển). Giao diện chỉ được mở JD trong khoảng này làm "JD mẫu"; JD tập đánh giá không bao
+# giờ được đọc. Phải là phần bù của evaluation/gold_schema.EVAL_JD_NUMBERS (có test kiểm tra).
+DEV_JD_NUMBERS = range(11, 21)
 PROCESSED_DIR = DATA_DIR / "processed"
 # Danh mục kỹ năng chuẩn (ADR 0001 mục 3.3), sinh bằng scripts/build_skill_taxonomy.py.
 SKILL_TAXONOMY_PATH = PROCESSED_DIR / "skill_taxonomy.csv"

@@ -24,7 +24,7 @@ from career_rag import llm
 from career_rag.llm import extract_skills_structured
 
 
-def extract_skills(text: str) -> list[str]:
+def extract_skills(text: str, personal: bool = True) -> list[str]:
     """Trích danh sách tên kỹ năng được nhắc tới trong `text` bằng LLM.
 
     Trả về danh sách tên kỹ năng dạng chuỗi thô (chưa chuẩn hóa), giữ nguyên thứ tự
@@ -33,11 +33,15 @@ def extract_skills(text: str) -> list[str]:
 
     Lưu ý: hàm này gọi mạng (qua career_rag/llm.py) khi chạy thật và cần khóa API hợp lệ
     trong .env (xem config.require_api_key()); kết quả được cache theo hash đầu vào.
+
+    `personal` mặc định True vì hàm có thể nhận văn bản CV: khi config.LLM_DISK_CACHE_PERSONAL
+    tắt (mặc định của app), kết quả chỉ cache trong bộ nhớ, không ghi đĩa. Truyền False khi
+    chắc chắn văn bản không chứa dữ liệu cá nhân (ví dụ JD) để được cache đĩa.
     """
     if not text or not text.strip():
         return []
 
-    result = extract_skills_structured(text)
+    result = extract_skills_structured(text, personal=personal)
     return list(result.skills)
 
 

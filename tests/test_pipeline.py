@@ -177,8 +177,11 @@ def test_generation_readiness(no_api_key, monkeypatch):
         def count(self):
             raise KnowledgeBaseError("Chưa có kho học liệu")
 
-    with pytest.raises(errors.KnowledgeBaseNotReadyError, match="Chưa có kho"):
+    with pytest.raises(errors.KnowledgeBaseNotReadyError, match="ingest_learning") as info:
         errors.check_knowledge_base(Broken())
+    # Chi tiết cho người phát triển nằm ở ngoại lệ gốc, không ở thông báo hiển thị.
+    assert "Chưa có kho" in str(info.value.__cause__)
+    assert "Chưa có kho" not in str(info.value)
 
 
 def test_to_user_message_does_not_leak_details():
@@ -186,3 +189,20 @@ def test_to_user_message_does_not_leak_details():
     assert "ingest_learning" in errors.to_user_message(KnowledgeBaseError("x"))
     message = errors.to_user_message(RuntimeError("sk-bimat-123"))
     assert "sk-bimat-123" not in message and "RuntimeError" in message
+
+
+def test_knowledge_base_errors_do_not_show_server_paths():
+    secret_path = str(config.CHROMA_DIR)
+    detail = KnowledgeBaseError(f"Kho được nạp bằng model khác; xóa {secret_path} rồi nạp lại.")
+    message = errors.to_user_message(detail)
+    assert secret_path not in message and "ingest_learning" in message
+
+    class Broken:
+        def count(self):
+            raise detail
+
+    with pytest.raises(errors.KnowledgeBaseNotReadyError) as info:
+        errors.check_knowledge_base(Broken())
+    assert secret_path not in str(info.value)
+    assert secret_path not in errors.to_user_message(info.value)
+    assert info.value.__cause__ is detail

@@ -24,6 +24,10 @@ class KnowledgeBaseNotReadyError(UserFacingError):
     """Kho học liệu chưa nạp, rỗng, hoặc nạp bằng embedding model khác cấu hình."""
 
 
+class TaxonomyNotReadyError(UserFacingError):
+    """Danh mục kỹ năng (skill_taxonomy.csv) chưa sinh hoặc không hợp lệ."""
+
+
 class InvalidPDFError(UserFacingError):
     """File tải lên không mở được như một PDF."""
 
@@ -49,9 +53,19 @@ MISSING_KEY_MESSAGE = (
     "Hãy thêm khóa vào file .env (khi chạy máy cá nhân) hoặc mục Secrets (khi chạy trên "
     "Streamlit Cloud) rồi tải lại trang."
 )
+# Không chèn chi tiết của KnowledgeBaseError vào thông báo: chi tiết đó có đường dẫn tuyệt đối
+# config.CHROMA_DIR trên máy chủ. Chi tiết vẫn nằm ở ngoại lệ gốc (__cause__) cho người phát triển.
 KB_NOT_READY_MESSAGE = (
-    "Kho học liệu chưa sẵn sàng nên chưa thể gợi ý học liệu có dẫn nguồn ({detail}). "
+    "Kho học liệu chưa được nạp hoặc chưa sẵn sàng nên chưa thể gợi ý học liệu có dẫn nguồn. "
     "Người quản trị cần chạy: python scripts/ingest_learning.py"
+)
+KB_EMPTY_MESSAGE = (
+    "Kho học liệu chưa có tài liệu nào nên chưa thể gợi ý học liệu có dẫn nguồn. "
+    "Người quản trị cần chạy: python scripts/ingest_learning.py"
+)
+TAXONOMY_NOT_READY_MESSAGE = (
+    "Danh mục kỹ năng chưa sẵn sàng nên chưa thể phân tích. "
+    "Người quản trị cần chạy: python scripts/build_skill_taxonomy.py"
 )
 PDF_NO_TEXT_MESSAGE = (
     "Không đọc được chữ trong file PDF này. Có thể đây là CV dạng ảnh hoặc bản scan; "
@@ -94,20 +108,21 @@ def check_knowledge_base(collection: Any = None) -> None:
         collection = collection if collection is not None else open_collection(create=False)
         count = collection.count()
     except KnowledgeBaseError as exc:
-        raise KnowledgeBaseNotReadyError(KB_NOT_READY_MESSAGE.format(detail=exc)) from exc
+        raise KnowledgeBaseNotReadyError(KB_NOT_READY_MESSAGE) from exc
     if count == 0:
-        raise KnowledgeBaseNotReadyError(KB_NOT_READY_MESSAGE.format(detail="kho không có tài liệu nào"))
+        raise KnowledgeBaseNotReadyError(KB_EMPTY_MESSAGE)
 
 
 def to_user_message(exc: BaseException) -> str:
     """Thông báo tiếng Việt cho một lỗi bất kỳ, an toàn để hiển thị.
 
     Lỗi lạ chỉ hiện tên loại lỗi, không hiện nội dung (có thể chứa khóa API, đường dẫn, CV).
+    Lỗi kho học liệu hiện thông báo chung, không hiện đường dẫn kho trên máy chủ.
     """
     if isinstance(exc, UserFacingError):
         return str(exc)
     from career_rag.rag.store import KnowledgeBaseError
 
     if isinstance(exc, KnowledgeBaseError):
-        return KB_NOT_READY_MESSAGE.format(detail=exc)
+        return KB_NOT_READY_MESSAGE
     return GENERIC_MESSAGE.format(kind=type(exc).__name__)

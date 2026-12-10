@@ -115,3 +115,10 @@ bao-ve hoặc giam-dinh trả lời DỪNG thì ngưng cả chuỗi và báo sin
     lập số liệu.
   - Lỗi hiển thị cho người dùng bằng tiếng Việt; lỗi lạ chỉ hiện tên loại lỗi, không hiện
     nội dung để tránh lộ khóa API hay nội dung CV.
+- 10/12/2026: Giao diện Streamlit một trang (`app.py`, `career_rag/ui/`), làm sớm phần tuần 9:
+  tải CV hoặc dán văn bản, chọn vị trí, dán JD → mức phù hợp và bảng kỹ năng → người dùng
+  tích kỹ năng đã có nhưng CV chưa ghi → ba tab lộ trình học (bật/tắt RAG), gợi ý sửa CV,
+  phỏng vấn mô phỏng. Bộ phân loại minh chứng mặc định là mô hình; lỗi ở bước minh chứng thì
+  chuyển sang bộ luật và ghi rõ trên màn hình; trích yêu cầu JD bắt buộc cần mô hình. CV chỉ
+  nằm trong phiên, có nút xóa dữ liệu phiên; `.streamlit/config.toml` tắt hiển thị traceback.
+  Chỗ chọn JD mẫu chỉ nhận JD phát triển 11–20.

@@ -108,3 +108,31 @@ def test_extract_skills_structured_cache_is_separate_namespace_from_chat(tmp_pat
     cache_files = list(tmp_path.glob("*.json"))
     assert len(cache_files) == 1
     assert cache_files[0].name.startswith("skills_")
+
+
+def test_extract_skills_passes_personal_flag_down(monkeypatch):
+    """Mặc định personal=True (có thể là CV): không ghi cache đĩa; False thì được ghi đĩa."""
+    seen: list[bool] = []
+
+    def fake_structured(text: str, personal: bool = False) -> llm.SkillList:
+        seen.append(personal)
+        return llm.SkillList(skills=["Python"])
+
+    from career_rag.extraction import skill_extractor
+
+    monkeypatch.setattr(skill_extractor, "extract_skills_structured", fake_structured)
+    assert extract_skills("Thành thạo Python.") == ["Python"]
+    assert extract_skills("Thành thạo Python.", personal=False) == ["Python"]
+    assert seen == [True, False]
+
+
+def test_extract_skills_personal_default_does_not_write_disk_cache(tmp_path, monkeypatch):
+    counter = {"calls": 0}
+    fake_result = llm.SkillList(skills=["SQL"])
+    monkeypatch.setattr(llm, "get_chat_model", lambda: _FakeChatModel(fake_result, counter))
+    monkeypatch.setattr(config, "LLM_DISK_CACHE_PERSONAL", False)
+
+    assert extract_skills("CV: thành thạo SQL.") == ["SQL"]
+    assert list(tmp_path.iterdir()) == []
+    assert extract_skills("JD: yêu cầu SQL.", personal=False) == ["SQL"]
+    assert len(list(tmp_path.iterdir())) == 1

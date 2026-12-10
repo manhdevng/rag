@@ -1,0 +1,13 @@
+# Cấu hình Streamlit (cả máy cá nhân và Community Cloud). Khóa API KHÔNG đặt ở đây (dùng secrets.toml).
+
+[client]
+# Lỗi không bắt được cũng không in traceback ra giao diện (có thể chứa đường dẫn hay nội dung CV).
+showErrorDetails = "none"
+
+[server]
+# CV PDF thường dưới 1MB; giới hạn 5MB để file tải lên không chiếm nhiều RAM (trần ~2,7GB).
+maxUploadSize = 5
+
+[browser]
+# Không gửi thống kê sử dụng về Streamlit.
+gatherUsageStats = false
