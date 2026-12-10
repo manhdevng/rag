@@ -132,3 +132,11 @@ bao-ve hoặc giam-dinh trả lời DỪNG thì ngưng cả chuỗi và báo sin
     nhiệm…; mã `stronger_claim`, tính vào chỉ số 7); prompt `cv-suggestions-v2`.
   - Chưa quyết: giới hạn "thinking" của gemini-2.5-flash để giảm thời gian phản hồi (đổi
     mọi đầu ra và cache, cần ADR riêng).
+- 11/12/2026: Danh mục kỹ năng bản đầu (v1), 98 kỹ năng (backend 46, data_analyst 34,
+  digital_mkt 26): AI nháp từ ứng viên ESCO/O*NET/roadmap.sh, sinh viên duyệt (bỏ Kafka,
+  gRPC, Kubernetes); nguồn được kiểm chứng tự động (90/101 đúng, 10 một phần). Builder tự
+  thêm tên gốc trước khi đổi tên và từng phần của tên có " / " làm alias; `check_gold` cảnh
+  báo kỹ năng gán cho vị trí không có trong danh mục. Bản v2 sau khi có JD phát triển 11–20
+  (khoảng 16/12): thêm kỹ năng mềm, SQL cho backend, kỹ năng còn thiếu của data_analyst và
+  digital_mkt (ADR mục 3.3 yêu cầu 40–60 mỗi vị trí), alias theo cách viết thật trong JD;
+  không bổ sung danh mục dựa trên JD đánh giá 01–10.

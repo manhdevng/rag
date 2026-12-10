@@ -1,1 +1,48 @@
 canonical_proposed,canonical,aliases,category,prerequisites,note
+Database Indexes,Database index,,,-,GOI Y AI
+Git,,,,-,GOI Y AI
+Integration Testing,Integration test,,,-,GOI Y AI
+Microservices,,,,-,GOI Y AI
+Open API Specs,OpenAPI / Swagger,,,-,GOI Y AI
+PostgreSQL,,,,Cơ sở dữ liệu quan hệ,GOI Y AI
+Transactions,,,,-,GOI Y AI
+Unit Testing,Unit test,,,-,GOI Y AI
+WebSockets,,,,-,GOI Y AI
+Correlation Analysis,Phân tích tương quan,,,Thống kê,GOI Y AI
+Hypothesis Testing,Kiểm định giả thuyết,,,Thống kê,GOI Y AI
+Regression,Hồi quy,,,Thống kê,GOI Y AI
+Apache Kafka,Kafka,,,,GOI Y AI
+CI / CD,CI/CD,,,,GOI Y AI
+Code Reviews,Code review,,,,GOI Y AI
+English Language,Tiếng Anh,,,,GOI Y AI
+Migrations,Database migration,,,,GOI Y AI
+NoSQL Databases,NoSQL,,,,GOI Y AI
+ORMs,ORM,,,,GOI Y AI
+Relational Databases,Cơ sở dữ liệu quan hệ,,,,GOI Y AI
+REST,REST API,,,,GOI Y AI
+UNIX Shell,Linux / Shell,,cong_cu,,GOI Y AI
+Apache Spark,Spark,,,,GOI Y AI
+create data models,Mô hình hóa dữ liệu,,,,GOI Y AI
+Critical Thinking,Tư duy phản biện,,,,GOI Y AI
+Data cleaning,Làm sạch dữ liệu,,,,GOI Y AI
+data quality assessment,Đánh giá chất lượng dữ liệu,,,,GOI Y AI
+Data Visualisation,Trực quan hóa dữ liệu,,,,GOI Y AI
+Descriptive Analysis,Phân tích mô tả,,,,GOI Y AI
+Looker,Looker Studio,,,,GOI Y AI
+Microsoft PowerPoint,PowerPoint,,,,GOI Y AI
+Pivot Tables,Pivot table,,,,GOI Y AI
+report analysis results,Báo cáo kết quả phân tích,,,,GOI Y AI
+Statistical Analysis,Thống kê,,,,GOI Y AI
+VLOOKUP / HLOOKUP,VLOOKUP / XLOOKUP,,,,GOI Y AI
+e-commerce systems,Thương mại điện tử,,,,GOI Y AI
+execute conversion testing,A/B test / tối ưu chuyển đổi,,,,GOI Y AI
+Facebook,Facebook Ads / Meta Ads,,,,GOI Y AI
+manage budgets,Quản lý ngân sách quảng cáo,,,,GOI Y AI
+Market research,Nghiên cứu thị trường,,,,GOI Y AI
+perform image editing,Thiết kế / chỉnh sửa ảnh,,,,GOI Y AI
+perform online data analysis,Phân tích dữ liệu marketing,,,,GOI Y AI
+perform video editing,Dựng video,,,,GOI Y AI
+plan digital marketing,Lập kế hoạch digital marketing,,,,GOI Y AI
+supervise brand management,Quản lý thương hiệu,,,,GOI Y AI
+CSS,,,kien_thuc,,GOI Y AI
+HTML,,,kien_thuc,,GOI Y AI

@@ -23,6 +23,24 @@ override trỏ tới ứng viên không có; category ngoài bộ cố định h
 hai canonical trùng khóa so khớp; alias trùng giữa hai canonical hoặc trùng canonical
 khác; prerequisites trỏ tới canonical không có trong danh mục; thiếu source_url.
 
+Alias tự sinh (không có trong file gold, builder tự thêm; xem add_auto_aliases):
+
+- Đổi tên qua manual_overrides (canonical khác canonical_proposed): thêm canonical_proposed
+  (tên gốc từ nguồn) làm alias, cùng các nhãn trong source_labels nếu là "nhãn ngắn":
+  tối đa SHORT_LABEL_MAX_WORDS từ và KHÔNG bắt đầu bằng chữ thường. Nhãn ESCO là cụm động
+  từ viết thường ("perform data cleansing", "conduct search engine optimisation") nên bị
+  loại; nhãn tên riêng/thuật ngữ ("Google Looker Analytics", "Apache Spark") được giữ.
+- Tên chuẩn có " / " (dấu gạch chéo có khoảng trắng hai bên, ví dụ "Agile / Scrum"): mỗi
+  phần thành một alias. Chỉ tách theo dấu gạch chéo có khoảng trắng hai bên, nên "CI/CD",
+  "A/B test" không bị tách. Phần có match_key ngắn hơn 2 ký tự hoặc không có chữ/số thì bỏ.
+
+Alias tự sinh có độ ưu tiên THẤP hơn alias người nhập: trùng (match_key) với canonical hay
+alias của kỹ năng khác (ở bất kỳ vị trí nào, vì load_taxonomy bắt mỗi cách viết thuộc một
+canonical trên toàn danh mục) thì bỏ và in cảnh báo, không phải lỗi; hai kỹ năng cùng tự
+sinh một alias thì bỏ ở cả hai. Schema đầu ra giữ nguyên TAXONOMY_COLUMNS; alias tự sinh
+nằm chung cột aliases, danh sách được in ra log ("[alias tự sinh] ...") và trả về trong
+BuildResult.auto_aliases để phân biệt với alias người nhập.
+
 Mọi phép so trùng tên (canonical với canonical, alias với alias, alias với canonical) dùng
 career_rag.matching.normalizer.match_key, tức cùng khóa mà load_taxonomy dùng khi nạp.
 Bất biến: file nào script này ghi ra được thì load_taxonomy nạp được không lỗi
@@ -32,6 +50,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import re
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -57,6 +76,16 @@ from scripts.skill_taxonomy_common import (  # noqa: E402
 
 KEEP_VALUES = {"yes", "no", ""}
 
+# Nhãn nguồn dài hơn số từ này coi là câu mô tả, không dùng làm alias tự sinh.
+SHORT_LABEL_MAX_WORDS = 3
+# Chỉ tách tên chuẩn theo '/' có khoảng trắng hai bên; 'CI/CD', 'A/B test' giữ nguyên.
+CANONICAL_PART_SEPARATOR = re.compile(r"\s+/\s+")
+MIN_PART_KEY_LENGTH = 2
+
+RULE_RENAMED = "tên gốc trước khi đổi"
+RULE_SOURCE_LABEL = "nhãn nguồn ngắn"
+RULE_SLASH_PART = "một phần của tên chuẩn có ' / '"
+
 
 @dataclass
 class Entry:
@@ -69,6 +98,7 @@ class Entry:
     category: str
     prerequisites: list[str]
     source_urls: list[str]
+    auto_aliases: list[tuple[str, str]] = field(default_factory=list)  # (alias, quy tắc)
 
 
 @dataclass
@@ -79,6 +109,7 @@ class TaxonomyRow:
     categories: dict[str, str] = field(default_factory=dict)  # category -> nơi khai báo
     prerequisites: list[str] = field(default_factory=list)
     source_urls: list[str] = field(default_factory=list)
+    auto_aliases: list[tuple[str, str]] = field(default_factory=list)  # (alias, quy tắc)
 
 
 @dataclass
@@ -87,6 +118,30 @@ class BuildResult:
     errors: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
     pending: int = 0
+    # (canonical, alias, quy tắc) của các alias builder tự thêm và đã ghi ra file.
+    auto_aliases: list[tuple[str, str, str]] = field(default_factory=list)
+
+
+def is_short_label(label: str) -> bool:
+    """Nhãn nguồn đủ ngắn để làm alias: tối đa SHORT_LABEL_MAX_WORDS từ, không mở đầu bằng chữ thường."""
+    words = label.split()
+    return 0 < len(words) <= SHORT_LABEL_MAX_WORDS and not label[0].islower()
+
+
+def renamed_aliases(proposed: str, source_labels: str) -> list[tuple[str, str]]:
+    """Alias tự sinh cho một ứng viên bị đổi tên: tên gốc và các nhãn nguồn ngắn."""
+    aliases = [(proposed, RULE_RENAMED)]
+    aliases += [(label, RULE_SOURCE_LABEL) for label in split_multi(source_labels) if is_short_label(label)]
+    return aliases
+
+
+def canonical_parts(canonical: str) -> list[str]:
+    """Các phần của tên chuẩn ngăn bằng ' / '; rỗng nếu tên không có dấu ngăn đó."""
+    parts = [part.strip() for part in CANONICAL_PART_SEPARATOR.split(canonical)]
+    if len(parts) < 2:
+        return []
+    return [part for part in parts
+            if len(match_key(part)) >= MIN_PART_KEY_LENGTH and any(ch.isalnum() for ch in part)]
 
 
 def read_csv(path: Path, required_columns: list[str] | None = None) -> list[dict[str, str]]:
@@ -150,6 +205,7 @@ def collect_entries(review: list[dict[str, str]], overrides: list[dict[str, str]
         aliases = apply_override(row.get("aliases_proposed", ""), override.get("aliases"))
         category = apply_override(row.get("category", ""), override.get("category"))
         prerequisites = apply_override(row.get("prerequisites", ""), override.get("prerequisites"))
+        renamed = rename.get(name, name) != name
         entries.append(Entry(
             where=where,
             canonical=rename.get(name, name),
@@ -158,6 +214,7 @@ def collect_entries(review: list[dict[str, str]], overrides: list[dict[str, str]
             category=category,
             prerequisites=[rename.get(p, p) for p in split_multi(prerequisites)],
             source_urls=split_multi(row.get("source_url", "")),
+            auto_aliases=renamed_aliases(name, row.get("source_labels", "")) if renamed else [],
         ))
 
     for number, row in enumerate(additions, start=2):
@@ -215,6 +272,9 @@ def merge_entries(entries: list[Entry], result: BuildResult) -> dict[str, Taxono
             for value in values:
                 if value and value not in target:
                     target.append(value)
+        for auto in entry.auto_aliases:
+            if auto not in row.auto_aliases:
+                row.auto_aliases.append(auto)
     for row in merged.values():
         if len(row.categories) > 1:
             detail = "; ".join(f"{c} ({w})" for c, w in row.categories.items())
@@ -249,6 +309,48 @@ def check_aliases(merged: dict[str, TaxonomyRow], result: BuildResult) -> None:
         row.aliases = cleaned
 
 
+def add_auto_aliases(merged: dict[str, TaxonomyRow], result: BuildResult) -> None:
+    """Thêm alias tự sinh sau khi alias người nhập đã được kiểm tra (check_aliases).
+
+    Alias tự sinh không bao giờ gây lỗi: trùng canonical/alias của kỹ năng khác thì bỏ và
+    cảnh báo, để file ghi ra vẫn nạp được bằng load_taxonomy.
+    """
+    taken: dict[str, str] = {}  # match_key -> canonical đã sở hữu (tên chuẩn + alias người nhập)
+    for row in merged.values():
+        taken[match_key(row.canonical)] = row.canonical
+        for alias in row.aliases:
+            taken.setdefault(match_key(alias), row.canonical)
+
+    # match_key -> [(canonical, alias, quy tắc)] ứng viên alias tự sinh
+    proposals: dict[str, list[tuple[str, str, str]]] = {}
+    for row in merged.values():
+        candidates = row.auto_aliases + [(part, RULE_SLASH_PART) for part in canonical_parts(row.canonical)]
+        seen_keys: set[str] = set()
+        for alias, rule in candidates:
+            key = match_key(alias)
+            if not key or key in seen_keys or taken.get(key) == row.canonical:
+                continue  # trống, lặp, trùng tên chuẩn hoặc alias sẵn có của chính kỹ năng này
+            seen_keys.add(key)
+            if key in taken:
+                result.warnings.append(
+                    f"bỏ alias tự sinh '{alias}' ({rule}) của '{row.canonical}': "
+                    f"đã thuộc về '{taken[key]}'"
+                )
+                continue
+            claims = proposals.setdefault(key, [])
+            if all(name != row.canonical for name, _, _ in claims):
+                claims.append((row.canonical, alias, rule))
+
+    for key, claims in proposals.items():
+        if len(claims) > 1:
+            owners = ", ".join(f"'{name}'" for name, _, _ in claims)
+            result.warnings.append(f"bỏ alias tự sinh '{claims[0][1]}': nhiều kỹ năng cùng sinh ra ({owners})")
+            continue
+        canonical, alias, rule = claims[0]
+        merged[canonical].aliases.append(alias)
+        result.auto_aliases.append((canonical, alias, rule))
+
+
 def check_prerequisites(merged: dict[str, TaxonomyRow], result: BuildResult) -> None:
     for row in merged.values():
         for prerequisite in row.prerequisites:
@@ -268,6 +370,7 @@ def build(review: list[dict[str, str]], overrides: list[dict[str, str]],
     entries, _ = collect_entries(review, overrides, additions, result)
     merged = merge_entries(entries, result)
     check_aliases(merged, result)
+    add_auto_aliases(merged, result)
     check_prerequisites(merged, result)
     if result.pending:
         message = f"còn {result.pending} dòng chưa duyệt (keep trống), chưa đưa vào danh mục"
@@ -327,6 +430,8 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     for warning in result.warnings:
         print(f"[cảnh báo] {warning}")
+    for canonical, alias, rule in result.auto_aliases:
+        print(f"[alias tự sinh] {canonical} <- {alias} ({rule})")
     if result.errors:
         for error in result.errors:
             print(f"[lỗi] {error}", file=sys.stderr)
@@ -342,7 +447,8 @@ def main(argv: list[str] | None = None) -> int:
         for position in split_multi(row["position"]):
             counts[position] = counts.get(position, 0) + 1
     summary = ", ".join(f"{p} {n}" for p, n in sorted(counts.items()))
-    print(f"Đã ghi {args.output}: {len(result.rows)} kỹ năng ({summary}).")
+    print(f"Đã ghi {args.output}: {len(result.rows)} kỹ năng ({summary}); "
+          f"{len(result.auto_aliases)} alias tự sinh.")
     return 0
 
 

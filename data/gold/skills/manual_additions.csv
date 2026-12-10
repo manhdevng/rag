@@ -1,1 +1,15 @@
 canonical,aliases,position,category,prerequisites,source_url,note
+FastAPI,,backend,framework,,https://fastapi.tiangolo.com/,GOI Y AI - can tu mo link kiem
+Django,,backend,framework,,https://docs.djangoproject.com/,GOI Y AI - can tu mo link kiem
+Flask,,backend,framework,,https://flask.palletsprojects.com/,GOI Y AI - can tu mo link kiem
+AWS,,backend,cong_cu,,https://docs.aws.amazon.com/,GOI Y AI - can tu mo link kiem
+Celery,,backend,cong_cu,,https://docs.celeryq.dev/,GOI Y AI - can tu mo link kiem
+pytest,,backend,cong_cu,,https://docs.pytest.org/,GOI Y AI - can tu mo link kiem
+Agile / Scrum,,backend,kien_thuc,,https://scrumguides.org/,GOI Y AI - can tu mo link kiem
+Google Sheets,,data_analyst,cong_cu,,https://support.google.com/docs/topic/9054603,GOI Y AI - can tu mo link kiem
+NumPy,,data_analyst,cong_cu,,https://numpy.org/doc/,GOI Y AI - can tu mo link kiem
+DAX,,data_analyst,ngon_ngu_lap_trinh,,https://learn.microsoft.com/dax/,GOI Y AI - can tu mo link kiem
+BigQuery,,data_analyst,cong_cu,,https://docs.cloud.google.com/bigquery/docs,GOI Y AI - can tu mo link kiem
+TikTok Ads,,digital_mkt,cong_cu,,https://ads.tiktok.com/resources/,GOI Y AI - can tu mo link kiem
+Canva,,digital_mkt,cong_cu,,https://www.canva.com/help/,GOI Y AI - can tu mo link kiem
+Google Search Console,,digital_mkt,cong_cu,,https://support.google.com/webmasters/,GOI Y AI - can tu mo link kiem

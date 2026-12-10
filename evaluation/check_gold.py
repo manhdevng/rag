@@ -18,7 +18,8 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from career_rag.matching.taxonomy_io import read_taxonomy_rows
+from career_rag.matching.normalizer import match_key
+from career_rag.matching.taxonomy_io import read_taxonomy_rows, split_multi
 from evaluation.gold_schema import (
     CV_FILE,
     EVIDENCE,
@@ -86,6 +87,29 @@ def load_taxonomy(path: Path) -> set[str] | None:
     return {row["canonical"].strip() for row in read_taxonomy_rows(path) if row.get("canonical", "").strip()}
 
 
+@dataclass
+class TaxonomyInfo:
+    """Thông tin danh mục cần cho kiểm tra nhãn vàng: vị trí của từng tên chuẩn và khóa so khớp."""
+
+    positions: dict[str, frozenset[str]]  # canonical -> vị trí (rỗng nếu file không có cột position)
+    by_key: dict[str, str]  # match_key(canonical) -> canonical, để gợi ý khi chỉ sai hoa thường
+
+    def __contains__(self, name: object) -> bool:
+        return name in self.positions
+
+
+def load_taxonomy_info(path: Path) -> TaxonomyInfo | None:
+    """Như load_taxonomy nhưng giữ cả vị trí; None nếu chưa có file."""
+    if not path.exists():
+        return None
+    positions: dict[str, frozenset[str]] = {}
+    for row in read_taxonomy_rows(path):
+        name = row.get("canonical", "").strip()
+        if name:
+            positions[name] = frozenset(split_multi(row.get("position", "")))
+    return TaxonomyInfo(positions, {match_key(name): name for name in positions})
+
+
 def load_learning_urls(directory: Path) -> set[str] | None:
     files = sorted(directory.glob("*.csv")) if directory.exists() else []
     if not files:
@@ -119,13 +143,37 @@ def check_common(where: str, record: dict, id_key: str, list_key: str, report: R
     return True
 
 
-def check_canonical(where: str, name, taxonomy: set[str] | None, report: Report) -> bool:
+def check_canonical(where: str, name, taxonomy: TaxonomyInfo | None, report: Report,
+                    position: str | None = None) -> bool:
     if not is_nonempty_str(name):
         report.error(where, "thiếu 'canonical'")
         return False
-    if taxonomy is not None and name not in taxonomy:
-        report.error(where, f"'{name}' không có trong skill_taxonomy.csv")
+    if taxonomy is None:
+        return True
+    if name not in taxonomy:
+        message = f"'{name}' không có trong skill_taxonomy.csv"
+        suggestion = taxonomy.by_key.get(match_key(name))
+        if suggestion:
+            message += f"; ý bạn là '{suggestion}'?"
+        report.error(where, message)
+    else:
+        check_position(where, name, taxonomy, report, position)
     return True
+
+
+def check_position(where: str, name: str, taxonomy: TaxonomyInfo | None, report: Report,
+                   position: str | None) -> None:
+    """Cảnh báo khi tên chuẩn có trong danh mục nhưng không gắn vị trí của bản ghi.
+
+    normalizer chỉ tra kỹ năng của đúng vị trí, nên hệ thống không bao giờ trích ra được
+    nhãn này; đó có thể là thiếu sót của danh mục chứ không nhất thiết là nhãn sai.
+    """
+    if taxonomy is None or position not in POSITIONS or name not in taxonomy:
+        return
+    positions = taxonomy.positions[name]
+    if positions and position not in positions:
+        report.warn(where, f"'{name}' có trong danh mục nhưng chỉ gắn vị trí {', '.join(sorted(positions))}, "
+                           f"không gắn '{position}'; hệ thống sẽ không trích ra được kỹ năng này")
 
 
 def check_ids(name: str, seen: Counter, expected: list[str], report: Report) -> None:
@@ -141,7 +189,7 @@ def check_ids(name: str, seen: Counter, expected: list[str], report: Report) -> 
 
 
 def check_skill_file(path: Path, id_key: str, expected: list[str], with_level: bool,
-                     taxonomy: set[str] | None, report: Report) -> dict[str, list[str]]:
+                     taxonomy: TaxonomyInfo | None, report: Report) -> dict[str, list[str]]:
     """Kiểm tra jd_skills hoặc cv_skills; trả về {mã: [canonical]} của bản ghi đã gán."""
     labeled: dict[str, list[str]] = {}
     seen: Counter = Counter()
@@ -157,7 +205,7 @@ def check_skill_file(path: Path, id_key: str, expected: list[str], with_level: b
             if not isinstance(skill, dict):
                 report.error(spot, "mỗi kỹ năng phải là một đối tượng")
                 continue
-            if check_canonical(spot, skill.get("canonical"), taxonomy, report):
+            if check_canonical(spot, skill.get("canonical"), taxonomy, report, record.get("position")):
                 names.append(skill["canonical"])
             if not is_nonempty_str(skill.get("raw")):
                 report.error(spot, "thiếu 'raw' (cách viết gốc trong văn bản)")
@@ -182,7 +230,8 @@ def check_skill_file(path: Path, id_key: str, expected: list[str], with_level: b
     return labeled
 
 
-def check_pairs(path: Path, jd_labeled: dict[str, list[str]], report: Report) -> None:
+def check_pairs(path: Path, jd_labeled: dict[str, list[str]], report: Report,
+                taxonomy: TaxonomyInfo | None = None) -> None:
     expected_cvs = [cv_id for position in POSITIONS for cv_id in cv_ids(position)]
     expected_jds = {jd_id for position in POSITIONS for jd_id in eval_jd_ids(position)}
     pairs_per_cv: Counter = Counter()
@@ -215,6 +264,7 @@ def check_pairs(path: Path, jd_labeled: dict[str, list[str]], report: Report) ->
                 continue
             if is_nonempty_str(label.get("canonical")):
                 names.append(label["canonical"])
+                check_position(spot, label["canonical"], taxonomy, report, cv_id.rsplit("_", 1)[0])
             else:
                 report.error(spot, "thiếu 'canonical'")
             evidence, quote = label.get("evidence"), label.get("quote", "")
@@ -287,7 +337,7 @@ def check_queries(path: Path, learning_urls: set[str] | None, report: Report) ->
 def check_all(gold_dir: Path = GOLD_DIR, taxonomy_path: Path = TAXONOMY_PATH,
               learning_dir: Path = LEARNING_DIR) -> Report:
     report = Report()
-    taxonomy = load_taxonomy(taxonomy_path)
+    taxonomy = load_taxonomy_info(taxonomy_path)
     if taxonomy is None:
         report.warn("skill_taxonomy.csv", "chưa có, bỏ qua kiểm tra tên kỹ năng chuẩn")
     learning_urls = load_learning_urls(learning_dir)
@@ -298,7 +348,7 @@ def check_all(gold_dir: Path = GOLD_DIR, taxonomy_path: Path = TAXONOMY_PATH,
     all_cvs = [cv_id for position in POSITIONS for cv_id in cv_ids(position)]
     jd_labeled = check_skill_file(gold_dir / JD_FILE, "jd_id", all_jds, True, taxonomy, report)
     check_skill_file(gold_dir / CV_FILE, "cv_id", all_cvs, False, taxonomy, report)
-    check_pairs(gold_dir / PAIRS_FILE, jd_labeled, report)
+    check_pairs(gold_dir / PAIRS_FILE, jd_labeled, report, taxonomy)
     check_queries(gold_dir / QUERIES_FILE, learning_urls, report)
     return report
 

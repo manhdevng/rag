@@ -114,7 +114,7 @@ def test_override_renames_merges_and_follows_prerequisites():
     rows = by_name(result)
     assert rows["PostgreSQL"]["prerequisites"] == "Cơ sở dữ liệu quan hệ"
     assert rows["Excel"]["position"] == "data_analyst;digital_mkt"
-    assert rows["Excel"]["aliases"] == "MS Excel"
+    assert rows["Excel"]["aliases"] == "MS Excel;Microsoft Excel"  # tên gốc tự thành alias
     assert "Microsoft Excel" not in rows
 
 
@@ -248,6 +248,93 @@ def test_built_taxonomy_loads_with_normalizer(tmp_path):
     assert taxonomy.normalize("ｓｑｌ", position="data_analyst") == "SQL"
     assert taxonomy.normalize("C") is None
     assert check_gold.load_taxonomy(output) == set(taxonomy.entries)
+
+
+# ---------- alias tự sinh ----------
+
+def test_renamed_candidate_keeps_original_name_and_short_labels_as_aliases(tmp_path):
+    review = [
+        review_row("backend", "Unit Testing", "yes", category="ky_thuat", source_labels="Unit Testing"),
+        review_row("data_analyst", "Data cleaning", "yes", category="ky_thuat",
+                   source_labels="perform data cleansing", aliases_proposed="data cleansing"),
+        review_row("data_analyst", "Looker", "yes", source_labels="Google Looker Analytics"),
+        review_row("digital_mkt", "SEO", "yes", category="ky_thuat",
+                   source_labels="conduct search engine optimisation"),
+    ]
+    overrides = [
+        {"canonical_proposed": "Unit Testing", "canonical": "Unit test"},
+        {"canonical_proposed": "Data cleaning", "canonical": "Làm sạch dữ liệu"},
+        {"canonical_proposed": "Looker", "canonical": "Looker Studio"},
+    ]
+    result = run_build(review, overrides)
+    assert not result.errors
+    rows = by_name(result)
+    assert rows["Unit test"]["aliases"] == "Unit Testing"
+    # Nhãn ESCO dạng câu viết thường không thành alias; alias người nhập đứng trước.
+    assert rows["Làm sạch dữ liệu"]["aliases"] == "data cleansing;Data cleaning"
+    assert rows["Looker Studio"]["aliases"] == "Looker;Google Looker Analytics"
+    assert rows["SEO"]["aliases"] == ""  # không đổi tên thì không tự sinh
+    assert ("Unit test", "Unit Testing", build_mod.RULE_RENAMED) in result.auto_aliases
+
+    write_csv(tmp_path / "o.csv", ["canonical_proposed", "canonical"], overrides)
+    review_path = tmp_path / "r.csv"
+    write_csv(review_path, REVIEW_COLUMNS, review)
+    output = tmp_path / "skill_taxonomy.csv"
+    assert build_mod.main(["--review", str(review_path), "--overrides", str(tmp_path / "o.csv"),
+                           "--additions", str(tmp_path / "a.csv"), "--output", str(output)]) == 0
+    taxonomy = normalizer.load_taxonomy(output)
+    assert taxonomy.normalize("unit testing", position="backend") == "Unit test"
+    assert taxonomy.normalize("Data cleaning", position="data_analyst") == "Làm sạch dữ liệu"
+
+
+def test_slash_canonical_is_split_only_on_spaced_slash():
+    additions = [
+        {"canonical": name, "position": position, "category": "ky_thuat", "source_url": "https://example.org/x"}
+        for name, position in (("Agile / Scrum", "backend"), ("CI/CD", "backend"),
+                               ("A/B test / tối ưu chuyển đổi", "digital_mkt"), ("C / R", "data_analyst"))
+    ]
+    result = run_build([], additions=additions)
+    assert not result.errors
+    rows = by_name(result)
+    assert rows["Agile / Scrum"]["aliases"] == "Agile;Scrum"
+    assert rows["CI/CD"]["aliases"] == ""
+    assert rows["A/B test / tối ưu chuyển đổi"]["aliases"] == "A/B test;tối ưu chuyển đổi"
+    assert rows["C / R"]["aliases"] == ""  # phần quá ngắn thì bỏ
+
+
+def test_auto_alias_conflict_is_warning_and_output_still_loads(tmp_path):
+    review = [
+        review_row("backend", "UNIX Shell", "yes", source_labels="UNIX Shell"),
+        review_row("backend", "Linux", "yes"),
+        review_row("data_analyst", "Shell", "yes", aliases_proposed="UNIX Shell"),
+    ]
+    overrides = [{"canonical_proposed": "UNIX Shell", "canonical": "Linux / Shell"}]
+    additions = [{"canonical": "Excel / Sheets", "position": "data_analyst", "category": "cong_cu",
+                  "source_url": "https://example.org/x"},
+                 {"canonical": "Sheets / Docs", "position": "digital_mkt", "category": "cong_cu",
+                  "source_url": "https://example.org/y"}]
+    result = run_build(review, overrides, additions)
+    assert not result.errors
+    rows = by_name(result)
+    # 'Linux' và 'Shell' là canonical khác, 'UNIX Shell' là alias người nhập của 'Shell' (vị trí khác).
+    assert rows["Linux / Shell"]["aliases"] == ""
+    assert rows["Excel / Sheets"]["aliases"] == "Excel"
+    assert rows["Sheets / Docs"]["aliases"] == "Docs"  # 'Sheets' do hai kỹ năng cùng sinh: bỏ cả hai
+    warnings = "\n".join(result.warnings)
+    assert "bỏ alias tự sinh 'Linux'" in warnings and "đã thuộc về 'Linux'" in warnings
+    assert "bỏ alias tự sinh 'UNIX Shell'" in warnings and "đã thuộc về 'Shell'" in warnings
+    assert "nhiều kỹ năng cùng sinh ra" in warnings
+
+    write_csv(tmp_path / "o.csv", ["canonical_proposed", "canonical"], overrides)
+    review_path = tmp_path / "r.csv"
+    write_csv(review_path, REVIEW_COLUMNS, review)
+    write_csv(tmp_path / "a.csv", ADDITION_COLUMNS, additions)
+    output = tmp_path / "skill_taxonomy.csv"
+    assert build_mod.main(["--review", str(review_path), "--overrides", str(tmp_path / "o.csv"),
+                           "--additions", str(tmp_path / "a.csv"), "--output", str(output)]) == 0
+    taxonomy = normalizer.load_taxonomy(output)
+    assert taxonomy.normalize("Excel", position="data_analyst") == "Excel / Sheets"
+    assert taxonomy.normalize("Sheets") is None
 
 
 # ---------- make_skill_candidates ----------

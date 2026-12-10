@@ -132,3 +132,41 @@ def test_strict_mode_fails_on_unlabeled(tmp_path, capsys):
     assert check_gold.main(["--gold-dir", str(tmp_path)]) == 0
     assert check_gold.main(["--gold-dir", str(tmp_path), "--strict"]) == 1
     assert "còn 30/30 bản ghi chưa gán xong" in capsys.readouterr().out
+
+
+def _write_taxonomy(tmp_path):
+    taxonomy = tmp_path / "skill_taxonomy.csv"
+    taxonomy.write_text(
+        "canonical,aliases,position\n"
+        "Python,py,backend;data_analyst\n"
+        "Pandas,,data_analyst\n",
+        encoding="utf-8",
+    )
+    return taxonomy
+
+
+def test_canonical_of_other_position_is_warning_not_error(tmp_path):
+    make_gold_skeleton.create_missing(tmp_path)
+    taxonomy = _write_taxonomy(tmp_path)
+    cv_id, jd_id = make_gold_skeleton.build_pairs()[0]  # cặp backend
+    _label_jd(tmp_path, jd_id, [
+        {"canonical": "Python", "raw": "Python", "level": "required"},
+        {"canonical": "Pandas", "raw": "pandas", "level": "required"},
+    ])
+    make_gold_skeleton.fill_match_pairs(tmp_path)
+    report = check_gold.check_all(tmp_path, taxonomy, tmp_path / "khong_co")
+    assert report.errors == []
+    position_warnings = [w for w in report.warnings if "không gắn 'backend'" in w]
+    assert len(position_warnings) == 2  # một ở jd_skills, một ở match_pairs
+    assert any(w.startswith(JD_FILE) and "'Pandas'" in w for w in position_warnings)
+    assert any(w.startswith(PAIRS_FILE) for w in position_warnings)
+    assert not any("'Python'" in w for w in report.warnings)
+
+
+def test_case_mismatch_is_error_with_suggestion(tmp_path):
+    make_gold_skeleton.create_missing(tmp_path)
+    taxonomy = _write_taxonomy(tmp_path)
+    _label_jd(tmp_path, "data_analyst_01", [{"canonical": "pandas", "raw": "pandas", "level": "required"}])
+    report = check_gold.check_all(tmp_path, taxonomy, tmp_path / "khong_co")
+    assert len(report.errors) == 1
+    assert "'pandas' không có trong skill_taxonomy.csv; ý bạn là 'Pandas'?" in report.errors[0]
