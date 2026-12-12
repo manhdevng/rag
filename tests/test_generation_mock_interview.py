@@ -207,3 +207,58 @@ def test_has_verdict_patterns():
     assert has_verdict("Bạn đạt 8/10")
     assert has_verdict("Không nên tuyển ứng viên này")
     assert not has_verdict("Hãy nêu rõ kết quả và vai trò của bạn trong nhóm.")
+
+
+# ---------------------------------------------------------------- kỹ năng người dùng tự xác nhận
+
+def test_confirmed_missing_skill_becomes_proof_question():
+    # PostgreSQL (missing) đã xác nhận: xếp như partial, hỏi để chứng minh, nhãn CV giữ nguyên.
+    targets = plan_targets(GAP, 6, confirmed=["PostgreSQL"])
+    assert [t.skill for t in targets] == ["Python", "FastAPI", "SQL", "PostgreSQL", "Redis", "Docker"]
+    postgres = targets[3]
+    assert postgres.confirmed and postgres.evidence == "missing"
+    assert postgres.kind == mi.PROOF_KIND and postgres.planning_evidence == "partial"
+    # Kỹ năng evidenced được "xác nhận" thêm không đổi gì.
+    assert plan_targets(GAP, 6, confirmed=["Python"]) == plan_targets(GAP, 6)
+
+
+def test_confirmed_skill_still_counts_as_weak_when_cut_short():
+    gap = _gap([
+        ("Python", "required", "evidenced", None),
+        ("SQL", "required", "evidenced", None),
+        ("Docker", "preferred", "missing", None),
+    ])
+    targets = plan_targets(gap, 2, confirmed=["docker"])
+    assert [t.skill for t in targets] == ["Python", "Docker"]
+    assert targets[1].kind == mi.PROOF_KIND
+
+
+def test_confirmed_group_member_replaces_counted_member():
+    gap = _gap([
+        ("Flask", "required", "missing", "web"),
+        ("Django", "required", "missing", "web"),
+    ])
+    assert [t.skill for t in plan_targets(gap, 3)] == ["Flask"]
+    targets = plan_targets(gap, 3, confirmed=["Django"])
+    assert [(t.skill, t.kind) for t in targets] == [("Django", mi.PROOF_KIND)]
+
+
+def test_start_interview_with_confirmed_skill(monkeypatch, no_retrieval):
+    fake = _FakeLLM(questions=QuestionDraftList(questions=[]))
+    monkeypatch.setattr(llm, "invoke_structured", fake)
+    session = start_interview(
+        GAP, "backend", n_questions=6, attach_resources=False, confirmed_skills=["PostgreSQL"]
+    )
+    question = next(q for q in session.questions if q.skill == "PostgreSQL")
+    assert question.confirmed and question.kind == mi.PROOF_KIND and question.evidence == "missing"
+    assert question.from_model is False and "PostgreSQL" in question.text  # câu mẫu dạng chứng minh
+    assert session.metadata["n_confirmed_skills"] == 1
+    assert session.metadata["n_proof_questions"] == 1
+    prompt = fake.calls[0][1]
+    assert f"[{mi.QUESTIONS_PROMPT_VERSION}]" in prompt
+    assert "người dùng tự xác nhận có kỹ năng này" in prompt
+
+    feedback_prompt = mi.build_feedback_prompt("backend", question, "Tôi đã dùng nó.")
+    assert "người dùng tự xác nhận có kỹ năng này" in feedback_prompt
+    other = next(q for q in session.questions if q.skill == "Docker")
+    assert "tự xác nhận" not in mi.build_feedback_prompt("backend", other, "Câu trả lời.")

@@ -140,3 +140,18 @@ bao-ve hoặc giam-dinh trả lời DỪNG thì ngưng cả chuỗi và báo sin
   (khoảng 16/12): thêm kỹ năng mềm, SQL cho backend, kỹ năng còn thiếu của data_analyst và
   digital_mkt (ADR mục 3.3 yêu cầu 40–60 mỗi vị trí), alias theo cách viết thật trong JD;
   không bổ sung danh mục dựa trên JD đánh giá 01–10.
+- 12/12/2026: Kỹ năng xác nhận ở bước 3 và lược liên hệ ở bước minh chứng (sinh viên duyệt):
+  - Kỹ năng người dùng tích xác nhận giờ đi vào cả ba bước của tab 4, không chỉ gợi ý sửa
+    CV. Tên được chuẩn hóa theo danh mục bằng một hàm dùng chung
+    (`normalizer.normalize_confirmed_skills`).
+  - Lộ trình học coi kỹ năng đã xác nhận như đã có: bỏ khỏi lộ trình, kể cả khi là kỹ năng
+    tiên quyết. Nhóm "chọn một" có thành viên đã xác nhận coi như đã đáp ứng. Lộ trình ghi
+    rõ các kỹ năng bị bỏ vì xác nhận. Mẫu prompt không đổi, vẫn `learning-path-v2`.
+  - Phỏng vấn mô phỏng không còn coi kỹ năng đã xác nhận là "chưa có". Khi xếp thứ tự, kỹ
+    năng này được xếp như `partial` và hỏi dạng mới `proof`: người dùng kể một tình huống đã
+    dùng để chứng minh. Nhãn CV vẫn giữ nguyên để hiển thị. Prompt đổi thành
+    `interview-questions-v2` và `interview-feedback-v2`.
+  - Phân loại minh chứng bằng mô hình lược thông tin liên hệ trước khi gửi, dùng cùng hàm với
+    gợi ý sửa CV (chuyển sang `career_rag/extraction/cv_redaction.py`). Câu trích được kiểm
+    trên văn bản đã lược. Prompt `evidence-v3`, nên số đo chỉ số 3 bằng `evidence-v2` và
+    `evidence-v3` không so trực tiếp được. Bộ luật vẫn đọc CV đầy đủ.

@@ -105,3 +105,25 @@ def test_question_heading():
     question = InterviewQuestion(index=0, skill="SQL", level="required", evidence="missing",
                                  kind="foundation", text="SQL là gì?")
     assert display.question_heading(question, 5) == "Câu 1/5 — SQL (Kiến thức nền, cách tiếp cận)"
+
+
+def test_learning_path_markdown_mentions_skipped_confirmed_skills():
+    step = LearningStep(
+        order=1, skill="Redis", level="preferred", evidence="missing", reason="", actions=(),
+        estimated_weeks=None, resource_ids=(), sources=(),
+    )
+    path = LearningPath(
+        position="backend", use_rag=False, steps=(step,), skipped_confirmed=("Kubernetes",)
+    )
+    text = display.learning_path_markdown(path)
+    assert "Kubernetes" in text and "đã xác nhận" in text
+    plain = LearningPath(position="backend", use_rag=False, steps=(step,))
+    assert "đã xác nhận" not in display.learning_path_markdown(plain)
+
+
+def test_proof_question_heading():
+    question = InterviewQuestion(
+        index=0, skill="Kubernetes", level="preferred", evidence="missing", kind="proof",
+        text="Hãy kể một lần bạn dùng Kubernetes.", confirmed=True,
+    )
+    assert "Chứng minh kỹ năng bạn đã xác nhận" in display.question_heading(question, 3)

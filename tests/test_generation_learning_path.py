@@ -258,3 +258,68 @@ def test_group_step_uses_docs_retrieved_for_counted_member(monkeypatch):
     assert queried == ["Flask"]
     assert path.steps[0].resource_ids == ("TL1",)
     assert path.cross_skill_citations == ()
+
+
+# ---------------------------------------------------------------- kỹ năng người dùng tự xác nhận
+
+def test_confirmed_skills_are_skipped_and_reported(monkeypatch, fake_retriever):
+    # Tên viết khác hoa thường vẫn khớp (match_key); kỹ năng evidenced xác nhận thêm không đổi gì.
+    seen = _fake_llm(monkeypatch, _draft({"FastAPI": ["TL1"], "Redis": []}))
+    path = build_learning_path(GAP, "backend", confirmed_skills=["sql", " Docker ", "Git"])
+
+    assert [s.skill for s in path.steps] == ["FastAPI", "Redis"]
+    assert path.skipped_confirmed == ("SQL", "Docker")
+    assert path.metadata["n_confirmed_skills"] == 3
+    assert path.metadata["n_skipped_confirmed"] == 2
+    # Không truy xuất và không đưa vào prompt kỹ năng đã xác nhận.
+    assert [call["skills"] for call in fake_retriever] == [["FastAPI"], ["Redis"]]
+    assert "SQL" not in seen["prompt"] and "Docker" not in seen["prompt"]
+    assert lp.SKIPPED_CONFIRMED_NOTE.format(skills="SQL, Docker") in path.to_markdown()
+
+
+def test_default_without_confirmed_is_unchanged(monkeypatch, fake_retriever):
+    _fake_llm(monkeypatch, _draft({s: [] for s in EXPECTED_ORDER}))
+    path = build_learning_path(GAP, "backend")
+    assert [s.skill for s in path.steps] == EXPECTED_ORDER
+    assert path.skipped_confirmed == () and path.metadata["n_skipped_confirmed"] == 0
+    assert path.skipped_confirmed_note == ""
+
+
+def test_confirmed_group_member_satisfies_group():
+    gap = _gap([
+        ("Flask", "preferred", "missing", "web"),
+        ("Django", "preferred", "missing", "web"),
+        ("SQL", "required", "missing", None),
+    ])
+    # Django không phải thành viên được tính, nhưng đã xác nhận nên cả nhóm coi như đáp ứng.
+    assert [t.skill for t in select_targets(gap, confirmed=["Django"])] == ["SQL"]
+    assert [t.skill for t in select_targets(gap)] == ["SQL", "Flask"]
+
+
+def test_confirmed_prerequisite_is_not_pulled_forward():
+    targets = select_targets(GAP, prerequisites={"FastAPI": ["Docker"]}, confirmed=["Docker"])
+    assert [t.skill for t in targets] == ["FastAPI", "SQL", "Redis"]
+
+
+def test_all_remaining_confirmed_skips_llm(monkeypatch):
+    def boom(*args, **kwargs):
+        raise AssertionError("Không được gọi mô hình hay truy xuất")
+
+    monkeypatch.setattr(llm, "invoke_structured", boom)
+    monkeypatch.setattr(retriever, "retrieve_context", boom)
+    path = build_learning_path(GAP, "backend", confirmed_skills=EXPECTED_ORDER)
+    assert path.is_empty and path.sources == ()
+    assert path.message == lp.ALL_CONFIRMED_MESSAGE
+    assert path.skipped_confirmed == tuple(EXPECTED_ORDER)
+
+
+def test_confirmed_alias_normalized_through_taxonomy():
+    from career_rag.matching.normalizer import SkillTaxonomy, normalize_confirmed_skills
+
+    taxonomy = SkillTaxonomy.from_rows([
+        {"canonical": "PostgreSQL", "aliases": "Postgres", "position": "backend"},
+    ])
+    gap = _gap([("PostgreSQL", "required", "missing", None), ("SQL", "required", "missing", None)])
+    confirmed = normalize_confirmed_skills(["postgres", "Postgres", ""], taxonomy)
+    assert confirmed == ("PostgreSQL",)
+    assert [t.skill for t in select_targets(gap, confirmed=confirmed)] == ["SQL"]

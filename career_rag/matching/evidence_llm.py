@@ -19,6 +19,15 @@ Hậu kiểm, áp dụng cho từng yêu cầu (không tin mô hình mặc đị
 Kỹ năng gần: dùng cùng bảng với bản rule-based (related_skills.load_related_skills), đưa
 vào prompt để hai backend so sánh công bằng. Bảng rỗng thì prompt nói rõ không xét kỹ năng
 gần. Bảng nằm trong prompt nên cũng nằm trong khóa cache.
+
+Dữ liệu cá nhân (quyết định 12/12/2026, evidence-v3): trước khi đưa vào prompt, CV được lược
+thông tin liên hệ bằng career_rag/extraction/cv_redaction.redact_contact_lines (cùng hàm với
+gợi ý sửa CV): khối đầu trước tiêu đề mục đầu tiên, khối "Thông tin cá nhân", dòng có email/số
+điện thoại hoặc nhãn liên hệ. Quote được kiểm trên CHÍNH văn bản đã lược gửi cho mô hình, nên
+quote trỏ vào dòng liên hệ (mô hình không thấy) bị hạ xuống `missing`. Hệ quả: kỹ năng chỉ được
+nhắc ở khối đầu CV (ví dụ dòng chức danh dưới họ tên) không còn được mô hình nhìn thấy. Tắt
+bằng LLMEvidenceClassifier(redact_contacts=False) (chỉ dùng khi đo đối chứng). Bộ luật
+evidence_rules không gửi gì đi nên vẫn đọc CV đầy đủ, không lược.
 """
 from __future__ import annotations
 
@@ -28,13 +37,15 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from career_rag import llm
+from career_rag.extraction.cv_redaction import redact_contact_lines
 from career_rag.matching.cv_sections import normalize_text, quote_in_text
 from career_rag.matching.schema import SkillEvidence, SkillRequirement
 
 BACKEND_NAME = "llm"
 # Đổi nội dung prompt thì tăng phiên bản: phiên bản nằm trong prompt nên cache cũ tự hết hiệu lực,
 # và kết quả đo ở evaluation/results/ ghi kèm phiên bản này.
-PROMPT_VERSION = "evidence-v2"
+# v3 (12/12/2026): CV gửi đi đã lược thông tin liên hệ; mẫu prompt không đổi.
+PROMPT_VERSION = "evidence-v3"
 CACHE_NAMESPACE = "evidence"
 
 
@@ -128,22 +139,33 @@ class LLMEvidenceClassifier:
 
     name = BACKEND_NAME
 
-    def __init__(self, related_skills: Mapping[str, Iterable[str]] | None = None) -> None:
-        """`related_skills`: bảng kỹ năng gần {canonical: {canonical gần}}, cùng bảng với bản rule-based."""
+    def __init__(
+        self,
+        related_skills: Mapping[str, Iterable[str]] | None = None,
+        redact_contacts: bool = True,
+    ) -> None:
+        """`related_skills`: bảng kỹ năng gần {canonical: {canonical gần}}, cùng bảng với bản rule-based.
+
+        `redact_contacts`: lược thông tin liên hệ khỏi CV trước khi gửi mô hình (mặc định bật).
+        """
         self.related_skills = {
             skill: tuple(sorted(others)) for skill, others in (related_skills or {}).items()
         }
+        self.redact_contacts = redact_contacts
 
     def classify(
         self, cv_text: str, requirements: Sequence[SkillRequirement]
     ) -> list[SkillEvidence]:
         """Một SkillEvidence cho mỗi yêu cầu, giữ thứ tự `requirements`.
 
-        CV rỗng hoặc không có yêu cầu nào thì không gọi mô hình.
+        CV rỗng (kể cả sau khi lược thông tin liên hệ) hoặc không có yêu cầu nào thì không gọi
+        mô hình. Quote được kiểm trên đúng văn bản đã gửi mô hình (đã lược).
         """
         if not requirements:
             return []
         cv_text = normalize_text(cv_text)
+        if self.redact_contacts and cv_text.strip():
+            cv_text = redact_contact_lines(cv_text).text
         if not cv_text.strip():
             return [
                 SkillEvidence(r.canonical, "missing", backend=self.name, note="CV không có nội dung văn bản.")

@@ -137,8 +137,12 @@ def test_cv_suggestions_and_interview_tabs(monkeypatch):
         text="Kubernetes dùng để làm gì?",
     )
 
-    def fake_start(gap_report, position, n_questions=None, attach_resources=True, collection=None):
+    seen_interview_confirmed: list[tuple[str, ...]] = []
+
+    def fake_start(gap_report, position, n_questions=None, attach_resources=True, collection=None,
+                   confirmed_skills=(), taxonomy=None):
         assert attach_resources is False and collection is None  # kho chưa nạp
+        seen_interview_confirmed.append(tuple(confirmed_skills))
         return mock_interview.InterviewSession(position=position, questions=(question,))
 
     def fake_submit(session, answer):
@@ -159,6 +163,7 @@ def test_cv_suggestions_and_interview_tabs(monkeypatch):
 
     button(at, "Bắt đầu phỏng vấn").click().run()
     assert not at.exception and not at.error
+    assert seen_interview_confirmed == [("Kubernetes",)]
     assert any("Kubernetes dùng để làm gì?" == m.value for m in at.markdown)
     assert any("ingest_learning" in c.value for c in at.caption)  # nói rõ vì sao không có học liệu
 
@@ -167,3 +172,25 @@ def test_cv_suggestions_and_interview_tabs(monkeypatch):
     next(b for b in at.button if b.label == "Gửi câu trả lời").click().run()
     assert not at.exception and not at.error
     assert any(s.value == mock_interview.FINISHED_MESSAGE for s in at.success)
+
+
+def test_confirmed_skills_reach_learning_path(monkeypatch):
+    """Kỹ năng tích ở bước 3 được truyền xuống lộ trình học; đổi danh sách thì có cảnh báo."""
+    seen: list[tuple[str, ...]] = []
+
+    def fake_path(gap_report, position, use_rag=True, confirmed_skills=(), **kwargs):
+        seen.append(tuple(confirmed_skills))
+        return learning_path.LearningPath(
+            position=position, use_rag=use_rag, message=learning_path.NO_RAG_MESSAGE
+        )
+
+    monkeypatch.setattr(learning_path, "build_learning_path", fake_path)
+    at = analyzed_app()
+    at.checkbox(key="confirm::Kubernetes").check().run()
+    at.toggle(key="use_rag").set_value(False).run()
+    button(at, "Lập lộ trình học").click().run()
+    assert not at.exception and not at.error
+    assert seen == [("Kubernetes",)]
+
+    at.checkbox(key="confirm::Python").check().run()
+    assert any("Lập lộ trình học" in w.value for w in at.warning)

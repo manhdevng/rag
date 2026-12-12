@@ -12,6 +12,14 @@ Chọn kỹ năng (tất định, không hỏi mô hình):
 - Nếu truyền `prerequisites` (thường lấy từ cột prerequisites của skill_taxonomy.csv), kỹ
   năng tiên quyết đang nằm trong lộ trình được đưa lên ngay trước kỹ năng phụ thuộc nó, kể cả
   khi mức ưu tiên thấp hơn; còn lại giữ thứ tự ưu tiên. Có vòng thì bỏ qua cạnh tạo vòng.
+- Kỹ năng người dùng tự xác nhận là có (`confirmed_skills`, bước 3 trên giao diện; quyết định
+  12/12/2026) được coi như đã có: không vào lộ trình dù nhãn là `missing` hay `partial`. Nhóm
+  "chọn một" có thành viên đã xác nhận được coi là đã đáp ứng (bỏ cả nhóm), như với thành viên
+  `evidenced`. Kỹ năng tiên quyết đã xác nhận cũng không bị kéo lên (nó không còn trong lộ
+  trình). Tên được chuẩn hóa bằng normalizer.normalize_confirmed_skills (cùng hàm với gợi ý
+  sửa CV). Các kỹ năng bị bỏ vì xác nhận ghi ở `LearningPath.skipped_confirmed` và
+  metadata["n_skipped_confirmed"]. Mặc định rỗng: hành vi như trước. Mẫu prompt không đổi
+  (prompt vẫn chỉ chứa kỹ năng cần học), nên không tăng PROMPT_VERSION.
 Thứ tự bước do code quyết định; mô hình chỉ viết nội dung cho từng bước.
 
 Dẫn nguồn (ADR 0001 mục 4, chỉ số 6 và 8):
@@ -44,7 +52,7 @@ from pydantic import BaseModel, Field
 
 from career_rag import config, llm
 from career_rag.matching.gap import LEVEL_WEIGHTS, GapItem, GapReport
-from career_rag.matching.normalizer import match_key
+from career_rag.matching.normalizer import SkillTaxonomy, match_key, normalize_confirmed_skills
 from career_rag.matching.schema import EVIDENCE_DISPLAY, LEVEL_DISPLAY
 from career_rag.rag import retriever
 from career_rag.rag.citations import extract_urls
@@ -69,6 +77,12 @@ NO_RAG_MESSAGE = (
 NO_DOCS_MESSAGE = (
     "Không tìm thấy học liệu phù hợp trong kho cho kỹ năng nào; lộ trình không có nguồn để dẫn."
 )
+ALL_CONFIRMED_MESSAGE = (
+    "Mọi kỹ năng CV còn thiếu minh chứng đều đã được bạn xác nhận là có, nên không còn kỹ năng "
+    "nào cần đưa vào lộ trình. Hãy bổ sung minh chứng cho các kỹ năng đó vào CV (xem phần gợi ý "
+    "sửa CV)."
+)
+SKIPPED_CONFIRMED_NOTE = "Không đưa vào lộ trình vì bạn đã xác nhận là có: {skills}."
 STEP_NO_DOCS_NOTE = "Kho học liệu chưa có tài liệu phù hợp cho kỹ năng này."
 STEP_NO_VALID_CITATION_NOTE = "Chưa có học liệu được kiểm chứng cho bước này."
 STEP_MISSING_FROM_MODEL_NOTE = "Mô hình không trả về nội dung cho kỹ năng này."
@@ -143,6 +157,7 @@ class LearningPath:
       bước trích nó (đã bị loại), cùng dạng "<kỹ năng>: <mã>".
     - `removed_text_urls`: số URL mô hình tự viết vào chữ và đã bị xóa.
     - `dropped_skills`: kỹ năng mô hình viết thêm mà không có trong danh sách cần học.
+    - `skipped_confirmed`: kỹ năng lẽ ra vào lộ trình nhưng bị bỏ vì người dùng đã xác nhận là có.
     """
 
     position: str
@@ -156,11 +171,19 @@ class LearningPath:
     cross_skill_citations: tuple[str, ...] = ()
     removed_text_urls: int = 0
     dropped_skills: tuple[str, ...] = ()
+    skipped_confirmed: tuple[str, ...] = ()
     metadata: dict[str, Any] = field(default_factory=dict)
 
     @property
     def is_empty(self) -> bool:
         return not self.steps
+
+    @property
+    def skipped_confirmed_note(self) -> str:
+        """Câu ghi kỹ năng bị bỏ vì người dùng đã xác nhận; rỗng nếu không bỏ kỹ năng nào."""
+        if not self.skipped_confirmed:
+            return ""
+        return SKIPPED_CONFIRMED_NOTE.format(skills=", ".join(self.skipped_confirmed))
 
     @property
     def retrieved_urls(self) -> list[str]:
@@ -192,6 +215,8 @@ class LearningPath:
             lines.append(f"_{self.message}_")
         if self.summary:
             lines.append(self.summary)
+        if self.skipped_confirmed:
+            lines.append(f"_{self.skipped_confirmed_note}_")
         for step in self.steps:
             lines.append(
                 f"### Bước {step.order}. {step.skill} "
@@ -223,19 +248,32 @@ def _target_level(item: GapItem) -> str:
 
 
 def select_targets(
-    gap_report: GapReport, prerequisites: Mapping[str, Iterable[str]] | None = None
+    gap_report: GapReport,
+    prerequisites: Mapping[str, Iterable[str]] | None = None,
+    confirmed: Iterable[str] = (),
 ) -> list[LearningTarget]:
-    """Các kỹ năng cần học, đã sắp thứ tự (xem docstring module). Không gọi mô hình."""
+    """Các kỹ năng cần học, đã sắp thứ tự (xem docstring module). Không gọi mô hình.
+
+    `confirmed`: tên kỹ năng đã xác nhận (đã chuẩn hóa); so theo match_key. Kỹ năng đã xác nhận
+    và mọi nhóm "chọn một" có thành viên đã xác nhận bị bỏ.
+    """
+    confirmed_keys = {match_key(skill) for skill in confirmed}
     group_members: dict[str, list[str]] = {}
+    confirmed_groups: set[str] = set()
     for item in gap_report.items:
-        if item.requirement.group:
-            group_members.setdefault(item.requirement.group, []).append(item.requirement.canonical)
+        group = item.requirement.group
+        if group:
+            group_members.setdefault(group, []).append(item.requirement.canonical)
+            if match_key(item.requirement.canonical) in confirmed_keys:
+                confirmed_groups.add(group)
 
     candidates: list[tuple[tuple[int, int, int], LearningTarget]] = []
     for index, item in enumerate(gap_report.items):
         if not item.counted or item.evidence.evidence not in TARGET_EVIDENCE:
             continue
         skill = item.requirement.canonical
+        if match_key(skill) in confirmed_keys or (item.requirement.group or "") in confirmed_groups:
+            continue
         level = _target_level(item)
         alternatives = tuple(
             other for other in group_members.get(item.requirement.group or "", []) if other != skill
@@ -523,13 +561,16 @@ def build_learning_path(
     prerequisites: Mapping[str, Iterable[str]] | None = None,
     docs_per_skill: int | None = None,
     collection: Any = None,
+    confirmed_skills: Iterable[str] = (),
+    taxonomy: SkillTaxonomy | None = None,
 ) -> LearningPath:
     """Lập lộ trình học cho các kỹ năng còn thiếu trong `gap_report` (xem docstring module).
 
     `position` là mã vị trí (backend, data_analyst, ...) dùng để lọc học liệu. `level`,
     `language` lọc thêm theo siêu dữ liệu học liệu. Không có kỹ năng nào cần học thì trả lộ
-    trình rỗng và không gọi mô hình. Kho chưa nạp thì store.KnowledgeBaseError được báo lên,
-    không âm thầm chuyển sang chế độ không RAG.
+    trình rỗng và không gọi mô hình. `confirmed_skills`: kỹ năng người dùng tự xác nhận là có,
+    bị loại khỏi lộ trình; `taxonomy` dùng để chuẩn hóa tên các kỹ năng này. Kho chưa nạp
+    thì store.KnowledgeBaseError được báo lên, không âm thầm chuyển sang chế độ không RAG.
     """
     if not position or not position.strip():
         raise ValueError("Thiếu mã vị trí")
@@ -543,11 +584,24 @@ def build_learning_path(
         "language": language,
     }
 
-    targets = select_targets(gap_report, prerequisites)
+    confirmed = normalize_confirmed_skills(confirmed_skills, taxonomy)
+    targets = select_targets(gap_report, prerequisites, confirmed)
+    kept = {target.skill for target in targets}
+    skipped = tuple(
+        target.skill for target in select_targets(gap_report) if target.skill not in kept
+    ) if confirmed else ()
+    metadata["n_confirmed_skills"] = len(confirmed)
+    metadata["n_skipped_confirmed"] = len(skipped)
     metadata["n_targets"] = len(targets)
     if not targets:
-        message = NO_REQUIREMENTS_MESSAGE if not gap_report.items else NOTHING_TO_LEARN_MESSAGE
-        return LearningPath(position=position, use_rag=use_rag, message=message, metadata=metadata)
+        if not gap_report.items:
+            message = NO_REQUIREMENTS_MESSAGE
+        else:
+            message = ALL_CONFIRMED_MESSAGE if skipped else NOTHING_TO_LEARN_MESSAGE
+        return LearningPath(
+            position=position, use_rag=use_rag, message=message, skipped_confirmed=skipped,
+            metadata=metadata,
+        )
 
     context = _retrieve(targets, position, level, language, k, collection) if use_rag else None
     draft = llm.invoke_structured(
@@ -573,5 +627,6 @@ def build_learning_path(
         cross_skill_citations=tuple(assembled.cross_skill_citations),
         removed_text_urls=assembled.removed_text_urls,
         dropped_skills=tuple(assembled.dropped_skills),
+        skipped_confirmed=skipped,
         metadata=metadata,
     )

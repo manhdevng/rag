@@ -229,3 +229,25 @@ def load_taxonomy(path: Path | None = None) -> SkillTaxonomy:
     except ValueError as exc:
         raise TaxonomyError(str(exc)) from exc
     return SkillTaxonomy.from_rows(rows)
+
+
+def normalize_confirmed_skills(
+    confirmed: Iterable[str], taxonomy: SkillTaxonomy | None = None
+) -> tuple[str, ...]:
+    """Tên chuẩn của các kỹ năng người dùng tự xác nhận, bỏ trùng theo match_key, giữ thứ tự.
+
+    Tên nào danh mục không ánh xạ được thì giữ nguyên chữ (đã gộp khoảng trắng). Dùng chung cho
+    gợi ý sửa CV, lộ trình học và phỏng vấn mô phỏng để ba nơi hiểu "đã xác nhận" giống nhau.
+    """
+    result: list[str] = []
+    seen: set[str] = set()
+    for raw in confirmed:
+        raw = " ".join((raw or "").split())
+        if not raw:
+            continue
+        canonical = (taxonomy.normalize(raw) if taxonomy is not None else None) or raw
+        key = match_key(canonical)
+        if key and key not in seen:
+            seen.add(key)
+            result.append(canonical)
+    return tuple(result)

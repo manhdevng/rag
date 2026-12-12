@@ -8,13 +8,13 @@ from __future__ import annotations
 import pytest
 
 from career_rag import llm
+from career_rag.extraction.cv_redaction import redact_contact_lines
 from career_rag.generation import cv_suggestions as cs
 from career_rag.generation.cv_suggestions import (
     CVSuggestionDraft,
     EditDraft,
     new_entities,
     new_numbers,
-    redact_contact_lines,
     suggest_cv_edits,
 )
 from career_rag.matching.gap import build_gap_report

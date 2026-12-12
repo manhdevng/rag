@@ -2,7 +2,8 @@
 
 1. Nhập CV (PDF hoặc dán văn bản), chọn vị trí, dán JD → "Phân tích".
 2. Mức phù hợp (chỉ để tự tham khảo) và bảng kỹ năng theo ba nhãn minh chứng, kèm cảnh báo.
-3. Người dùng tích kỹ năng họ thực sự có mà CV chưa ghi (confirmed_skills).
+3. Người dùng tích kỹ năng họ thực sự có mà CV chưa ghi (confirmed_skills); danh sách này đi
+   vào cả ba bước ở tab 4 (gợi ý sửa CV, lộ trình học, phỏng vấn mô phỏng).
 4. Ba tab: lộ trình học (bật/tắt RAG), gợi ý sửa CV, phỏng vấn mô phỏng.
 
 File này chỉ vẽ giao diện và giữ trạng thái phiên. Logic nằm ở career_rag/ (pipeline,
@@ -31,13 +32,14 @@ LEARNING = "learning_path_result"
 SUGGESTIONS = "cv_suggestions_result"
 INTERVIEW = "interview_session"
 INTERVIEW_NOTE = "interview_resource_note"
+INTERVIEW_CONFIRMED = "interview_confirmed_skills"
 UPLOAD_NONCE = "upload_nonce"
 CV_MODE = "cv_mode"
 CV_TEXT = "cv_text_input"
 JD_TEXT = "jd_text_input"
 SAMPLE_JD = "sample_jd"
 CONFIRM_PREFIX = "confirm::"
-GENERATED_KEYS = (LEARNING, SUGGESTIONS, INTERVIEW, INTERVIEW_NOTE)
+GENERATED_KEYS = (LEARNING, SUGGESTIONS, INTERVIEW, INTERVIEW_NOTE, INTERVIEW_CONFIRMED)
 
 MODE_PDF = "Tải file PDF"
 MODE_TEXT = "Dán văn bản CV"
@@ -186,7 +188,7 @@ def render_analysis(outcome: service.AnalysisOutcome) -> tuple[str, ...]:
 
 # ---------------------------------------------------------------- bước 4: ba tab
 
-def render_learning_path(outcome: service.AnalysisOutcome) -> None:
+def render_learning_path(outcome: service.AnalysisOutcome, confirmed: tuple[str, ...]) -> None:
     use_rag = st.toggle(
         "Dùng RAG: truy xuất học liệu từ kho và dẫn nguồn", value=True, key="use_rag"
     )
@@ -194,16 +196,21 @@ def render_learning_path(outcome: service.AnalysisOutcome) -> None:
         try:
             with st.spinner("Đang lập lộ trình học..."):
                 collection = service.prepare_generation(use_rag, get_collection)
-                st.session_state[LEARNING] = learning_path.build_learning_path(
+                path = learning_path.build_learning_path(
                     outcome.result.gap_report, outcome.result.position, use_rag=use_rag,
                     prerequisites=get_prerequisites(), collection=collection,
+                    confirmed_skills=confirmed, taxonomy=get_taxonomy(),
                 )
+            st.session_state[LEARNING] = (path, confirmed)
         except Exception as exc:
             show_error(exc)
 
-    path = st.session_state.get(LEARNING)
-    if path is None:
+    stored = st.session_state.get(LEARNING)
+    if stored is None:
         return
+    path, used_confirmed = stored
+    if used_confirmed != confirmed:
+        st.warning(display.CONFIRMED_CHANGED_WARNING.format(what="lộ trình", button="Lập lộ trình học"))
     st.caption("Chế độ: " + ("có RAG (học liệu từ kho)" if path.use_rag else "không dùng RAG"))
     if path.message:
         st.info(path.message)
@@ -237,10 +244,7 @@ def render_cv_suggestions(outcome: service.AnalysisOutcome, confirmed: tuple[str
         return
     suggestions, used_confirmed = stored
     if used_confirmed != confirmed:
-        st.warning(
-            "Bạn đã đổi danh sách kỹ năng xác nhận sau khi tạo gợi ý; bấm \"Tạo gợi ý sửa CV\" "
-            "để tạo lại theo danh sách mới."
-        )
+        st.warning(display.CONFIRMED_CHANGED_WARNING.format(what="gợi ý", button="Tạo gợi ý sửa CV"))
     if suggestions.message:
         st.info(suggestions.message)
     if suggestions.summary:
@@ -255,7 +259,7 @@ def render_cv_suggestions(outcome: service.AnalysisOutcome, confirmed: tuple[str
         st.markdown("\n".join(f"- {hint.text}" for hint in suggestions.hints))
 
 
-def render_interview(outcome: service.AnalysisOutcome) -> None:
+def render_interview(outcome: service.AnalysisOutcome, confirmed: tuple[str, ...]) -> None:
     st.caption(mock_interview.FEEDBACK_DISCLAIMER)
     session = st.session_state.get(INTERVIEW)
     if session is None:
@@ -271,9 +275,10 @@ def render_interview(outcome: service.AnalysisOutcome) -> None:
                     st.session_state[INTERVIEW] = mock_interview.start_interview(
                         outcome.result.gap_report, outcome.result.position,
                         n_questions=n_questions, attach_resources=collection is not None,
-                        collection=collection,
+                        collection=collection, confirmed_skills=confirmed, taxonomy=get_taxonomy(),
                     )
                 st.session_state[INTERVIEW_NOTE] = resource_note
+                st.session_state[INTERVIEW_CONFIRMED] = confirmed
             except Exception as exc:
                 show_error(exc)
         session = st.session_state.get(INTERVIEW)
@@ -282,6 +287,10 @@ def render_interview(outcome: service.AnalysisOutcome) -> None:
 
     if session.message:
         st.info(session.message)
+    if st.session_state.get(INTERVIEW_CONFIRMED, confirmed) != confirmed:
+        st.warning(display.CONFIRMED_CHANGED_WARNING.format(
+            what="bộ câu hỏi", button="Phỏng vấn lại từ đầu"
+        ))
     if st.session_state.get(INTERVIEW_NOTE):
         st.caption("Câu hỏi không kèm học liệu tham khảo. " + st.session_state[INTERVIEW_NOTE])
     total = len(session.questions)
@@ -326,6 +335,7 @@ def render_interview(outcome: service.AnalysisOutcome) -> None:
     if st.button("Phỏng vấn lại từ đầu", key="btn_reset_interview"):
         st.session_state.pop(INTERVIEW, None)
         st.session_state.pop(INTERVIEW_NOTE, None)
+        st.session_state.pop(INTERVIEW_CONFIRMED, None)
         st.rerun()
 
 
@@ -355,11 +365,11 @@ def main() -> None:
     st.header("4. Lộ trình, gợi ý sửa CV và phỏng vấn mô phỏng")
     tab_path, tab_cv, tab_interview = st.tabs(["Lộ trình học", "Gợi ý sửa CV", "Phỏng vấn mô phỏng"])
     with tab_path:
-        render_learning_path(outcome)
+        render_learning_path(outcome, confirmed)
     with tab_cv:
         render_cv_suggestions(outcome, confirmed)
     with tab_interview:
-        render_interview(outcome)
+        render_interview(outcome, confirmed)
 
 
 main()

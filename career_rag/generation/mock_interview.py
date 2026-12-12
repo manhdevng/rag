@@ -16,6 +16,21 @@ Chọn kỹ năng để hỏi (tất định, plan_targets, không hỏi mô hì
   những kỹ năng đó, câu cuối được thay bằng kỹ năng partial/missing đầu tiên.
 - Dạng câu hỏi theo nhãn minh chứng: evidenced → kể lại trải nghiệm đã dùng; partial → hiểu
   biết và cách áp dụng; missing → kiến thức nền và cách tiếp cận, KHÔNG giả định đã dùng.
+- Kỹ năng người dùng tự xác nhận là có (`confirmed_skills`, bước 3 trên giao diện; quyết định
+  12/12/2026) mà CV chưa có minh chứng (`missing`/`partial`) không còn bị coi là "chưa có":
+  * Khi xếp thứ tự, nó được xếp vào nhóm `partial` (CV có tín hiệu nhưng chưa có minh chứng
+    dùng), và vẫn tính là kỹ năng "yếu" cho luật thay câu cuối ở trên, vì CV vẫn chưa chứng
+    minh được nó — đây đúng là kỹ năng người dùng cần chuẩn bị trả lời.
+  * Dạng câu hỏi riêng `proof` (chứng minh): hỏi người dùng mô tả một tình huống cụ thể đã dùng
+    kỹ năng để chứng minh điều họ xác nhận; không hỏi kiến thức nền nữa, và mô hình không được
+    tự nêu dự án hay kết quả thay người dùng.
+  * Nhóm "chọn một": nếu thành viên được tính chưa có minh chứng mà một thành viên khác của
+    nhóm đã được xác nhận, câu hỏi chuyển sang thành viên đã xác nhận (nhóm được coi là đáp ứng
+    bởi thành viên đó, giống lộ trình học).
+  * `evidence` của câu hỏi vẫn giữ đúng nhãn của CV (missing/partial) để hiển thị trung thực;
+    cờ `confirmed` cho biết người dùng đã xác nhận. Kỹ năng đã `evidenced` không đổi gì.
+  Tên được chuẩn hóa bằng normalizer.normalize_confirmed_skills (cùng hàm với gợi ý sửa CV).
+  Mặc định rỗng: hành vi như trước.
 Mô hình chỉ viết câu chữ của từng câu hỏi; kỹ năng mô hình trả thêm bị bỏ, kỹ năng mô hình bỏ
 sót thì dùng câu hỏi mẫu do code sinh, nên số câu hỏi luôn đúng như kế hoạch.
 
@@ -40,7 +55,7 @@ tên và link do code lấy từ kho, mô hình không thấy. Tắt bằng atta
 from __future__ import annotations
 
 import re
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field, replace
 from typing import Any, Literal
 
@@ -49,13 +64,15 @@ from pydantic import BaseModel, Field
 from career_rag import config, llm
 from career_rag.matching.cv_sections import normalize_text, quote_in_text
 from career_rag.matching.gap import GapItem, GapReport
-from career_rag.matching.normalizer import match_key
+from career_rag.matching.normalizer import SkillTaxonomy, match_key, normalize_confirmed_skills
 from career_rag.matching.schema import EVIDENCE_DISPLAY, LEVEL_DISPLAY
 from career_rag.rag import retriever
 from career_rag.rag.citations import extract_urls
 
-QUESTIONS_PROMPT_VERSION = "interview-questions-v1"
-FEEDBACK_PROMPT_VERSION = "interview-feedback-v1"
+# v2 (12/12/2026): thêm dạng câu hỏi `proof` cho kỹ năng người dùng tự xác nhận, và dòng
+# "người dùng tự xác nhận có" trong prompt nhận xét.
+QUESTIONS_PROMPT_VERSION = "interview-questions-v2"
+FEEDBACK_PROMPT_VERSION = "interview-feedback-v2"
 QUESTIONS_CACHE_NAMESPACE = "interview_questions"
 FEEDBACK_CACHE_NAMESPACE = "interview_feedback"
 
@@ -67,20 +84,31 @@ QUESTION_KINDS: dict[str, str] = {
     "partial": "application",
     "missing": "foundation",
 }
+# Dạng câu hỏi cho kỹ năng người dùng tự xác nhận mà CV chưa có minh chứng.
+PROOF_KIND = "proof"
 QUESTION_KIND_DISPLAY: dict[str, str] = {
     "experience": "Kinh nghiệm đã có trong CV",
     "application": "Hiểu biết và cách áp dụng",
     "foundation": "Kiến thức nền, cách tiếp cận",
+    PROOF_KIND: "Chứng minh kỹ năng bạn đã xác nhận",
 }
 _KIND_INSTRUCTIONS: dict[str, str] = {
     "experience": "CV có minh chứng đã dùng; hỏi người dùng kể lại một tình huống cụ thể đã dùng kỹ năng này",
     "application": "CV mới liệt kê tên; hỏi hiểu biết và cách áp dụng, không giả định đã dùng trong dự án",
     "foundation": "CV chưa nhắc tới; hỏi kiến thức nền hoặc cách tiếp cận, KHÔNG giả định đã dùng",
+    PROOF_KIND: (
+        "người dùng tự xác nhận có kỹ năng này nhưng CV chưa có minh chứng; hỏi người dùng mô tả "
+        "một tình huống cụ thể đã dùng để chứng minh, KHÔNG tự nêu dự án hay kết quả thay họ"
+    ),
 }
 _FALLBACK_QUESTIONS: dict[str, str] = {
     "experience": "Hãy kể về một tình huống cụ thể bạn đã dùng {skill}: bối cảnh, việc bạn làm và kết quả.",
     "application": "{skill} dùng để giải quyết vấn đề gì? Bạn sẽ áp dụng nó thế nào trong công việc ở vị trí này?",
     "foundation": "Bạn hiểu {skill} là gì và vì sao vị trí này cần nó? Nếu cần dùng ngay, bạn sẽ bắt đầu từ đâu?",
+    PROOF_KIND: (
+        "Bạn cho biết mình có kỹ năng {skill} dù CV chưa thể hiện rõ. Hãy kể một tình huống cụ "
+        "thể bạn đã dùng nó: bối cảnh, việc bạn làm và kết quả."
+    ),
 }
 
 CRITERIA: tuple[str, ...] = ("relevance", "specificity", "example")
@@ -151,13 +179,25 @@ class FeedbackDraft(BaseModel):
 
 @dataclass(frozen=True)
 class QuestionTarget:
+    """Một kỹ năng sẽ hỏi. `evidence` là nhãn của CV; `confirmed`: người dùng tự xác nhận có."""
+
     skill: str
     level: str
     evidence: str
+    confirmed: bool = False
 
     @property
     def kind(self) -> str:
+        if self.confirmed and self.evidence != "evidenced":
+            return PROOF_KIND
         return QUESTION_KINDS[self.evidence]
+
+    @property
+    def planning_evidence(self) -> str:
+        """Nhãn dùng khi xếp thứ tự: kỹ năng đã xác nhận mà chưa có minh chứng tính là partial."""
+        if self.confirmed and self.evidence != "evidenced":
+            return "partial"
+        return self.evidence
 
 
 @dataclass(frozen=True)
@@ -173,6 +213,7 @@ class InterviewQuestion:
     from_model: bool = True
     sources: tuple[dict[str, str], ...] = ()
     note: str = ""
+    confirmed: bool = False
 
 
 @dataclass(frozen=True)
@@ -275,9 +316,11 @@ class InterviewSession:
 
 # ---------------------------------------------------------------- chọn kỹ năng để hỏi
 
-def _interleave(items: Sequence[GapItem]) -> list[GapItem]:
-    buckets = {label: [i for i in items if i.evidence.evidence == label] for label in EVIDENCE_ORDER}
-    result: list[GapItem] = []
+def _interleave(targets: Sequence[QuestionTarget]) -> list[QuestionTarget]:
+    buckets = {
+        label: [t for t in targets if t.planning_evidence == label] for label in EVIDENCE_ORDER
+    }
+    result: list[QuestionTarget] = []
     while any(buckets.values()):
         for label in EVIDENCE_ORDER:
             if buckets[label]:
@@ -285,23 +328,57 @@ def _interleave(items: Sequence[GapItem]) -> list[GapItem]:
     return result
 
 
-def plan_targets(gap_report: GapReport, n_questions: int) -> list[QuestionTarget]:
-    """Kỹ năng sẽ hỏi, theo thứ tự (xem docstring module). Không gọi mô hình."""
+def _to_targets(gap_report: GapReport, confirmed: Iterable[str]) -> list[QuestionTarget]:
+    """Một QuestionTarget cho mỗi kỹ năng đang được tính, theo thứ tự JD.
+
+    Nhóm "chọn một" mà thành viên được tính chưa có minh chứng và có thành viên khác đã xác
+    nhận: hỏi thành viên đã xác nhận (đầu tiên theo thứ tự JD) thay cho thành viên được tính.
+    """
+    confirmed_keys = {match_key(skill) for skill in confirmed}
+    confirmed_in_group: dict[str, GapItem] = {}
+    for item in gap_report.items:
+        group = item.requirement.group
+        if group and match_key(item.requirement.canonical) in confirmed_keys:
+            confirmed_in_group.setdefault(group, item)
+    targets: list[QuestionTarget] = []
+    for item in gap_report.items:
+        if not item.counted:
+            continue
+        if (
+            item.evidence.evidence != "evidenced"
+            and match_key(item.requirement.canonical) not in confirmed_keys
+            and item.requirement.group in confirmed_in_group
+        ):
+            item = confirmed_in_group[item.requirement.group]
+        targets.append(QuestionTarget(
+            item.requirement.canonical, item.requirement.level, item.evidence.evidence,
+            confirmed=(
+                item.evidence.evidence != "evidenced"
+                and match_key(item.requirement.canonical) in confirmed_keys
+            ),
+        ))
+    return targets
+
+
+def plan_targets(
+    gap_report: GapReport, n_questions: int, confirmed: Iterable[str] = ()
+) -> list[QuestionTarget]:
+    """Kỹ năng sẽ hỏi, theo thứ tự (xem docstring module). Không gọi mô hình.
+
+    `confirmed`: tên kỹ năng người dùng đã xác nhận (đã chuẩn hóa); so theo match_key.
+    """
     if n_questions < 1:
         raise ValueError("Số câu hỏi phải từ 1 trở lên")
-    counted = [item for item in gap_report.items if item.counted]
+    counted = _to_targets(gap_report, confirmed)
     ordered = (
-        _interleave([i for i in counted if i.requirement.level == "required"])
-        + _interleave([i for i in counted if i.requirement.level == "preferred"])
+        _interleave([t for t in counted if t.level == "required"])
+        + _interleave([t for t in counted if t.level == "preferred"])
     )
     chosen = ordered[:n_questions]
-    weak = [i for i in ordered if i.evidence.evidence != "evidenced"]
-    if weak and chosen and all(i.evidence.evidence == "evidenced" for i in chosen):
+    weak = [t for t in ordered if t.planning_evidence != "evidenced"]
+    if weak and chosen and all(t.planning_evidence == "evidenced" for t in chosen):
         chosen[-1] = weak[0]
-    return [
-        QuestionTarget(i.requirement.canonical, i.requirement.level, i.evidence.evidence)
-        for i in chosen
-    ]
+    return chosen
 
 
 # ---------------------------------------------------------------- tiện ích hậu kiểm
@@ -347,7 +424,8 @@ class _Cleaner:
 # ---------------------------------------------------------------- bước 1: câu hỏi
 
 def build_questions_prompt(position: str, targets: Sequence[QuestionTarget]) -> str:
-    """Prompt sinh câu hỏi; không chứa nội dung CV, chỉ tên kỹ năng, mức và nhãn minh chứng."""
+    """Prompt sinh câu hỏi; không chứa nội dung CV, chỉ tên kỹ năng, mức, nhãn minh chứng và
+    việc người dùng đã tự xác nhận hay chưa."""
     lines = [
         f"{number}. {t.skill} — {LEVEL_DISPLAY[t.level]} — {EVIDENCE_DISPLAY[t.evidence]} — "
         f"{_KIND_INSTRUCTIONS[t.kind]}"
@@ -384,12 +462,16 @@ def start_interview(
     attach_resources: bool = True,
     docs_per_question: int | None = None,
     collection: Any = None,
+    confirmed_skills: Iterable[str] = (),
+    taxonomy: SkillTaxonomy | None = None,
 ) -> InterviewSession:
     """Tạo phiên phỏng vấn với bộ câu hỏi (xem docstring module).
 
     `position`: mã vị trí, dùng để lọc học liệu tham khảo. Kho chưa nạp thì
     store.KnowledgeBaseError được báo lên (như learning_path); không muốn truy xuất thì
     attach_resources=False. JD không có yêu cầu nào thì không gọi mô hình.
+    `confirmed_skills`: kỹ năng người dùng tự xác nhận là có (xem docstring module); `taxonomy`
+    dùng để chuẩn hóa tên các kỹ năng này.
     """
     if not position or not position.strip():
         raise ValueError("Thiếu mã vị trí")
@@ -405,7 +487,10 @@ def start_interview(
         "attach_resources": attach_resources,
         "docs_per_question": k if attach_resources else 0,
     }
-    targets = plan_targets(gap_report, n)
+    confirmed = normalize_confirmed_skills(confirmed_skills, taxonomy)
+    targets = plan_targets(gap_report, n, confirmed)
+    metadata["n_confirmed_skills"] = len(confirmed)
+    metadata["n_proof_questions"] = sum(t.kind == PROOF_KIND for t in targets)
     metadata["n_questions"] = len(targets)
     if not targets:
         return InterviewSession(position=position, message=NO_REQUIREMENTS_MESSAGE, metadata=metadata)
@@ -436,6 +521,7 @@ def start_interview(
             kind=target.kind,
             text=text or _FALLBACK_QUESTIONS[target.kind].format(skill=target.skill),
             from_model=text is not None, sources=sources, note=note,
+            confirmed=target.confirmed,
         ))
     metadata["dropped_skills"] = dropped
     metadata["n_fallback_questions"] = sum(not q.from_model for q in questions)
@@ -465,7 +551,8 @@ def build_feedback_prompt(position: str, question: InterviewQuestion, answer: st
         "để chỗ trống trong ngoặc vuông như [tên dự án], [kết quả đo được]; không tự điền.\n"
         "- Không viết link.\n\n"
         f"Kỹ năng được hỏi: {question.skill} ({LEVEL_DISPLAY[question.level]}; CV: "
-        f"{EVIDENCE_DISPLAY[question.evidence]})\n"
+        f"{EVIDENCE_DISPLAY[question.evidence]}"
+        f"{'; người dùng tự xác nhận có kỹ năng này' if question.confirmed else ''})\n"
         f"Câu hỏi: {question.text}\n\n"
         f"Câu trả lời của người dùng:\n{answer}"
     )

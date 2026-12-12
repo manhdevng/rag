@@ -68,7 +68,12 @@ NO_SOURCES_USED_NOTE = (
 CONFIRM_HELP = (
     "Tích vào kỹ năng bạn THỰC SỰ có nhưng CV chưa ghi hoặc chưa thể hiện rõ. Chỉ kỹ năng đã tích "
     "mới được phép xuất hiện trong câu đề xuất ở phần gợi ý sửa CV; ứng dụng không tự thêm kỹ năng "
-    "bạn chưa xác nhận."
+    "bạn chưa xác nhận. Kỹ năng đã tích cũng không được đưa vào lộ trình học, và trong phỏng vấn "
+    "mô phỏng bạn sẽ được hỏi để chứng minh kỹ năng đó thay vì hỏi kiến thức nền."
+)
+CONFIRMED_CHANGED_WARNING = (
+    "Bạn đã đổi danh sách kỹ năng xác nhận sau khi tạo {what}; bấm \"{button}\" để tạo lại theo "
+    "danh sách mới."
 )
 
 
@@ -192,6 +197,8 @@ def learning_path_markdown(path: LearningPath) -> str:
     lines = []
     if path.summary:
         lines.append(path.summary)
+    if path.skipped_confirmed:
+        lines.append(f"_{path.skipped_confirmed_note}_")
     for step in path.steps:
         lines.append(
             f"#### Bước {step.order}. {step.skill}\n"

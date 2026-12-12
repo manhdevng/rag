@@ -104,7 +104,7 @@ def test_second_call_hits_cache(monkeypatch):
     classifier.classify(FAKE_CV, REQUIREMENTS)
     classifier.classify(FAKE_CV, REQUIREMENTS)
     assert counter["calls"] == 1
-    assert "evidence-v2" in counter["prompt"]
+    assert "evidence-v3" in counter["prompt"]
 
 
 def test_empty_inputs_do_not_call_model(monkeypatch):
@@ -128,7 +128,7 @@ SQL_CV = "DỰ ÁN\n- Thiết kế CSDL MySQL cho hệ thống bán hàng\n"
 
 def test_prompt_states_no_related_skills_when_table_empty():
     prompt = build_prompt(SQL_CV, [SkillRequirement("PostgreSQL", "required")])
-    assert "[evidence-v2]" in prompt
+    assert "[evidence-v3]" in prompt
     assert "KHÔNG xét kỹ năng gần" in prompt
 
 
@@ -173,3 +173,73 @@ def test_cv_prompt_is_not_written_to_disk_by_default(monkeypatch, tmp_path):
     LLMEvidenceClassifier().classify(FAKE_CV, REQUIREMENTS)
     assert counter["calls"] == 1
     assert list(tmp_path.iterdir()) == []
+
+
+# CV hư cấu: tên, email, số điện thoại đều bịa; dòng đầu nhắc "Python" để kiểm quote trỏ vào
+# phần đã lược bị hạ xuống missing.
+CONTACT_CV = """Trần Văn Hư Cấu — Lập trình viên Python
+Email: hu.cau@example.com
+SĐT: 0900 000 002
+KỸ NĂNG
+Docker, Git
+DỰ ÁN
+- Xây dựng REST API bằng FastAPI cho hệ thống đặt lịch
+Liên hệ dự án: hu.cau.project@example.com
+"""
+
+
+def test_contact_info_is_redacted_before_prompt(monkeypatch):
+    counter = _fake(monkeypatch, [
+        {"canonical": "FastAPI", "evidence": "evidenced", "quote": "REST API bằng FastAPI"},
+    ])
+    LLMEvidenceClassifier().classify(CONTACT_CV, REQUIREMENTS)
+    prompt = counter["prompt"]
+    for secret in ("hu.cau@example.com", "0900 000 002", "Trần Văn Hư Cấu", "hu.cau.project@"):
+        assert secret not in prompt
+    assert "REST API bằng FastAPI" in prompt and "Docker, Git" in prompt
+
+
+def test_quote_from_redacted_part_is_downgraded(monkeypatch):
+    requirements = [SkillRequirement("Python", "required")]
+    _fake(monkeypatch, [
+        {"canonical": "Python", "evidence": "partial", "quote": "Lập trình viên Python"},
+    ])
+    result = LLMEvidenceClassifier().classify(CONTACT_CV, requirements)[0]
+    # Câu có thật trong CV gốc nhưng nằm ở khối đầu đã lược, mô hình không thể thấy nó.
+    assert result.evidence == "missing" and not result.quote_verified
+
+
+def test_redaction_can_be_disabled_for_control_runs(monkeypatch):
+    counter = _fake(monkeypatch, [
+        {"canonical": "Python", "evidence": "partial", "quote": "Lập trình viên Python"},
+    ])
+    result = LLMEvidenceClassifier(redact_contacts=False).classify(
+        CONTACT_CV, [SkillRequirement("Python", "required")]
+    )[0]
+    assert "hu.cau@example.com" in counter["prompt"]
+    assert result.evidence == "partial" and result.quote_verified
+
+
+def test_cv_with_only_contact_lines_skips_model(monkeypatch):
+    def _should_not_be_called():
+        raise AssertionError("Không được gọi mô hình")
+
+    monkeypatch.setattr(llm, "get_chat_model", _should_not_be_called)
+    results = LLMEvidenceClassifier().classify(
+        "Email: hu.cau@example.com\nSĐT: 0900 000 002", REQUIREMENTS
+    )
+    assert all(r.evidence == "missing" for r in results)
+
+
+def test_rule_based_classifier_still_reads_full_cv():
+    """Bộ luật không gửi gì đi nên không lược: vẫn thấy kỹ năng ở khối đầu CV."""
+    from career_rag.matching.evidence_rules import RuleBasedEvidenceClassifier
+    from career_rag.matching.normalizer import SkillTaxonomy
+
+    taxonomy = SkillTaxonomy.from_rows([
+        {"canonical": "Python", "aliases": "", "position": "backend"},
+    ])
+    result = RuleBasedEvidenceClassifier(taxonomy=taxonomy).classify(
+        CONTACT_CV, [SkillRequirement("Python", "required")]
+    )[0]
+    assert result.evidence != "missing"
