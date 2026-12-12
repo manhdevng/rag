@@ -21,7 +21,7 @@ lộ trình cải thiện → học liệu có dẫn nguồn. Kèm theo: gợi �
 | 5 | 24/12–30/12 | `matching`: chuẩn hóa kỹ năng, phân 3 mức minh chứng, mức độ phù hợp, bảng khoảng cách | `career_rag/matching/` có test chạy không cần mạng | tho-code; bao-ve |
 | 6 | 31/12–06/01 | `rag`: nạp kho Chroma từ học liệu, truy xuất có lọc theo siêu dữ liệu | Script nạp kho; hàm truy xuất trả về nguồn và URL; Hit@5 đo thử trên tập phát triển | tho-code; do-dac (đo thử); bao-ve |
 | 7 | 07/01–13/01 | `generation`: lộ trình theo khoảng cách kỹ năng, có dẫn nguồn, chạy được cả có và không RAG | Đầu ra gồm nội dung và danh sách nguồn; có cờ tắt RAG | tho-code; bao-ve |
-| 8 | 14/01–20/01 | `generation`: gợi ý sửa CV không bịa kỹ năng; phỏng vấn mô phỏng bằng văn bản | Test kiểm tra không thêm kỹ năng chưa được xác nhận | gac-cong nếu phân vân phạm vi; tho-code; bao-ve |
+| 8 | 14/01–20/01 | `generation`: gợi ý sửa CV không bịa kỹ năng; phỏng vấn mô phỏng bằng văn bản (đã làm sớm 10/12); gợi ý hướng phát triển nghề nghiệp bản gọn (quyết định 12/12) | Test kiểm tra không thêm kỹ năng chưa được xác nhận; `career_direction.py` có test, tab "Hướng phát triển 1–2 năm" | gac-cong nếu phân vân phạm vi; tho-code; bao-ve |
 | 9 | 21/01–27/01 | Ghép giao diện Streamlit theo luồng sản phẩm; deploy thử | App chạy trên Community Cloud, RAM dưới trần | tho-code; bao-ve (bắt buộc trước deploy) |
 | 10 | 28/01–03/02 | Dự phòng rủi ro: sửa lỗi, chỉnh prompt trên tập phát triển; gán lại 20% nhãn; **khóa code trước Tết** | Gắn tag phiên bản dùng để đo (ví dụ `v1.0-eval`) | Sinh viên; tho-code; gac-cong cắt việc nếu trễ |
 | 11 | 04/02–10/02 (Tết) | Đo đủ chỉ số ở ADR 0001 mục 4: chỉ số tự động (1–7, 10) chạy trước Tết; sinh viên chấm rubric mù (8, 9) sau Tết | `evaluation/results/<ngày>_*`; bảng số liệu cho chương 3 | giam-dinh soát lại nhãn, rồi do-dac đo |
@@ -155,3 +155,18 @@ bao-ve hoặc giam-dinh trả lời DỪNG thì ngưng cả chuỗi và báo sin
     gợi ý sửa CV (chuyển sang `career_rag/extraction/cv_redaction.py`). Câu trích được kiểm
     trên văn bản đã lược. Prompt `evidence-v3`, nên số đo chỉ số 3 bằng `evidence-v2` và
     `evidence-v3` không so trực tiếp được. Bộ luật vẫn đọc CV đầy đủ.
+- 12/12/2026: Gợi ý hướng phát triển nghề nghiệp làm bản gọn ở tuần 8, không cắt (đã có trong
+  CLAUDE.md, ADR 0001 mục 2 và 6, mục tiêu 1.2.2 chương 1):
+  - Dữ liệu: `data/processed/career_directions.csv`, 6 dòng (3 vị trí × 2 hướng đúng như
+    ADR mục 2), cột `position`, `direction`, `type`, `key_skills`, `source_name`,
+    `source_url`. Sinh viên chọn kỹ năng và kiểm tra từng link nguồn; soạn cùng lúc với
+    danh mục v2, sau khi đủ JD và CV.
+  - `key_skills` chỉ lấy kỹ năng đã có trong danh mục; không thêm kỹ năng vào danh mục chỉ
+    để phục vụ chức năng này (danh mục ảnh hưởng chỉ số 1–3). Thiếu thì ghi vào hạn chế.
+  - Code (`career_rag/generation/career_direction.py`) đếm X/Y kỹ năng của từng hướng mà CV
+    có minh chứng hoặc người dùng đã xác nhận, kèm tên và link nguồn; kỹ năng còn thiếu đưa
+    vào `build_learning_path` có sẵn. Mô hình không tự đề xuất nghề, không tìm web, không
+    dùng số liệu lương.
+  - Không thêm chỉ số riêng và không đưa vào rubric 8; link học liệu tính chung vào chỉ số 6;
+    chương 3 minh họa định tính trên 9 persona.
+  - Dự phòng: hết tuần 9 chưa xong thì hỏi GVHD, cắt, sửa mục 1.2.2 và ghi vào hạn chế.
