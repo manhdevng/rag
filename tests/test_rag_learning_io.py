@@ -121,3 +121,75 @@ def test_load_dir_reads_every_position_and_requires_files(tmp_path):
     assert positions == ["backend", "data_analyst"]
     with pytest.raises(FileNotFoundError):
         load_learning_dir(tmp_path / "khong_co")
+
+
+# ---------------------------------------------------------------- file bổ sung (bo_sung_*.csv)
+
+SUPPLEMENT_COLUMNS = (*REQUIRED_COLUMNS, "summary", "position")
+EXTRA_ROW = {
+    **GOOD_ROW, "title": "Khóa Python hư cấu", "url": "https://example.org/python-them",
+    "skills": "Python", "position": "backend; data_analyst",
+}
+
+
+def test_supplement_row_becomes_one_resource_per_position(tmp_path, taxonomy):
+    path = write_csv(tmp_path / "bo_sung_2026-12.csv", [EXTRA_ROW], SUPPLEMENT_COLUMNS)
+    resources = read_learning_csv(path, taxonomy).resources
+    assert [r.position for r in resources] == ["backend", "data_analyst"]
+    assert all(r.url == "https://example.org/python-them" for r in resources)
+    assert all(r.skills == ("Python",) for r in resources)
+
+
+def test_supplement_requires_position_column(tmp_path):
+    path = write_csv(tmp_path / "bo_sung_a.csv", [GOOD_ROW])  # không có cột position
+    with pytest.raises(LearningDataError, match="thiếu cột position"):
+        read_learning_csv(path)
+
+
+def test_supplement_empty_or_unknown_position_rejected(tmp_path, taxonomy):
+    rows = [{**EXTRA_ROW, "position": ""},
+            {**EXTRA_ROW, "url": "https://example.org/khac", "position": "frontend"}]
+    path = write_csv(tmp_path / "bo_sung_a.csv", rows, SUPPLEMENT_COLUMNS)
+    with pytest.raises(LearningDataError) as info:
+        read_learning_csv(path, taxonomy)
+    message = str(info.value)
+    assert "bo_sung_a.csv:2: thiếu position" in message
+    assert "bo_sung_a.csv:3: mã vị trí không có trong danh mục: frontend" in message
+
+
+def test_supplement_unknown_position_allowed_without_taxonomy(tmp_path):
+    row = {**EXTRA_ROW, "position": "frontend"}
+    path = write_csv(tmp_path / "bo_sung_a.csv", [row], SUPPLEMENT_COLUMNS)
+    assert read_learning_csv(path).resources[0].position == "frontend"
+
+
+def test_load_dir_merges_main_and_supplement_files(tmp_path, taxonomy):
+    write_csv(tmp_path / "backend.csv", [GOOD_ROW])
+    write_csv(tmp_path / "bo_sung_2026-12.csv", [EXTRA_ROW], SUPPLEMENT_COLUMNS)
+    pairs = sorted((r.position, r.url) for r in load_learning_dir(tmp_path, taxonomy).resources)
+    assert pairs == [
+        ("backend", "https://example.org/fastapi"),
+        ("backend", "https://example.org/python-them"),
+        ("data_analyst", "https://example.org/python-them"),
+    ]
+
+
+def test_load_dir_rejects_same_url_same_position_across_files(tmp_path, taxonomy):
+    write_csv(tmp_path / "backend.csv", [GOOD_ROW])
+    duplicate = {**GOOD_ROW, "position": "backend"}
+    write_csv(tmp_path / "bo_sung_a.csv", [duplicate], SUPPLEMENT_COLUMNS)
+    with pytest.raises(LearningDataError, match="url đã có trong backend.csv cho vị trí backend"):
+        load_learning_dir(tmp_path, taxonomy)
+
+
+def test_load_dir_same_url_different_positions_is_fine(tmp_path, taxonomy):
+    write_csv(tmp_path / "backend.csv", [GOOD_ROW])
+    write_csv(tmp_path / "bo_sung_a.csv", [{**GOOD_ROW, "position": "data_analyst"}],
+              SUPPLEMENT_COLUMNS)
+    assert len(load_learning_dir(tmp_path, taxonomy).resources) == 2
+
+
+def test_position_column_in_main_file_is_ignored(tmp_path):
+    path = write_csv(tmp_path / "backend.csv", [{**GOOD_ROW, "position": "data_analyst"}],
+                     SUPPLEMENT_COLUMNS)
+    assert read_learning_csv(path).resources[0].position == "backend"

@@ -5,8 +5,10 @@
 
 Danh sách do app ghi vào config.KB_GAPS_PATH (data/kb/kb_gaps.csv) mỗi lần lập lộ trình có RAG.
 Cách bổ sung kho: chọn học liệu tốt (kể cả từ cột gợi ý web, sau khi tự mở và kiểm tra), ghi vào
-một file học liệu MỚI trong data/raw/learning/ đúng định dạng ADR 0001 mục 3.4 (không sửa file
-cũ), rồi chạy lại scripts/ingest_learning.py.
+một file bổ sung MỚI data/raw/learning/bo_sung_<ngày>.csv: các cột như ADR 0001 mục 3.4 cộng cột
+`position` (mã vị trí trong danh mục, nhiều mã ngăn bằng ';'); không sửa file cũ. Kỹ năng phải có
+trong danh mục kỹ năng thì học liệu mới được gắn khi lập lộ trình. Rồi chạy lại
+scripts/ingest_learning.py.
 """
 from __future__ import annotations
 

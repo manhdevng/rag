@@ -65,6 +65,18 @@ không đổi kết quả chỉ số 1.
 - Lỗi mạng hoặc hết hạn mức: dừng tìm web, lộ trình vẫn lập bình thường kèm ghi chú.
 - Kết quả tìm kiếm cache xuống đĩa (`.cache/web_search/`, trong .gitignore), không chứa dữ liệu cá nhân.
 
+### 2.6. Khép vòng bổ sung kho
+
+- Mỗi lần lập lộ trình có RAG, kỹ năng không có học liệu kho được gộp vào `data/kb/kb_gaps.csv`
+  (kỹ năng, vị trí, số lần gặp, ngày gặp, tối đa 3 gợi ý web). Không có dữ liệu cá nhân; file nằm
+  trong .gitignore. Xem bằng `scripts/show_kb_gaps.py`. Lỗi ghi file không làm hỏng lộ trình.
+- Bổ sung kho bằng file mới `data/raw/learning/bo_sung_*.csv` có thêm cột `position` (một hoặc
+  nhiều mã vị trí trong danh mục), để giữ quy ước không sửa dữ liệu gốc. Cùng (vị trí, url) ở hai
+  file là lỗi. Học liệu trong file bổ sung tham gia truy xuất như học liệu gốc và được tính là đã
+  duyệt, nên sinh viên chỉ thêm sau khi tự mở và kiểm tra.
+- Học liệu bổ sung sau khi chốt tập đánh giá (tuần 11) làm đổi kết quả truy xuất; nếu thêm, ghi
+  rõ phiên bản kho khi đo.
+
 ## 3. Phương án đã cân nhắc và không chọn
 
 - Chấm điểm câu trả lời phỏng vấn để quyết định kỹ năng yếu: trái nguyên tắc không chấm điểm.

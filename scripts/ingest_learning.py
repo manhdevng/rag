@@ -3,6 +3,11 @@
     python scripts/ingest_learning.py
     python scripts/ingest_learning.py --learning-dir data/raw/learning --no-taxonomy
 
+Hai loại file: <mã vị trí>.csv (mã lấy từ tên file) và file bổ sung bo_sung_*.csv có thêm cột
+`position` (một hoặc nhiều mã, ngăn bằng ';'), dùng để thêm học liệu mà không sửa file cũ.
+Cùng (vị trí, url) xuất hiện ở hai file là lỗi. Luôn nạp CẢ thư mục: học liệu của một vị trí
+không còn trong bất kỳ file nào (kể cả file bổ sung) sẽ bị xóa khỏi kho.
+
 Chỉ ĐỌC data/raw/. Cần GOOGLE_API_KEY cho embedding (qua career_rag.llm, có cache nên
 chạy lại không tốn thêm lượt gọi). Chạy lại nhiều lần không nhân đôi tài liệu; học liệu
 đã bỏ khỏi CSV của một vị trí bị xóa khỏi kho. Mã thoát 1 nếu dữ liệu học liệu có lỗi.

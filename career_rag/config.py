@@ -73,6 +73,8 @@ KB_GAPS_PATH = DATA_DIR / "kb" / "kb_gaps.csv"
 KB_GAPS_MAX_WEB_CANDIDATES = 3
 # Học liệu cho kho tri thức (ADR 0001 mục 3.4): mỗi vị trí một file <mã vị trí>.csv.
 RAW_LEARNING_DIR = DATA_DIR / "raw" / "learning"
+# File học liệu bổ sung: tên bắt đầu bằng tiền tố này, có cột `position` (rag/learning_io.py).
+LEARNING_SUPPLEMENT_PREFIX = "bo_sung_"
 # Tên collection Chroma chứa học liệu; đổi EMBEDDING_MODEL thì phải nạp lại kho.
 CHROMA_COLLECTION = "learning_resources"
 # Số tài liệu truy xuất mặc định (khớp Hit@5, MRR@5 của ADR 0001 mục 4).

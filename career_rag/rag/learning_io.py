@@ -13,6 +13,14 @@ Quy tắc kiểm tra (gom mọi lỗi rồi báo một lần bằng LearningData
 - duration_hours để trống (không rõ) hoặc là số không âm;
 - một url chỉ xuất hiện một lần trong mỗi file (id trong kho sinh từ url).
 
+File bổ sung (quyết định 13/12/2026, để bổ sung kho mà không sửa file cũ trong data/raw/):
+tên bắt đầu bằng config.LEARNING_SUPPLEMENT_PREFIX ("bo_sung_", ví dụ bo_sung_2026-12.csv),
+có thêm cột bắt buộc `position` (một hoặc nhiều mã vị trí, ngăn bằng taxonomy_io.SEP). Mỗi dòng
+thành một học liệu cho từng mã vị trí. Khi truyền danh mục, mã vị trí phải có trong danh mục
+(bắt lỗi gõ sai, tránh tạo vị trí "mồ côi"). File thường vẫn lấy mã vị trí từ tên file.
+load_learning_dir còn kiểm tra trùng (vị trí, url) GIỮA các file, vì id trong kho sinh từ
+(vị trí, url): trùng là lỗi, không âm thầm ghi đè.
+
 Ô skills ngăn bằng taxonomy_io.SEP. Khi truyền danh mục kỹ năng, mỗi kỹ năng được chuẩn
 hóa về canonical; cách viết không ánh xạ được KHÔNG bị bỏ âm thầm mà nằm ở
 `LearningResource.unmapped_skills` và trong `LearningLoadResult.warnings`.
@@ -33,6 +41,7 @@ REQUIRED_COLUMNS: tuple[str, ...] = (
     "title", "publisher", "url", "skills", "level", "duration_hours", "language", "accessed",
 )
 SUMMARY_COLUMN = "summary"
+POSITION_COLUMN = "position"  # bắt buộc trong file bổ sung (bo_sung_*.csv)
 LEARNING_LEVELS: tuple[str, ...] = ("beginner", "intermediate", "advanced")
 LEARNING_LANGUAGES: frozenset[str] = frozenset({"vi", "en"})
 LEVEL_DISPLAY: dict[str, str] = {
@@ -96,14 +105,21 @@ def _is_valid_date(value: str) -> bool:
     return True
 
 
+def is_supplement_file(path: Path) -> bool:
+    """File bổ sung: tên bắt đầu bằng config.LEARNING_SUPPLEMENT_PREFIX (xem docstring module)."""
+    return Path(path).name.startswith(config.LEARNING_SUPPLEMENT_PREFIX)
+
+
 def read_learning_csv(
     path: Path, taxonomy: SkillTaxonomy | None = None, position: str | None = None
 ) -> LearningLoadResult:
     """Đọc một file học liệu; mã vị trí mặc định lấy từ tên file (backend.csv -> backend).
 
+    File bổ sung (bo_sung_*.csv) lấy mã vị trí từ cột `position` của từng dòng.
     Báo LearningDataError liệt kê mọi lỗi nếu file có dòng không hợp lệ.
     """
     path = Path(path)
+    supplement = position is None and is_supplement_file(path)
     position = position or path.stem
     errors: list[str] = []
     result = LearningLoadResult()
@@ -112,7 +128,8 @@ def read_learning_csv(
     with path.open(encoding="utf-8-sig", newline="") as handle:
         reader = csv.DictReader(handle)
         header = [name.strip() for name in (reader.fieldnames or [])]
-        missing = [column for column in REQUIRED_COLUMNS if column not in header]
+        required = (*REQUIRED_COLUMNS, POSITION_COLUMN) if supplement else REQUIRED_COLUMNS
+        missing = [column for column in required if column not in header]
         if missing:
             raise LearningDataError(f"{path.name}: thiếu cột {', '.join(missing)}")
         reader.fieldnames = header
@@ -158,6 +175,18 @@ def read_learning_csv(
         raw_skills = split_multi(cell.get("skills"))
         if cell.get("skills") and not raw_skills:
             row_errors.append(f"{where}: skills không có kỹ năng nào sau khi tách")
+        row_positions = [position]
+        if supplement:
+            row_positions = split_multi(cell.get(POSITION_COLUMN))
+            if not row_positions:
+                row_errors.append(f"{where}: thiếu position (mã vị trí, ngăn bằng ';')")
+            elif taxonomy is not None:
+                unknown = [code for code in row_positions if code not in taxonomy.positions]
+                if unknown:
+                    row_errors.append(
+                        f"{where}: mã vị trí không có trong danh mục: {', '.join(unknown)} "
+                        f"(đang có: {', '.join(sorted(taxonomy.positions))})"
+                    )
         if row_errors:
             errors.extend(row_errors)
             continue
@@ -179,19 +208,20 @@ def read_learning_csv(
             if not skills:
                 result.warnings.append(f"{where}: không kỹ năng nào ánh xạ được về danh mục")
 
-        result.resources.append(LearningResource(
-            position=position,
-            title=cell["title"],
-            publisher=cell["publisher"],
-            url=url,
-            skills=tuple(skills),
-            level=level,
-            duration_hours=duration,
-            language=language,
-            accessed=accessed,
-            summary=cell.get(SUMMARY_COLUMN, ""),
-            unmapped_skills=tuple(unmapped),
-        ))
+        for row_position in row_positions:
+            result.resources.append(LearningResource(
+                position=row_position,
+                title=cell["title"],
+                publisher=cell["publisher"],
+                url=url,
+                skills=tuple(skills),
+                level=level,
+                duration_hours=duration,
+                language=language,
+                accessed=accessed,
+                summary=cell.get(SUMMARY_COLUMN, ""),
+                unmapped_skills=tuple(unmapped),
+            ))
 
     if errors:
         raise LearningDataError("Học liệu không hợp lệ:\n- " + "\n- ".join(errors))
@@ -212,12 +242,21 @@ def load_learning_dir(
         raise FileNotFoundError(f"Chưa có file học liệu *.csv trong {directory}")
     combined = LearningLoadResult()
     errors: list[str] = []
+    owner: dict[tuple[str, str], str] = {}  # (vị trí, url) -> tên file đầu tiên chứa nó
     for path in files:
         try:
             loaded = read_learning_csv(path, taxonomy)
         except LearningDataError as exc:
             errors.append(str(exc))
             continue
+        for resource in loaded.resources:
+            key = (resource.position, resource.url)
+            if key in owner and owner[key] != path.name:
+                errors.append(
+                    f"{path.name}: url đã có trong {owner[key]} cho vị trí "
+                    f"{resource.position}: {resource.url} (bỏ dòng trùng ở một trong hai file)"
+                )
+            owner.setdefault(key, path.name)
         combined.resources.extend(loaded.resources)
         combined.warnings.extend(loaded.warnings)
     if errors:
