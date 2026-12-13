@@ -66,6 +66,11 @@ GOLD_DIR = DATA_DIR / "gold"
 # career_rag/matching/related_skills.py. File chỉ có tiêu đề hoặc chưa có thì không xét kỹ năng gần.
 RELATED_SKILLS_PATH = GOLD_DIR / "skills" / "related_skills.csv"
 CHROMA_DIR = DATA_DIR / "kb" / "chroma"
+# Danh sách kỹ năng mà lộ trình (bật RAG) không tìm được học liệu trong kho, gộp theo kỹ năng và
+# vị trí, để sinh viên bổ sung kho sau (career_rag/rag/kb_gaps.py). Không chứa dữ liệu cá nhân;
+# nằm trong .gitignore vì là nhật ký sử dụng, không phải dữ liệu sinh lại được.
+KB_GAPS_PATH = DATA_DIR / "kb" / "kb_gaps.csv"
+KB_GAPS_MAX_WEB_CANDIDATES = 3
 # Học liệu cho kho tri thức (ADR 0001 mục 3.4): mỗi vị trí một file <mã vị trí>.csv.
 RAW_LEARNING_DIR = DATA_DIR / "raw" / "learning"
 # Tên collection Chroma chứa học liệu; đổi EMBEDDING_MODEL thì phải nạp lại kho.
@@ -86,6 +91,9 @@ INTERVIEW_DEFAULT_QUESTIONS = 5
 INTERVIEW_MAX_QUESTIONS = 10
 INTERVIEW_DOCS_PER_QUESTION = 2
 INTERVIEW_MAX_ANSWER_CHARS = 4000
+# Độ dài tối đa (ký tự) của phần CV (mục Dự án / Kinh nghiệm / Hoạt động, đã lược liên hệ) đưa
+# vào prompt sinh câu hỏi phỏng vấn; dài hơn thì cắt theo dòng và ghi metadata.
+INTERVIEW_MAX_CV_CHARS = 4000
 
 # Đọc CV PDF (career_rag/pipeline.py): ít hơn ngần này ký tự (không tính khoảng trắng) trên
 # toàn file thì coi là PDF không có lớp chữ (CV ảnh/scan, ngoài phạm vi) và báo lỗi. Một CV
@@ -94,7 +102,62 @@ CV_MIN_TEXT_CHARS = 100
 # Trang có ít hơn ngần này ký tự thì cảnh báo "trang có thể là ảnh" (không chặn).
 CV_MIN_PAGE_TEXT_CHARS = 20
 
+# Lấy JD từ link tin tuyển dụng (career_rag/extraction/jd_fetch.py). Chỉ tải đúng trang người
+# dùng dán, một lần; không crawl (ADR 0001). User-Agent là tên client chung chung, trung thực,
+# không giả trình duyệt. Giới hạn để một trang lạ không làm treo app hay phình RAM trên
+# Streamlit Community Cloud.
+JD_FETCH_USER_AGENT = "career-rag-demo/1.0"
+JD_FETCH_TIMEOUT_SECONDS = 10.0
+JD_FETCH_MAX_REDIRECTS = 3
+JD_FETCH_MAX_BYTES = 2 * 1024 * 1024
+# Chỉ nhận cổng mặc định của http/https: giảm rủi ro dùng app để dò dịch vụ ở cổng lạ.
+JD_FETCH_ALLOWED_PORTS = (80, 443)
+# Văn bản (không tính khoảng trắng) ít hơn ngần này thì coi là không lấy được nội dung JD
+# (trang cần JavaScript, trang đăng nhập, trang lỗi...).
+JD_FETCH_MIN_TEXT_CHARS = 150
+# Văn bản trang đưa cho mô hình tách phần JD tối đa ngần này ký tự (phần sau bị cắt, có ghi chú).
+JD_FETCH_MAX_PAGE_CHARS = 15000
+
+# Nhận diện vị trí từ JD (career_rag/extraction/position_detect.py): số đoạn đầu JD đưa cho mô
+# hình và số kỹ năng tiêu biểu mỗi vị trí trong danh mục liệt kê trong prompt.
+POSITION_DETECT_MAX_JD_CHARS = 6000
+POSITION_DETECT_SKILLS_PER_POSITION = 12
+# Đường lui bằng luật khi không gọi được mô hình: vị trí dẫn đầu phải có ít nhất ngần này kỹ
+# năng của danh mục xuất hiện trong JD, và gấp ít nhất POSITION_RULE_MIN_RATIO lần vị trí thứ hai.
+POSITION_RULE_MIN_SKILLS = 3
+POSITION_RULE_MIN_RATIO = 2.0
+
+# Cảnh báo JD có quá ít kỹ năng (career_rag/pipeline.py): số yêu cầu kỹ năng tách được (sau
+# chuẩn hóa, tức số kỹ năng đi vào bảng khoảng cách) nhỏ hơn ngần này thì cảnh báo ở bước 2 rằng
+# mức phù hợp chỉ tính trên vài kỹ năng nên kém tin cậy. Áp dụng cho mọi vị trí.
+JD_MIN_SKILLS_WARNING = 4
+
 LLM_CACHE_DIR = PROJECT_ROOT / ".cache" / "llm"
+
+# Tìm học liệu bằng tìm kiếm web khi kho không có (career_rag/rag/web_search.py, dùng trong lộ trình
+# học bật RAG). Nhà cung cấp chọn bằng WEB_SEARCH_PROVIDER: "tavily" hoặc "none" (mặc định, tắt).
+# Thiếu khóa hoặc "none" thì tính năng tắt, lộ trình chạy như trước. Không in khóa ra đâu cả.
+WEB_SEARCH_PROVIDER = os.getenv("WEB_SEARCH_PROVIDER", "none").strip().lower() or "none"
+TAVILY_API_KEY = os.getenv("TAVILY_API_KEY", "")
+TAVILY_SEARCH_URL = "https://api.tavily.com/search"
+# Số kỹ năng (không có học liệu trong kho) được tìm trên web cho MỘT lộ trình, và số kết quả giữ
+# lại cho mỗi kỹ năng: giới hạn hạn mức tìm kiếm và độ dài prompt.
+WEB_SEARCH_MAX_SKILLS = 5
+WEB_SEARCH_RESULTS_PER_SKILL = 3
+WEB_SEARCH_TIMEOUT_SECONDS = 10.0
+# Đoạn trích (snippet) của mỗi kết quả đưa vào prompt và hiển thị tối đa ngần này ký tự.
+WEB_SEARCH_SNIPPET_CHARS = 300
+# Kết quả tìm kiếm không chứa dữ liệu cá nhân (truy vấn chỉ gồm tên kỹ năng và tên vị trí) nên cache
+# đĩa để tiết kiệm hạn mức.
+WEB_SEARCH_CACHE_DIR = PROJECT_ROOT / ".cache" / "web_search"
+# Tên miền trang tuyển dụng và mạng xã hội rõ ràng không phải học liệu: kết quả thuộc các tên miền
+# này (kể cả tên miền con) bị bỏ.
+WEB_SEARCH_BLOCKED_DOMAINS: tuple[str, ...] = (
+    "topcv.vn", "itviec.com", "vietnamworks.com", "careerviet.vn", "careerlink.vn",
+    "timviecnhanh.com", "vieclam24h.vn", "glints.com", "indeed.com", "glassdoor.com",
+    "linkedin.com", "facebook.com", "instagram.com", "tiktok.com", "twitter.com", "x.com",
+    "threads.net", "pinterest.com",
+)
 
 
 def read_bool_env(name: str, default: bool, environ: Mapping[str, str] | None = None) -> bool:

@@ -9,12 +9,21 @@ module này không tạo link nào.
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping, Sequence
+from typing import Any
 
 from career_rag.generation.cv_suggestions import CVSuggestions
-from career_rag.generation.learning_path import LearningPath
+from career_rag.generation.learning_path import (
+    KB_SOURCE_LABEL,
+    REINFORCE_STEP_NOTE,
+    WEB_SOURCE_LABEL,
+    LearningPath,
+)
 from career_rag.generation.mock_interview import (
+    CV_QUOTE_LABEL,
     QUESTION_KIND_DISPLAY,
+    REINFORCE_HINT,
     InterviewQuestion,
+    InterviewSession,
 )
 from career_rag.matching.gap import EVIDENCE_CREDITS, LEVEL_WEIGHTS, GapReport
 from career_rag.matching.schema import EVIDENCE_DISPLAY, EVIDENCE_LABELS, LEVEL_DISPLAY
@@ -26,6 +35,24 @@ POSITION_LABELS: dict[str, str] = {
     "data_analyst": "Chuyên viên Phân tích dữ liệu (Data Analyst)",
     "digital_mkt": "Chuyên viên Digital Marketing",
 }
+
+# Hai lựa chọn đặc biệt của ô chọn vị trí (không phải mã vị trí; mã vị trí đọc từ danh mục).
+POSITION_AUTO = "__auto__"
+POSITION_OTHER = "__other__"
+POSITION_CHOICE_LABELS: dict[str, str] = {
+    POSITION_AUTO: "Tự nhận diện từ JD",
+    POSITION_OTHER: "Vị trí khác…",
+}
+DETECTION_METHOD_DISPLAY: dict[str, str] = {
+    "llm": "mô hình nhận diện từ JD",
+    "rules": "đoán bằng luật (đếm kỹ năng trong JD)",
+    "user": "bạn tự chọn",
+}
+UNEVALUATED_POSITION_NOTE = "Vị trí này chưa được đánh giá định lượng; kết quả chỉ để tham khảo."
+NO_MILESTONES_NOTE = (
+    "Chưa có dữ liệu mốc nghề nghiệp 1–2 năm cho vị trí này, nên ứng dụng không gợi ý hướng phát "
+    "triển theo mốc."
+)
 
 # Tên hiển thị của bộ phân loại minh chứng, theo `name` của backend ("llm" hoặc "rule").
 CLASSIFIER_DISPLAY: dict[str, str] = {
@@ -75,6 +102,17 @@ CONFIRMED_CHANGED_WARNING = (
     "Bạn đã đổi danh sách kỹ năng xác nhận sau khi tạo {what}; bấm \"{button}\" để tạo lại theo "
     "danh sách mới."
 )
+# Kỹ năng cần củng cố chọn từ phỏng vấn mô phỏng (việc 2b). Không phải điểm hay kết luận.
+REINFORCE_CHECKBOX_LABEL = "Đưa {skill} vào lộ trình học"
+REINFORCE_BUTTON = "Cập nhật lộ trình theo kết quả phỏng vấn"
+REINFORCE_SELECTED_NOTE = (
+    "Từ phỏng vấn mô phỏng, bạn đã chọn đưa vào lộ trình học (giai đoạn Củng cố): {skills}. "
+    "Bấm \"" + REINFORCE_BUTTON + "\" để lập lộ trình có các kỹ năng này."
+)
+REINFORCE_CHANGED_WARNING = (
+    "Bạn đã đổi lựa chọn kỹ năng cần củng cố từ phỏng vấn sau khi lập lộ trình; bấm "
+    "\"" + REINFORCE_BUTTON + "\" để lập lại theo lựa chọn mới."
+)
 
 
 def position_label(code: str) -> str:
@@ -88,6 +126,30 @@ def position_options(available: Iterable[str]) -> list[str]:
     known = [code for code in POSITION_LABELS if code in available_set]
     extra = sorted(available_set - set(POSITION_LABELS))
     return known + extra
+
+
+def position_choice_options(available: Iterable[str], include_auto: bool = True) -> list[str]:
+    """Lựa chọn của ô vị trí: "Tự nhận diện" (tùy chọn), vị trí trong danh mục, "Vị trí khác…"."""
+    head = [POSITION_AUTO] if include_auto else []
+    return head + position_options(available) + [POSITION_OTHER]
+
+
+def position_choice_label(choice: str) -> str:
+    """Nhãn của một lựa chọn trong ô vị trí."""
+    return POSITION_CHOICE_LABELS.get(choice) or position_label(choice)
+
+
+def result_position_label(position: str, custom_position: bool) -> str:
+    """Nhãn vị trí của một kết quả: vị trí khác hiển thị đúng tên đã nhập/nhận diện."""
+    return f"{position} (vị trí khác)" if custom_position else position_label(position)
+
+
+def detection_caption(position: str, custom_position: bool, method: str | None) -> str:
+    """Dòng "Vị trí: ..." ở bước 2, kèm cách xác định vị trí nếu có."""
+    text = f"Vị trí: {result_position_label(position, custom_position)}"
+    if method:
+        text += f" — {DETECTION_METHOD_DISPLAY.get(method, method)}"
+    return text + "."
 
 
 def classifier_label(name: str) -> str:
@@ -192,20 +254,44 @@ def sources_markdown(sources: Sequence[Mapping[str, str]], empty_note: str = NO_
 
 # ---------------------------------------------------------------- lộ trình học
 
+def stage_heading(path: LearningPath, number: int) -> str:
+    """Tiêu đề một giai đoạn kèm tổng số tuần và mục tiêu đầu ra; rỗng nếu không có giai đoạn đó."""
+    for stage in path.stages:
+        if stage.number == number:
+            weeks = f" — khoảng {stage.total_weeks} tuần" if stage.total_weeks is not None else ""
+            text = f"### Giai đoạn {stage.number}. {stage.title}{weeks}"
+            if stage.goal:
+                text += f"\n\n**Mục tiêu đầu ra:** {stage.goal}"
+            return text
+    return ""
+
+
 def learning_path_markdown(path: LearningPath) -> str:
     """Nội dung lộ trình (chưa gồm danh sách nguồn tổng hợp); link chỉ đến từ kho học liệu."""
     lines = []
     if path.summary:
         lines.append(path.summary)
+    if path.web_search_note:
+        lines.append(f"_{path.web_search_note}_")
     if path.skipped_confirmed:
         lines.append(f"_{path.skipped_confirmed_note}_")
+    if path.reinforced:
+        lines.append(f"_{path.reinforced_note}_")
+    current_stage: int | None = None
     for step in path.steps:
+        if step.stage != current_stage:
+            current_stage = step.stage
+            heading = stage_heading(path, step.stage)
+            if heading:
+                lines.append(heading)
         lines.append(
             f"#### Bước {step.order}. {step.skill}\n"
             f"_{LEVEL_DISPLAY[step.level]} — {EVIDENCE_DISPLAY[step.evidence]}_"
         )
         if step.reason:
             lines.append(step.reason)
+        if step.reinforce:
+            lines.append(f"_{REINFORCE_STEP_NOTE}_")
         if step.alternatives:
             lines.append("JD chấp nhận thay bằng: " + ", ".join(step.alternatives) + ".")
         if step.actions:
@@ -216,7 +302,23 @@ def learning_path_markdown(path: LearningPath) -> str:
             lines.append("Học liệu:\n" + "\n".join(f"- {format_source(s)}" for s in step.sources))
         elif step.note:
             lines.append(f"_{step.note}_")
+        if step.web_sources:
+            lines.append(
+                f"{WEB_SOURCE_LABEL}:\n" + "\n".join(f"- {format_source(s)}" for s in step.web_sources)
+            )
     return "\n\n".join(lines)
+
+
+def path_sources_markdown(path: LearningPath) -> str:
+    """Mục "Nguồn đã dùng" của lộ trình, ghi rõ loại nguồn: học liệu kho đã duyệt và (nếu có) kết
+    quả tìm kiếm web chưa qua duyệt. Không có nguồn nào thì nói rõ, không tự tạo nguồn."""
+    if not path.web_sources:
+        return sources_markdown(path.sources)
+    parts = []
+    if path.sources:
+        parts.append(f"**{KB_SOURCE_LABEL}:**\n" + sources_markdown(path.sources))
+    parts.append(f"**{WEB_SOURCE_LABEL}:**\n" + sources_markdown(path.web_sources))
+    return "\n\n".join(parts)
 
 
 # ---------------------------------------------------------------- gợi ý sửa CV
@@ -253,3 +355,50 @@ def question_heading(question: InterviewQuestion, total: int) -> str:
     """Tiêu đề câu hỏi: số thứ tự, kỹ năng, dạng câu hỏi."""
     kind = QUESTION_KIND_DISPLAY.get(question.kind, question.kind)
     return f"Câu {question.index + 1}/{total} — {question.skill} ({kind})"
+
+
+def cv_quote_line(question: InterviewQuestion) -> str:
+    """Dòng "Dựa trên CV: <đoạn trích>" dưới câu hỏi; rỗng nếu câu hỏi không dựa vào CV.
+
+    Đoạn trích đã được hậu kiểm là có nguyên văn trong CV (mock_interview.check_question).
+    """
+    if not question.cv_quote:
+        return ""
+    return f"{CV_QUOTE_LABEL}: \"{question.cv_quote}\""
+
+
+# ---------------------------------------------------------------- phỏng vấn → lộ trình học
+
+def reinforce_candidates(session: InterviewSession | None) -> list[tuple[str, bool]]:
+    """(kỹ năng, needs_work) của mọi câu đã trả lời, theo thứ tự trả lời, không trùng kỹ năng.
+
+    needs_work là nhãn nội bộ của nhận xét (mock_interview.AnswerFeedback.needs_work); chỉ dùng để
+    đặt giá trị mặc định cho ô tích "Đưa vào lộ trình học", không hiển thị như điểm số.
+    """
+    if session is None:
+        return []
+    seen: dict[str, bool] = {}
+    for turn in session.turns:
+        skill = session.questions[turn.question_index].skill
+        if skill not in seen:
+            seen[skill] = bool(turn.feedback.needs_work)
+    return list(seen.items())
+
+
+def reinforce_hint(skill: str) -> str:
+    """Gợi ý dạng "Bạn có thể cần củng cố <kỹ năng>." (không phải kết luận)."""
+    return REINFORCE_HINT.format(skill=skill)
+
+
+def selected_reinforce_skills(
+    session: InterviewSession | None, state: Mapping[str, Any], key_prefix: str
+) -> tuple[str, ...]:
+    """Kỹ năng người dùng chọn đưa vào lộ trình từ phỏng vấn.
+
+    Ô tích chưa được vẽ lần nào thì lấy mặc định (tích khi needs_work), khớp với giá trị mặc định
+    của ô tích trên giao diện.
+    """
+    return tuple(
+        skill for skill, needs_work in reinforce_candidates(session)
+        if state.get(key_prefix + skill, needs_work)
+    )

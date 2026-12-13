@@ -5,6 +5,8 @@
 - run_analysis(): gọi pipeline.analyze với bộ phân loại minh chứng "llm"; thiếu khóa hoặc lần gọi
   mô hình ở bước phân loại minh chứng lỗi (ví dụ hết hạn mức) thì tự chuyển sang "rules" và ghi
   rõ lý do. Bước trích yêu cầu JD cần mô hình và KHÔNG có đường lui: lỗi ở bước đó được báo lên.
+- Vị trí: resolve_position() đổi lựa chọn trên giao diện ("Tự nhận diện", mã vị trí trong danh
+  mục, "Vị trí khác…") thành PositionDetection; analyze_for_position() chạy phân tích theo đó.
 - JD mẫu: chỉ liệt kê và đọc JD của tập phát triển (config.DEV_JD_NUMBERS); file JD tập đánh giá
   bị bỏ qua theo tên, không bao giờ được mở.
 
@@ -14,15 +16,27 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable, Iterable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
 from career_rag import config, errors, pipeline
 from career_rag.extraction.jd_requirements import JDSkillExtractor
+from career_rag.extraction.position_detect import (
+    METHOD_USER,
+    PositionDetection,
+    PositionDraft,
+    detect_position,
+)
 from career_rag.extraction.skill_extractor import JDLine, JDSkillItem
 from career_rag.matching.normalizer import SkillTaxonomy, TaxonomyError
-from career_rag.ui.display import JD_NEEDS_MODEL_NOTE, LLM_FAILED_FALLBACK_NOTE, NO_KEY_FALLBACK_NOTE
+from career_rag.ui.display import (
+    JD_NEEDS_MODEL_NOTE,
+    LLM_FAILED_FALLBACK_NOTE,
+    NO_KEY_FALLBACK_NOTE,
+    POSITION_AUTO,
+    POSITION_OTHER,
+)
 
 JD_HEADER_SEPARATOR = "---"
 
@@ -94,6 +108,27 @@ def optional_resources(get_collection: Callable[[], Any]) -> tuple[Any, str]:
         return None, errors.to_user_message(exc)
 
 
+WEB_SEARCH_ENABLED_NOTE = (
+    "Với kỹ năng kho chưa có học liệu, ứng dụng tìm thêm trên web; các kết quả này ghi rõ là "
+    "\"nguồn tìm kiếm web, chưa qua duyệt\"."
+)
+
+
+def web_searcher() -> tuple[Any, str]:
+    """Hàm tìm kiếm web theo cấu hình .env cho lộ trình học, kèm ghi chú hiển thị.
+
+    Tắt (WEB_SEARCH_PROVIDER=none hoặc thiếu khóa) thì (None, ""). Cấu hình sai thì (None, lý do):
+    lộ trình vẫn chạy như khi tắt. Không bao giờ trả hay hiện khóa.
+    """
+    from career_rag.rag import web_search
+
+    try:
+        searcher = web_search.configured_searcher()
+    except errors.WebSearchError as exc:
+        return None, str(exc)
+    return searcher, (WEB_SEARCH_ENABLED_NOTE if searcher is not None else "")
+
+
 def has_llm_key() -> bool:
     try:
         errors.check_api_key()
@@ -115,6 +150,7 @@ class AnalysisOutcome:
     result: pipeline.AnalysisResult
     requested_classifier: str
     fallback_reason: str = ""
+    detection: PositionDetection | None = None
 
     @property
     def classifier(self) -> str:
@@ -158,8 +194,12 @@ def run_analysis(
     related_skills: Mapping[str, Iterable[str]] | None = None,
     classifier: str = "llm",
     skill_extractor: JDSkillExtractor | None = None,
+    custom_position: bool = False,
 ) -> AnalysisOutcome:
     """Phân tích CV–JD; ưu tiên bộ phân loại `classifier`, lỗi mô hình thì lui về bộ luật.
+
+    `custom_position=True`: `position` là tên một vị trí không có trong danh mục (xem
+    pipeline.analyze). Mặc định False: hành vi như trước.
 
     - Không truyền `skill_extractor` (chạy thật): cần khóa API vì bước trích JD gọi mô hình;
       thiếu khóa thì báo MissingAPIKeyError kèm lời giải thích, trước khi đọc CV hay gọi gì.
@@ -190,7 +230,7 @@ def run_analysis(
     def run(kind: str) -> pipeline.AnalysisResult:
         return pipeline.analyze(
             cv_source, jd_text, position, classifier=kind, taxonomy=taxonomy,
-            related_skills=related, skill_extractor=extractor,
+            related_skills=related, skill_extractor=extractor, custom_position=custom_position,
         )
 
     try:
@@ -203,6 +243,59 @@ def run_analysis(
         reason = LLM_FAILED_FALLBACK_NOTE.format(kind=type(exc).__name__)
         result = run("rules")
     return AnalysisOutcome(result=result, requested_classifier=classifier, fallback_reason=reason)
+
+
+# ---------------------------------------------------------------- vị trí
+
+def resolve_position(
+    choice: str,
+    jd_text: str,
+    taxonomy: SkillTaxonomy,
+    custom_title: str = "",
+    title_hint: str = "",
+    classify: Callable[[str], PositionDraft] | None = None,
+) -> PositionDetection:
+    """Đổi lựa chọn vị trí trên giao diện thành PositionDetection.
+
+    - POSITION_AUTO: nhận diện từ JD (position_detect.detect_position; `title_hint` là tiêu đề
+      lấy từ link nếu có; `classify` để test thay mô hình).
+    - POSITION_OTHER: vị trí khác, tên lấy từ `custom_title` (bắt buộc).
+    - Mã vị trí trong danh mục: dùng nguyên mã. Mã lạ báo UnsupportedPositionError.
+    """
+    if choice == POSITION_AUTO:
+        return detect_position(jd_text, taxonomy, title_hint=title_hint, classify=classify)
+    if choice == POSITION_OTHER:
+        title = " ".join((custom_title or "").split())
+        if not title:
+            raise errors.UnsupportedPositionError(errors.MISSING_CUSTOM_POSITION_MESSAGE)
+        return PositionDetection(code=None, title=title, method=METHOD_USER)
+    if choice not in taxonomy.positions:
+        known = ", ".join(sorted(taxonomy.positions)) or "(chưa có vị trí nào)"
+        raise errors.UnsupportedPositionError(
+            errors.UNSUPPORTED_POSITION_MESSAGE.format(position=choice, known=known)
+        )
+    return PositionDetection(code=choice, title=choice, method=METHOD_USER)
+
+
+def analyze_for_position(
+    cv_source: bytes | str,
+    jd_text: str,
+    detection: PositionDetection,
+    taxonomy: SkillTaxonomy,
+    related_skills: Mapping[str, Iterable[str]] | None = None,
+    classifier: str = "llm",
+    skill_extractor: JDSkillExtractor | None = None,
+) -> AnalysisOutcome:
+    """run_analysis theo vị trí đã xác định; kết quả kèm `detection` để giao diện hiển thị.
+
+    Vị trí trong danh mục đi đúng đường cũ (custom_position=False), không đổi kết quả.
+    """
+    outcome = run_analysis(
+        cv_source, jd_text, detection.position, taxonomy, related_skills=related_skills,
+        classifier=classifier, skill_extractor=skill_extractor,
+        custom_position=not detection.is_catalog,
+    )
+    return replace(outcome, detection=detection)
 
 
 # ---------------------------------------------------------------- JD mẫu (tập phát triển)

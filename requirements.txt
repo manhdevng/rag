@@ -16,5 +16,10 @@ chromadb>=0.5.0
 # Đọc PDF
 pymupdf>=1.24.0
 
+# Tải trang tin tuyển dụng từ link người dùng dán (career_rag/extraction/jd_fetch.py).
+# Đã có sẵn do phụ thuộc bắc cầu (langchain-openai, chromadb...), ghi rõ ở đây vì code gọi trực tiếp;
+# không kéo thêm dung lượng đáng kể (thuần Python, vài trăm KB).
+httpx>=0.27.0
+
 # Cấu hình từ .env
 python-dotenv>=1.0.1

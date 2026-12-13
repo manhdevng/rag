@@ -18,3 +18,6 @@ sandbox/out/
 
 # Secrets Streamlit
 .streamlit/secrets.toml
+
+# Nhật ký kỹ năng thiếu học liệu (career_rag/rag/kb_gaps.py) — sinh khi chạy app
+data/kb/kb_gaps.csv

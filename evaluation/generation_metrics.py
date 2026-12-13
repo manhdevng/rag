@@ -15,6 +15,13 @@ ADR 0001 mục 4:
   và SAU lọc (trên chỉnh sửa giữ lại). Sau lọc bằng 0 theo cách xây dựng vì bộ lọc và bộ kiểm
   là cùng một heuristic; số đáng xem là trước lọc và phân rã theo lý do. Phần heuristic không
   bắt được (xem docstring cv_suggestions) phải kiểm tay khi chấm.
+
+Tìm kiếm web (13/12/2026, việc A): đánh giá Chương 3 (cấu hình có/không RAG) đo lộ trình KHÔNG có
+tìm kiếm web, để kết quả chỉ phản ánh kho tri thức đã duyệt. build_learning_path mặc định
+`web_search=None` (tắt), script đo không truyền tham số này; evaluate_learning_paths mặc định báo lỗi
+nếu gặp lộ trình đã bật tìm kiếm web (`allow_web_search=False`). Muốn đo riêng phần web thì truyền
+`allow_web_search=True` và ghi rõ trong báo cáo; số kết quả web được đếm riêng (`n_web_sources`),
+không tính vào tỉ lệ bước có nguồn kiểm chứng.
 """
 from __future__ import annotations
 
@@ -44,11 +51,27 @@ class LearningPathMetrics:
     n_removed_text_urls: int
     n_dropped_skills: int
     citations: CitationMetrics
+    n_paths_with_web_search: int = 0
+    n_web_sources: int = 0
 
 
-def evaluate_learning_paths(paths: Iterable[LearningPath]) -> LearningPathMetrics:
-    """Gộp các chỉ số trên nhiều lộ trình (micro: cộng dồn mọi bước, mọi trích dẫn)."""
+WEB_SEARCH_ON_ERROR = (
+    "Có {count} lộ trình đã bật tìm kiếm web; đánh giá Chương 3 đo khi tắt tìm kiếm web. "
+    "Lập lại lộ trình không truyền web_search, hoặc truyền allow_web_search=True và ghi rõ trong báo cáo."
+)
+
+
+def evaluate_learning_paths(
+    paths: Iterable[LearningPath], allow_web_search: bool = False
+) -> LearningPathMetrics:
+    """Gộp các chỉ số trên nhiều lộ trình (micro: cộng dồn mọi bước, mọi trích dẫn).
+
+    Mặc định báo ValueError nếu có lộ trình đã bật tìm kiếm web (xem docstring module).
+    """
     paths = list(paths)
+    with_web = sum(bool(path.metadata.get("web_search")) for path in paths)
+    if with_web and not allow_web_search:
+        raise ValueError(WEB_SEARCH_ON_ERROR.format(count=with_web))
     n_steps = sum(len(path.steps) for path in paths)
     with_source = sum(step.has_verified_source for path in paths for step in path.steps)
     return LearningPathMetrics(
@@ -61,6 +84,8 @@ def evaluate_learning_paths(paths: Iterable[LearningPath]) -> LearningPathMetric
         n_removed_text_urls=sum(path.removed_text_urls for path in paths),
         n_dropped_skills=sum(len(path.dropped_skills) for path in paths),
         citations=evaluate_citations((path.to_markdown(), path.retrieved_urls) for path in paths),
+        n_paths_with_web_search=with_web,
+        n_web_sources=sum(len(path.web_sources) for path in paths),
     )
 
 

@@ -78,6 +78,7 @@ from pydantic import BaseModel, Field
 
 from career_rag import config, llm
 from career_rag.extraction.cv_redaction import RedactedCV, redact_contact_lines
+from career_rag.generation.grounding import new_entities, new_numbers, strip_placeholders
 from career_rag.matching.cv_sections import (
     SECTION_OTHER,
     normalize_text,
@@ -197,51 +198,9 @@ class SkillDetector:
 
 # ---------------------------------------------------------------- kiểm con số, tên riêng
 
-_PLACEHOLDER_RE = re.compile(r"\[[^\[\]]*\]")
-_NUMBER_RE = re.compile(r"\d+(?:[.,]\d+)*")
-_TOKEN_RE = re.compile(r"[^\W\d_][\w.#+&\-]*")
-_SENTENCE_BREAK_RE = re.compile(r"(?:^|[.!?:;]\s+|\n)\s*[\-\*•–‣▪►·]*\s*")
-
-
-def _strip_placeholders(text: str) -> str:
-    return _PLACEHOLDER_RE.sub(" ", text)
-
-
-def _number_keys(text: str) -> set[str]:
-    """Con số trong văn bản, bỏ dấu phân cách để '2.000' và '2000' là một."""
-    return {re.sub(r"[.,]", "", number) for number in _NUMBER_RE.findall(text)}
-
-
-def new_numbers(original: str, suggested: str) -> list[str]:
-    """Con số có trong câu đề xuất mà không có trong câu gốc (bỏ qua chỗ trống [...])."""
-    allowed = _number_keys(original)
-    found: list[str] = []
-    for number in _NUMBER_RE.findall(_strip_placeholders(suggested)):
-        if re.sub(r"[.,]", "", number) not in allowed and number not in found:
-            found.append(number)
-    return found
-
-
-def _word_set(text: str) -> set[str]:
-    return {token.casefold().strip(".-") for token in _TOKEN_RE.findall(normalize_text(text))}
-
-
-def new_entities(suggested: str, original: str, cv_text: str) -> list[str]:
-    """Từ viết hoa kiểu tên riêng trong câu đề xuất mà không có trong câu gốc lẫn CV.
-
-    Bỏ qua từ đứng đầu câu (sau dấu câu kết thúc hoặc gạch đầu dòng) và chỗ trống [...].
-    """
-    text = normalize_text(_strip_placeholders(suggested))
-    sentence_starts = {match.end() for match in _SENTENCE_BREAK_RE.finditer(text)}
-    known = _word_set(original) | _word_set(cv_text)
-    found: list[str] = []
-    for match in _TOKEN_RE.finditer(text):
-        token = match.group(0).strip(".-")
-        if not any(ch.isupper() for ch in token) or match.start() in sentence_starts:
-            continue
-        if token.casefold() not in known and token not in found:
-            found.append(token)
-    return found
+# Kiểm con số và tên riêng dùng chung với phỏng vấn mô phỏng: xem career_rag/generation/grounding.py.
+# Giữ các tên cũ (new_numbers, new_entities, _strip_placeholders) để mã và test cũ không phải đổi.
+_strip_placeholders = strip_placeholders
 
 
 # Động từ/cụm thể hiện vai trò hoặc thành tích mạnh (đã casefold). Có trong câu đề xuất mà

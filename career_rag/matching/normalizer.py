@@ -186,6 +186,20 @@ class SkillTaxonomy:
             return None
         return canonical
 
+    def normalize_any_position(self, raw: str) -> str | None:
+        """Tên chuẩn của `raw` khi vị trí không có trong danh mục (chế độ "vị trí khác").
+
+        Thử chuẩn hóa trên từng vị trí của danh mục; chỉ nhận khi mọi kết quả tìm được trùng về
+        MỘT tên chuẩn. Một cách viết trỏ về nhiều tên chuẩn khác nhau thì coi như không chuẩn hóa
+        được (trả None), không chọn đại. (Ràng buộc khi nạp đã bảo đảm mỗi cách viết thuộc một
+        tên chuẩn, nên trường hợp này chỉ là lớp phòng vệ.)
+        """
+        found = {
+            canonical for position in sorted(self.positions)
+            if (canonical := self.normalize(raw, position)) is not None
+        }
+        return found.pop() if len(found) == 1 else None
+
     def normalize_many(
         self, raws: Iterable[str], position: str | None = None
     ) -> tuple[list[MappedSkill], list[str]]:
@@ -211,6 +225,23 @@ class SkillTaxonomy:
 
     def __len__(self) -> int:
         return len(self.entries)
+
+
+def clean_skill_name(raw: str) -> str:
+    """Tên kỹ năng đã làm sạch nhưng giữ hoa thường: dùng khi kỹ năng không có trong danh mục.
+
+    Cùng quy tắc với match_key (NFKC, gộp khoảng trắng, bỏ dấu câu và cặp ngoặc bao ngoài) trừ
+    bước casefold, để hiển thị đúng cách JD viết.
+    """
+    text = unicodedata.normalize("NFKC", raw or "").translate(_EXTRA_FOLDS)
+    text = " ".join(text.split())
+    while True:
+        stripped = text.strip(_EDGE_PUNCTUATION).strip()
+        if len(stripped) >= 2 and _BRACKET_PAIRS.get(stripped[0]) == stripped[-1]:
+            stripped = stripped[1:-1].strip()
+        if stripped == text:
+            return text
+        text = stripped
 
 
 def load_taxonomy(path: Path | None = None) -> SkillTaxonomy:

@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import pytest
 
-from career_rag import llm
+from career_rag import config, llm
 
 
 @pytest.fixture(autouse=True)
@@ -15,3 +15,18 @@ def _clear_llm_memory_cache():
     llm.clear_memory_cache()
     yield
     llm.clear_memory_cache()
+
+
+@pytest.fixture(autouse=True)
+def _web_search_off_and_isolated(monkeypatch, tmp_path):
+    """Tìm kiếm web luôn tắt trong test (dù .env máy cá nhân có bật) và cache web ghi vào thư mục
+    tạm, để test không bao giờ gọi mạng hay dùng khóa thật."""
+    monkeypatch.setattr(config, "WEB_SEARCH_PROVIDER", "none")
+    monkeypatch.setattr(config, "TAVILY_API_KEY", "")
+    monkeypatch.setattr(config, "WEB_SEARCH_CACHE_DIR", tmp_path / "web_search_cache")
+
+
+@pytest.fixture(autouse=True)
+def _kb_gaps_isolated(monkeypatch, tmp_path):
+    """Danh sách kỹ năng thiếu học liệu ghi vào thư mục tạm, không bao giờ vào data/kb/ thật."""
+    monkeypatch.setattr(config, "KB_GAPS_PATH", tmp_path / "kb_gaps.csv")

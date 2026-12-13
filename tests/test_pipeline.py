@@ -206,3 +206,45 @@ def test_knowledge_base_errors_do_not_show_server_paths():
     assert secret_path not in str(info.value)
     assert secret_path not in errors.to_user_message(info.value)
     assert info.value.__cause__ is detail
+
+
+# ---------------------------------------------------------------- việc C: JD có quá ít kỹ năng
+
+def test_few_skills_warning_threshold(monkeypatch):
+    monkeypatch.setattr(config, "JD_MIN_SKILLS_WARNING", 4)
+    assert pipeline.few_skills_warning(4) == ""
+    assert pipeline.few_skills_warning(10) == ""
+    text = pipeline.few_skills_warning(2)
+    assert "2 yêu cầu kỹ năng" in text and "ít hơn 4" in text and "JD đầy đủ hơn" in text
+    assert pipeline.few_skills_warning(0) == pipeline.NO_SCORED_SKILLS_WARNING
+    assert pipeline.few_skills_warning(3, threshold=2) == ""
+
+
+def test_analyze_warns_when_jd_has_few_skills(no_api_key, monkeypatch):
+    monkeypatch.setattr(config, "JD_MIN_SKILLS_WARNING", 4)
+    soft_jd = "Yêu cầu:\n- Giao tiếp tốt, chịu được áp lực\n- Biết Python là lợi thế"
+    result = pipeline.analyze("Trần Văn Hư Cấu\nSKILLS\nPython", soft_jd, "backend",
+                              classifier="rules", taxonomy=TAXONOMY, related_skills={},
+                              skill_extractor=fake_extractor)
+    assert len(result.jd.requirements) == 1
+    assert pipeline.FEW_SKILLS_WARNING.format(count=1, threshold=4) in result.warnings
+    assert result.metadata["few_skills_warning"] is True
+    # Không đổi kết quả trích JD (chỉ số 1 đo trên JDRequirements).
+    assert not any("ít hơn 4" in w for w in result.jd.warnings)
+
+
+def test_analyze_no_warning_when_jd_has_enough_skills(no_api_key, monkeypatch):
+    monkeypatch.setattr(config, "JD_MIN_SKILLS_WARNING", 4)
+    result = pipeline.analyze("Python developer", JD, "backend", classifier="rules",
+                              taxonomy=TAXONOMY, related_skills={}, skill_extractor=fake_extractor)
+    assert len(result.jd.requirements) == 4
+    assert not any("yêu cầu kỹ năng cụ thể" in w for w in result.warnings)
+    assert "few_skills_warning" not in result.metadata
+
+
+def test_analyze_warns_when_no_scored_skill_but_jd_was_read(no_api_key):
+    soft_jd = "Yêu cầu:\n- Giao tiếp tốt, chịu được áp lực"
+    result = pipeline.analyze("Python developer", soft_jd, "backend", classifier="rules",
+                              taxonomy=TAXONOMY, related_skills={}, skill_extractor=fake_extractor)
+    assert result.jd.requirements == ()
+    assert pipeline.NO_SCORED_SKILLS_WARNING in result.warnings

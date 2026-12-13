@@ -81,7 +81,7 @@ from career_rag.extraction.skill_extractor import (
     JDSkillItem,
 )
 from career_rag.matching.cv_sections import normalize_text, term_pattern
-from career_rag.matching.normalizer import SkillTaxonomy, match_key
+from career_rag.matching.normalizer import SkillTaxonomy, clean_skill_name, match_key
 from career_rag.matching.schema import SkillRequirement
 
 JDSkillExtractor = Callable[[Sequence[JDLine]], Sequence[JDSkillItem]]
@@ -121,6 +121,10 @@ UNMAPPED_WARNING = (
 DROPPED_WARNING = (
     "Đã bỏ {count} kỹ năng mô hình đề xuất nhưng không tìm thấy nguyên văn trong JD: {names}."
 )
+KEPT_RAW_WARNING = (
+    "{count} kỹ năng chưa có trong danh mục nên được giữ nguyên tên như trong JD (vẫn so khớp "
+    "với CV, nhưng chưa có học liệu gắn sẵn trong kho): {names}."
+)
 GROUP_UNMAPPED_WARNING = (
     "Dòng \"{line}\" cho chọn một trong nhiều kỹ năng, nhưng {names} chưa có trong danh mục; "
     "nếu bạn đáp ứng bằng kỹ năng đó, hệ thống chưa ghi nhận được."
@@ -144,6 +148,9 @@ class JDRequirements:
     - `unmapped`: kỹ năng không chuẩn hóa được, chỉ để hiển thị.
     - `dropped`: tên mô hình đề xuất mà không có trong JD (đã bỏ).
     - `lines`: các dòng đã đưa cho mô hình; `warnings`: cảnh báo cho người dùng.
+    - `custom_position`: True khi vị trí không có trong danh mục ("vị trí khác"); khi đó
+      `position` là tên vị trí dạng văn bản và `requirements` có thể chứa tên kỹ năng giữ
+      nguyên như JD viết (không phải tên chuẩn của danh mục), liệt kê ở `kept_raw`.
     """
 
     position: str
@@ -153,6 +160,8 @@ class JDRequirements:
     warnings: tuple[str, ...] = ()
     lines: tuple[JDLine, ...] = ()
     sections: JDSections = field(default_factory=JDSections)
+    custom_position: bool = False
+    kept_raw: tuple[str, ...] = ()
 
     def by_level(self, level: str) -> list[SkillRequirement]:
         return [requirement for requirement in self.requirements if requirement.level == level]
@@ -335,25 +344,49 @@ def find_choice_groups(line: str, raws: Sequence[str]) -> list[list[str]]:
     return [group for group in groups if len({match_key(raw) for raw in group}) >= 2]
 
 
-def _normalize_raw(raw: str, position: str, taxonomy: SkillTaxonomy) -> list[tuple[str, str]]:
-    """[(cách viết, tên chuẩn)] cho một cách viết; rỗng nếu không ánh xạ được."""
-    canonical = taxonomy.normalize(raw, position)
+def _normalize_raw(
+    raw: str, position: str, taxonomy: SkillTaxonomy,
+    custom: bool = False, raw_forms: dict[str, str] | None = None,
+) -> list[tuple[str, str]]:
+    """[(cách viết, tên chuẩn)] cho một cách viết; rỗng nếu không ánh xạ được.
+
+    `custom` (vị trí khác): chuẩn hóa trên mọi vị trí của danh mục (normalize_any_position);
+    không chuẩn hóa được thì giữ tên đã làm sạch. `raw_forms` gom các cách viết chỉ khác hoa
+    thường về một dạng (dạng gặp trước).
+    """
+    if custom:
+        lookup = taxonomy.normalize_any_position
+    else:
+        def lookup(text: str) -> str | None:
+            return taxonomy.normalize(text, position)
+
+    canonical = lookup(raw)
     if canonical is not None:
         return [(raw, canonical)]
     if "/" in raw:
         parts = [part.strip() for part in raw.split("/") if part.strip()]
-        mapped = [(part, taxonomy.normalize(part, position)) for part in parts]
+        mapped = [(part, lookup(part)) for part in parts]
         if len(parts) >= 2 and all(canonical for _, canonical in mapped):
             return [(part, canonical) for part, canonical in mapped]  # type: ignore[misc]
+    if custom:
+        name = clean_skill_name(raw)
+        key = match_key(name)
+        if key:
+            if raw_forms is not None:
+                name = raw_forms.setdefault(key, name)
+            return [(raw, name)]
     return []
 
 
 def _occurrences(
     items: Sequence[_Item], position: str, taxonomy: SkillTaxonomy,
-    unmapped: list[UnmappedSkill], warnings: list[str],
+    unmapped: list[UnmappedSkill], warnings: list[str], custom: bool = False,
 ) -> list[_Occurrence]:
     """Chuẩn hóa từng mục và gán nhóm "chọn một" theo dòng."""
-    mapped = {id(item): _normalize_raw(item.name, position, taxonomy) for item in items}
+    raw_forms: dict[str, str] = {}
+    mapped = {
+        id(item): _normalize_raw(item.name, position, taxonomy, custom, raw_forms) for item in items
+    }
     for item in items:
         if not mapped[id(item)]:
             unmapped.append(UnmappedSkill(item.name, item.level))
@@ -421,17 +454,25 @@ def extract_requirements(
     position: str,
     taxonomy: SkillTaxonomy,
     extractor: JDSkillExtractor | None = None,
+    custom_position: bool = False,
 ) -> JDRequirements:
     """Trích yêu cầu kỹ năng chuẩn từ văn bản JD cho vị trí `position` (xem docstring module).
 
     `extractor` nhận danh sách JDLine, trả danh sách JDSkillItem; mặc định là
     skill_extractor.extract_jd_skills (một lần gọi mô hình). Test truyền hàm giả.
     Báo EmptyJDError nếu JD rỗng, UnsupportedPositionError nếu vị trí không có trong danh mục.
+
+    `custom_position=True` (vị trí khác, chưa được đánh giá định lượng): `position` là tên vị
+    trí dạng văn bản, không kiểm tra với danh mục. Kỹ năng chuẩn hóa được trên bất kỳ vị trí nào
+    của danh mục (và không mơ hồ) thì dùng tên chuẩn; còn lại giữ tên đã làm sạch, liệt kê ở
+    `kept_raw` kèm cảnh báo. Mặc định False: hành vi như trước, không đổi gì.
     """
     if not jd_text or not jd_text.strip():
         raise EmptyJDError(EMPTY_JD_MESSAGE)
     position = (position or "").strip()
-    if position not in taxonomy.positions:
+    if custom_position and not position:
+        raise ValueError("Thiếu tên vị trí")
+    if not custom_position and position not in taxonomy.positions:
         known = ", ".join(sorted(taxonomy.positions)) or "(chưa có vị trí nào)"
         raise UnsupportedPositionError(
             UNSUPPORTED_POSITION_MESSAGE.format(position=position, known=known)
@@ -448,7 +489,15 @@ def extract_requirements(
     _apply_levels(items)
 
     unmapped: list[UnmappedSkill] = []
-    requirements = _merge(_occurrences(items, position, taxonomy, unmapped, warnings))
+    requirements = _merge(
+        _occurrences(items, position, taxonomy, unmapped, warnings, custom=custom_position)
+    )
+    kept_raw = tuple(
+        requirement.canonical for requirement in requirements
+        if custom_position and requirement.canonical not in taxonomy
+    )
+    if kept_raw:
+        warnings.append(KEPT_RAW_WARNING.format(count=len(kept_raw), names=", ".join(kept_raw)))
 
     unique_unmapped: dict[str, UnmappedSkill] = {}
     for entry in unmapped:
@@ -472,4 +521,6 @@ def extract_requirements(
         warnings=tuple(warnings),
         lines=tuple(lines),
         sections=sections,
+        custom_position=custom_position,
+        kept_raw=kept_raw,
     )

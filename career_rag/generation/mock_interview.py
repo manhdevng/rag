@@ -34,6 +34,24 @@ Chọn kỹ năng để hỏi (tất định, plan_targets, không hỏi mô hì
 Mô hình chỉ viết câu chữ của từng câu hỏi; kỹ năng mô hình trả thêm bị bỏ, kỹ năng mô hình bỏ
 sót thì dùng câu hỏi mẫu do code sinh, nên số câu hỏi luôn đúng như kế hoạch.
 
+Câu hỏi bám CV (13/12/2026, `cv_text` của start_interview):
+- Prompt có thêm các dòng thuộc mục Dự án / Kinh nghiệm / Hoạt động của CV (cv_sections tách
+  mục; "Hoạt động" được xếp vào mục kinh nghiệm), lấy từ CV đã lược liên hệ bằng
+  cv_redaction.redact_contact_lines (cùng hàm với gợi ý sửa CV), cắt ở
+  config.INTERVIEW_MAX_CV_CHARS. Các mục khác (kỹ năng, học vấn...) không vào prompt.
+- Kỹ năng evidenced/partial/proof: câu hỏi nên gắn vào dự án hay việc cụ thể có liên quan trong CV
+  và hỏi sâu (vì sao chọn cách đó, khó khăn, nếu làm lại). Kỹ năng missing: có thể đặt trong bối
+  cảnh dự án của CV nhưng không giả định đã dùng. Mô hình chỉ viết câu chữ; chọn kỹ năng, thứ tự,
+  dạng câu hỏi vẫn do code.
+- Mỗi câu hỏi có `cv_quote`: đoạn CV câu hỏi dựa vào, chép nguyên văn (trống nếu không dựa vào CV).
+  Hậu kiểm (check_question): cv_quote phải có trong CV đã lược (cv_sections.quote_in_text); câu hỏi
+  không được có con số hay tên riêng không có trong CV đã lược (ngoài tên kỹ năng, tên vị trí),
+  dùng chung luật new_numbers/new_entities với gợi ý sửa CV (career_rag/generation/grounding.py).
+  Câu trượt hậu kiểm bị thay bằng câu hỏi mẫu; số câu bị thay và lý do ghi ở metadata
+  (`n_rejected_questions`, `rejected_question_reasons`).
+- Prompt có CV thì lần gọi mô hình là `personal=True` (app không ghi cache đĩa).
+- Không truyền CV (hoặc CV không có các mục trên): prompt không có CV, cv_quote phải trống.
+
 Nhận xét câu trả lời:
 - Ba tiêu chí cố định, chỉ nhận xét định tính: đúng trọng tâm, cụ thể, có ví dụ. Thêm điểm
   mạnh (mỗi điểm mạnh phải trích nguyên văn một đoạn của chính câu trả lời, không có thì bỏ),
@@ -44,6 +62,10 @@ Nhận xét câu trả lời:
   dẫn từ câu trả lời; khung trả lời có con số không có trong câu trả lời thì bị bỏ (con số bịa
   là dấu hiệu "điền hộ" kinh nghiệm).
 - Câu trả lời rỗng thì không gọi mô hình.
+- Nhãn nội bộ `needs_work` (v3): mô hình đánh dấu câu trả lời chưa cho thấy nắm được kỹ năng được
+  hỏi. Không hiển thị như điểm hay kết luận; giao diện chỉ dùng để gợi ý "Bạn có thể cần củng cố
+  <kỹ năng>" kèm ô tích "Đưa vào lộ trình học" (learning_path nhận qua `reinforce_skills`). Câu trả
+  lời rỗng không gắn nhãn.
 
 Nguồn (quyết định): học liệu KHÔNG được đưa cho mô hình làm "đáp án tham chiếu" khi nhận xét,
 vì kho chỉ có siêu dữ liệu và tóm tắt khóa học do sinh viên viết, không phải đáp án phỏng vấn;
@@ -62,7 +84,15 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field
 
 from career_rag import config, llm
-from career_rag.matching.cv_sections import normalize_text, quote_in_text
+from career_rag.extraction.cv_redaction import redact_contact_lines
+from career_rag.generation.grounding import new_entities, new_numbers
+from career_rag.matching.cv_sections import (
+    SECTION_EXPERIENCE,
+    SECTION_PROJECTS,
+    normalize_text,
+    quote_in_text,
+    split_sections,
+)
 from career_rag.matching.gap import GapItem, GapReport
 from career_rag.matching.normalizer import SkillTaxonomy, match_key, normalize_confirmed_skills
 from career_rag.matching.schema import EVIDENCE_DISPLAY, LEVEL_DISPLAY
@@ -71,8 +101,10 @@ from career_rag.rag.citations import extract_urls
 
 # v2 (12/12/2026): thêm dạng câu hỏi `proof` cho kỹ năng người dùng tự xác nhận, và dòng
 # "người dùng tự xác nhận có" trong prompt nhận xét.
-QUESTIONS_PROMPT_VERSION = "interview-questions-v2"
-FEEDBACK_PROMPT_VERSION = "interview-feedback-v2"
+# v3 (13/12/2026): câu hỏi bám mục Dự án/Kinh nghiệm/Hoạt động của CV, thêm trường cv_quote;
+# nhận xét thêm nhãn nội bộ needs_work (gợi ý củng cố kỹ năng, không hiển thị như điểm).
+QUESTIONS_PROMPT_VERSION = "interview-questions-v3"
+FEEDBACK_PROMPT_VERSION = "interview-feedback-v3"
 QUESTIONS_CACHE_NAMESPACE = "interview_questions"
 FEEDBACK_CACHE_NAMESPACE = "interview_feedback"
 
@@ -111,6 +143,23 @@ _FALLBACK_QUESTIONS: dict[str, str] = {
     ),
 }
 
+# Mục CV đưa vào prompt sinh câu hỏi (cv_sections xếp "Hoạt động" vào mục kinh nghiệm).
+CV_CONTEXT_SECTIONS: frozenset[str] = frozenset({SECTION_PROJECTS, SECTION_EXPERIENCE})
+# Từ viết hoa được phép xuất hiện trong câu hỏi dù CV không có (không phải tên riêng).
+QUESTION_ALLOWED_WORDS: tuple[str, ...] = ("CV", "JD")
+
+# Lý do câu hỏi của mô hình bị thay bằng câu hỏi mẫu khi hậu kiểm.
+REJECT_QUOTE_NOT_IN_CV = "quote_not_in_cv"
+REJECT_NEW_NUMBER = "new_number"
+REJECT_NEW_ENTITY = "new_entity"
+REJECT_REASON_DISPLAY: dict[str, str] = {
+    REJECT_QUOTE_NOT_IN_CV: "Đoạn CV được dẫn không có trong CV",
+    REJECT_NEW_NUMBER: "Câu hỏi có con số không có trong CV",
+    REJECT_NEW_ENTITY: "Câu hỏi có tên riêng không có trong CV",
+}
+CV_QUOTE_LABEL = "Dựa trên CV"
+REINFORCE_HINT = "Bạn có thể cần củng cố {skill}."
+
 CRITERIA: tuple[str, ...] = ("relevance", "specificity", "example")
 CRITERIA_DISPLAY: dict[str, str] = {
     "relevance": "Đúng trọng tâm",
@@ -145,6 +194,10 @@ _PLACEHOLDER_RE = re.compile(r"\[[^\[\]]*\]")
 class QuestionDraft(BaseModel):
     skill: str = Field(description="Tên kỹ năng, chép đúng như trong danh sách")
     question: str = Field(description="Câu hỏi phỏng vấn, 1–2 câu, tiếng Việt")
+    cv_quote: str = Field(
+        default="",
+        description="Đoạn CV mà câu hỏi dựa vào, chép NGUYÊN VĂN; để trống nếu không dựa vào CV",
+    )
 
 
 class QuestionDraftList(BaseModel):
@@ -172,6 +225,10 @@ class FeedbackDraft(BaseModel):
     answer_outline: list[str] = Field(
         default_factory=list,
         description="Khung trả lời gợi ý, mỗi ý một dòng, dùng chỗ trống [...] cho chi tiết người dùng tự điền",
+    )
+    needs_work: bool = Field(
+        default=False,
+        description="true nếu câu trả lời chưa cho thấy người dùng nắm được kỹ năng được hỏi",
     )
 
 
@@ -214,6 +271,7 @@ class InterviewQuestion:
     sources: tuple[dict[str, str], ...] = ()
     note: str = ""
     confirmed: bool = False
+    cv_quote: str = ""
 
 
 @dataclass(frozen=True)
@@ -225,6 +283,9 @@ class AnswerFeedback:
     - `removed_verdicts`: số câu bị xóa vì có dạng điểm số hay kết luận tuyển dụng.
     - `dropped_strengths`: số điểm mạnh bị bỏ vì đoạn trích không có trong câu trả lời.
     - `outline_dropped`: khung trả lời bị bỏ vì chứa con số không có trong câu trả lời.
+    - `needs_work`: nhãn định tính NỘI BỘ do mô hình gắn (câu trả lời chưa cho thấy nắm được
+      kỹ năng). Không có trong to_markdown, không phải điểm; giao diện chỉ dùng để gợi ý "Bạn có
+      thể cần củng cố <kỹ năng>" kèm ô tích đưa vào lộ trình học. Câu trả lời rỗng luôn False.
     """
 
     question_index: int
@@ -238,6 +299,7 @@ class AnswerFeedback:
     removed_urls: int = 0
     dropped_strengths: int = 0
     outline_dropped: bool = False
+    needs_work: bool = False
     metadata: dict[str, Any] = field(default_factory=dict)
 
     def to_markdown(self) -> str:
@@ -423,15 +485,60 @@ class _Cleaner:
 
 # ---------------------------------------------------------------- bước 1: câu hỏi
 
-def build_questions_prompt(position: str, targets: Sequence[QuestionTarget]) -> str:
-    """Prompt sinh câu hỏi; không chứa nội dung CV, chỉ tên kỹ năng, mức, nhãn minh chứng và
-    việc người dùng đã tự xác nhận hay chưa."""
+@dataclass(frozen=True)
+class CVContext:
+    """Phần CV đưa vào prompt sinh câu hỏi.
+
+    - `text`: các dòng thuộc mục Dự án / Kinh nghiệm / Hoạt động (CV_CONTEXT_SECTIONS) của CV đã
+      lược liên hệ, cắt theo dòng ở config.INTERVIEW_MAX_CV_CHARS. Rỗng nếu CV không có các mục đó.
+    - `redacted_text`: toàn bộ CV đã lược liên hệ; cv_quote của câu hỏi được kiểm trên văn bản này.
+    Chỉ giữ số dòng đã lược, không giữ nội dung của chúng.
+    """
+
+    text: str = ""
+    redacted_text: str = ""
+    n_redacted_lines: int = 0
+    truncated: bool = False
+
+    @property
+    def is_empty(self) -> bool:
+        return not self.text.strip()
+
+
+def build_cv_context(cv_text: str | None, max_chars: int | None = None) -> CVContext:
+    """Tách mục Dự án / Kinh nghiệm / Hoạt động từ CV đã lược liên hệ (không gọi mô hình)."""
+    if not cv_text or not normalize_text(cv_text).strip():
+        return CVContext()
+    limit = config.INTERVIEW_MAX_CV_CHARS if max_chars is None else max_chars
+    redacted = redact_contact_lines(cv_text)
+    kept: list[str] = []
+    size = 0
+    truncated = False
+    for line in split_sections(redacted.text):
+        if line.section not in CV_CONTEXT_SECTIONS:
+            continue
+        if size + len(line.text) + 1 > limit:
+            truncated = True
+            break
+        kept.append(line.text)
+        size += len(line.text) + 1
+    return CVContext(
+        text="\n".join(kept), redacted_text=redacted.text,
+        n_redacted_lines=redacted.n_removed, truncated=truncated,
+    )
+
+
+def build_questions_prompt(
+    position: str, targets: Sequence[QuestionTarget], cv_context: CVContext | None = None
+) -> str:
+    """Prompt sinh câu hỏi: tên kỹ năng, mức, nhãn minh chứng, việc người dùng đã tự xác nhận hay
+    chưa, và (nếu có) các mục Dự án / Kinh nghiệm / Hoạt động của CV đã lược liên hệ."""
     lines = [
         f"{number}. {t.skill} — {LEVEL_DISPLAY[t.level]} — {EVIDENCE_DISPLAY[t.evidence]} — "
         f"{_KIND_INSTRUCTIONS[t.kind]}"
         for number, t in enumerate(targets, start=1)
     ]
-    return (
+    head = (
         f"[{QUESTIONS_PROMPT_VERSION}]\n"
         f"Bạn là người phỏng vấn thử cho vị trí {position}, giúp ứng viên luyện tập.\n"
         "Viết đúng một câu hỏi cho mỗi kỹ năng trong danh sách, chép đúng tên kỹ năng.\n"
@@ -439,19 +546,73 @@ def build_questions_prompt(position: str, targets: Sequence[QuestionTarget]) -> 
         "- Câu hỏi bằng tiếng Việt, 1–2 câu, hỏi một ý, trả lời được bằng văn bản trong vài phút.\n"
         "- Làm theo hướng dẫn dạng câu hỏi ghi ở cuối mỗi dòng. Không khẳng định ứng viên đã "
         "làm gì ngoài điều được ghi.\n"
-        "- Không thêm kỹ năng ngoài danh sách. Không viết link.\n\n"
-        "Danh sách kỹ năng:\n" + "\n".join(lines)
+        "- Không thêm kỹ năng ngoài danh sách. Không viết link.\n"
     )
+    if cv_context is None or cv_context.is_empty:
+        return (
+            head + "- Không có nội dung CV: để cv_quote trống cho mọi câu hỏi.\n\n"
+            "Danh sách kỹ năng:\n" + "\n".join(lines)
+        )
+    return (
+        head
+        + "- Dưới đây là mục Dự án / Kinh nghiệm / Hoạt động trong CV của ứng viên. Với kỹ năng "
+        "CV có minh chứng, kỹ năng chứng minh điều đã xác nhận, và kỹ năng CV mới liệt kê: nếu "
+        "CV có dự án hay việc cụ thể liên quan, gắn câu hỏi vào dự án/việc đó và hỏi sâu (vì sao "
+        "chọn cách làm đó, gặp khó khăn gì và xử lý ra sao, nếu làm lại sẽ làm khác gì). Chỉ nói "
+        "ứng viên đã dùng kỹ năng trong dự án khi CV ghi rõ điều đó.\n"
+        "- Với kỹ năng CV chưa nhắc tới: có thể đặt câu hỏi trong bối cảnh một dự án của CV (ví "
+        "dụ 'nếu dự án đó cần thêm ..., bạn sẽ làm thế nào'), nhưng KHÔNG giả định ứng viên đã "
+        "dùng kỹ năng đó.\n"
+        "- cv_quote: chép NGUYÊN VĂN một đoạn ngắn (một dòng hoặc một phần dòng) của CV mà câu "
+        "hỏi dựa vào, không sửa chữ nào; câu hỏi không dựa vào CV thì để trống.\n"
+        "- Chỉ nêu tên dự án, công ty, sản phẩm, con số có trong CV; không tự thêm.\n\n"
+        "Danh sách kỹ năng:\n" + "\n".join(lines)
+        + "\n\nCV (mục Dự án / Kinh nghiệm / Hoạt động, đã lược thông tin liên hệ):\n"
+        + cv_context.text
+    )
+
+
+def check_question(
+    question: str,
+    cv_quote: str,
+    cv_context: CVContext,
+    allowed_terms: Iterable[str] = (),
+) -> list[str]:
+    """Hậu kiểm một câu hỏi của mô hình; trả về các mã lý do (rỗng là hợp lệ).
+
+    - cv_quote khác rỗng phải có nguyên văn trong CV đã lược (cv_sections.quote_in_text); không
+      có CV thì cv_quote phải rỗng.
+    - Khi prompt có CV: câu hỏi không được có con số hay tên riêng không có trong CV đã lược,
+      ngoài tên kỹ năng, tên vị trí (`allowed_terms`) và QUESTION_ALLOWED_WORDS. Dùng chung luật
+      với gợi ý sửa CV (career_rag/generation/grounding.py).
+    """
+    reasons: list[str] = []
+    if cv_quote and not quote_in_text(cv_quote, cv_context.redacted_text):
+        reasons.append(REJECT_QUOTE_NOT_IN_CV)
+    if not cv_context.is_empty:
+        allowed = "\n".join([*allowed_terms, *QUESTION_ALLOWED_WORDS])
+        if new_numbers(cv_context.redacted_text + "\n" + allowed, question):
+            reasons.append(REJECT_NEW_NUMBER)
+        if new_entities(question, allowed, cv_context.redacted_text):
+            reasons.append(REJECT_NEW_ENTITY)
+    return reasons
 
 
 def _attach_sources(
-    target: QuestionTarget, position: str, k: int, collection: Any
+    target: QuestionTarget, position: str, k: int, collection: Any,
+    custom_position: bool = False, taxonomy: SkillTaxonomy | None = None,
 ) -> tuple[tuple[dict[str, str], ...], str]:
+    """Học liệu tham khảo cho một câu hỏi. Vị trí khác: không lọc vị trí, bỏ qua kỹ năng ngoài
+    danh mục và chỉ giữ học liệu gắn đúng kỹ năng đó (giống learning_path)."""
+    if custom_position and taxonomy is not None and target.skill not in taxonomy:
+        return (), NO_RESOURCES_NOTE
     result = retriever.retrieve_context(
-        f"Tài liệu học {target.skill}", use_rag=True, position=position,
+        f"Tài liệu học {target.skill}", use_rag=True,
+        position=None if custom_position else position,
         skills=[target.skill], k=k, collection=collection,
     )
-    sources = tuple(doc.as_source() for doc in result.docs[:k])
+    docs = [doc for doc in result.docs if not custom_position or target.skill in doc.skills]
+    sources = tuple(doc.as_source() for doc in docs[:k])
     return sources, "" if sources else NO_RESOURCES_NOTE
 
 
@@ -464,6 +625,8 @@ def start_interview(
     collection: Any = None,
     confirmed_skills: Iterable[str] = (),
     taxonomy: SkillTaxonomy | None = None,
+    custom_position: bool = False,
+    cv_text: str | None = None,
 ) -> InterviewSession:
     """Tạo phiên phỏng vấn với bộ câu hỏi (xem docstring module).
 
@@ -472,6 +635,11 @@ def start_interview(
     attach_resources=False. JD không có yêu cầu nào thì không gọi mô hình.
     `confirmed_skills`: kỹ năng người dùng tự xác nhận là có (xem docstring module); `taxonomy`
     dùng để chuẩn hóa tên các kỹ năng này.
+    `custom_position=True`: `position` là tên vị trí khác (không có trong danh mục), chỉ dùng
+    trong prompt; học liệu tham khảo truy xuất không lọc vị trí (xem _attach_sources).
+    `cv_text`: văn bản CV; mục Dự án / Kinh nghiệm / Hoạt động (đã lược liên hệ) được đưa vào
+    prompt để câu hỏi bám CV, và lần gọi mô hình khi đó là `personal=True` (app không ghi cache
+    đĩa). None hoặc CV không có các mục đó: prompt không có CV, như trước.
     """
     if not position or not position.strip():
         raise ValueError("Thiếu mã vị trí")
@@ -479,6 +647,7 @@ def start_interview(
     if not 1 <= n <= config.INTERVIEW_MAX_QUESTIONS:
         raise ValueError(f"Số câu hỏi phải từ 1 đến {config.INTERVIEW_MAX_QUESTIONS}")
     k = config.INTERVIEW_DOCS_PER_QUESTION if docs_per_question is None else docs_per_question
+    cv_context = build_cv_context(cv_text)
     metadata: dict[str, Any] = {
         "questions_prompt_version": QUESTIONS_PROMPT_VERSION,
         "feedback_prompt_version": FEEDBACK_PROMPT_VERSION,
@@ -486,7 +655,12 @@ def start_interview(
         "n_questions_requested": n,
         "attach_resources": attach_resources,
         "docs_per_question": k if attach_resources else 0,
+        "uses_cv": not cv_context.is_empty,
+        "n_redacted_lines": cv_context.n_redacted_lines,
+        "cv_context_truncated": cv_context.truncated,
     }
+    if custom_position:
+        metadata["custom_position"] = True
     confirmed = normalize_confirmed_skills(confirmed_skills, taxonomy)
     targets = plan_targets(gap_report, n, confirmed)
     metadata["n_confirmed_skills"] = len(confirmed)
@@ -495,36 +669,57 @@ def start_interview(
     if not targets:
         return InterviewSession(position=position, message=NO_REQUIREMENTS_MESSAGE, metadata=metadata)
 
+    # Prompt chứa nội dung CV thì personal=True: app không ghi cache đĩa. Không có CV thì gọi
+    # đúng như trước (không truyền tham số), lần gọi đó vẫn cache đĩa.
+    personal_kwargs: dict[str, bool] = {} if cv_context.is_empty else {"personal": True}
     draft = llm.invoke_structured(
-        build_questions_prompt(position, targets), QuestionDraftList, QUESTIONS_CACHE_NAMESPACE
+        build_questions_prompt(position, targets, cv_context), QuestionDraftList,
+        QUESTIONS_CACHE_NAMESPACE, **personal_kwargs,
     )
-    by_key: dict[str, str] = {}
+    allowed_terms = [position, *(t.skill for t in targets)]
+    by_key: dict[str, tuple[str, str]] = {}
     dropped: list[str] = []
+    rejected: dict[str, int] = {}
+    n_rejected = 0
     target_keys = {match_key(t.skill) for t in targets}
     for item in draft.questions:
         key = match_key(item.skill)
         text, _ = _strip_urls(normalize_text(item.question))
+        quote = " ".join(normalize_text(item.cv_quote).split())
         if key not in target_keys:
             dropped.append(item.skill)
-        elif text and key not in by_key:
-            by_key[key] = text
+            continue
+        if not text or key in by_key:
+            continue
+        reasons = check_question(text, quote, cv_context, allowed_terms)
+        if reasons:
+            n_rejected += 1
+            for reason in reasons:
+                rejected[reason] = rejected.get(reason, 0) + 1
+            continue
+        by_key[key] = (text, quote)
 
     questions: list[InterviewQuestion] = []
     for index, target in enumerate(targets):
-        text = by_key.get(match_key(target.skill))
+        text, quote = by_key.get(match_key(target.skill), (None, ""))
         sources: tuple[dict[str, str], ...] = ()
         note = ""
         if attach_resources:
-            sources, note = _attach_sources(target, position, k, collection)
+            sources, note = _attach_sources(
+                target, position, k, collection, custom_position=custom_position, taxonomy=taxonomy
+            )
         questions.append(InterviewQuestion(
             index=index, skill=target.skill, level=target.level, evidence=target.evidence,
             kind=target.kind,
             text=text or _FALLBACK_QUESTIONS[target.kind].format(skill=target.skill),
             from_model=text is not None, sources=sources, note=note,
-            confirmed=target.confirmed,
+            confirmed=target.confirmed, cv_quote=quote if text else "",
         ))
     metadata["dropped_skills"] = dropped
     metadata["n_fallback_questions"] = sum(not q.from_model for q in questions)
+    metadata["n_rejected_questions"] = n_rejected
+    metadata["rejected_question_reasons"] = dict(sorted(rejected.items()))
+    metadata["n_questions_with_cv_quote"] = sum(bool(q.cv_quote) for q in questions)
     return InterviewSession(position=position, questions=tuple(questions), metadata=metadata)
 
 
@@ -549,6 +744,9 @@ def build_feedback_prompt(position: str, question: InterviewQuestion, answer: st
         "- improvements: 2–4 gợi ý cụ thể, làm được.\n"
         "- answer_outline: 3–5 ý khung trả lời; mọi chi tiết cá nhân (dự án, con số, kết quả) "
         "để chỗ trống trong ngoặc vuông như [tên dự án], [kết quả đo được]; không tự điền.\n"
+        "- needs_work: true nếu câu trả lời chưa cho thấy người dùng nắm được kỹ năng được hỏi "
+        "(sai, quá chung chung hoặc lạc đề), ngược lại false. Đây chỉ là ghi chú nội bộ để gợi ý "
+        "ôn tập, không phải điểm số hay kết luận; không nhắc tới nó trong các nhận xét.\n"
         "- Không viết link.\n\n"
         f"Kỹ năng được hỏi: {question.skill} ({LEVEL_DISPLAY[question.level]}; CV: "
         f"{EVIDENCE_DISPLAY[question.evidence]}"
@@ -634,6 +832,7 @@ def review_answer(
         removed_urls=clean.removed_urls,
         dropped_strengths=dropped_strengths,
         outline_dropped=outline_dropped,
+        needs_work=bool(draft.needs_work),
         metadata=metadata,
     )
 
