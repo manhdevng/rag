@@ -187,6 +187,15 @@ LLM_DISK_CACHE_PERSONAL = read_bool_env("LLM_DISK_CACHE_PERSONAL", False)
 LLM_MEMORY_CACHE_MAX_ITEMS = 256
 
 
+#: Mật khẩu chung để vào app (quyết định 13/12/2026, không phải tài khoản hay phân quyền).
+#: Để trống thì app không hỏi mật khẩu (chạy trên máy). Khi deploy đặt trong Secrets của
+#: Streamlit Community Cloud; khóa ở cấp gốc của Secrets cũng được đưa vào biến môi trường.
+APP_PASSWORD = os.getenv("APP_PASSWORD", "")
+#: Số lần nhập sai liên tiếp trong một phiên trước khi phải chờ, và thời gian chờ (giây).
+APP_PASSWORD_MAX_ATTEMPTS = 5
+APP_PASSWORD_LOCK_SECONDS = 30
+
+
 def require_api_key() -> str:
     """Trả về khóa API cần cho LLM_PROVIDER hiện tại, báo lỗi rõ nếu thiếu hoặc sai."""
     if LLM_PROVIDER == "google":

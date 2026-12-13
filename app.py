@@ -28,7 +28,7 @@ from career_rag import config, errors, llm, pipeline
 from career_rag.extraction import jd_fetch
 from career_rag.generation import cv_suggestions, learning_path, mock_interview
 from career_rag.rag import kb_gaps
-from career_rag.ui import display, service
+from career_rag.ui import access, display, service
 
 logger = logging.getLogger(__name__)
 
@@ -99,7 +99,9 @@ def show_error(exc: BaseException) -> None:
 def clear_session() -> None:
     """Xóa CV, JD, mọi kết quả khỏi phiên và cache bộ nhớ của lần gọi mô hình có dữ liệu cá nhân."""
     nonce = st.session_state.get(UPLOAD_NONCE, 0)
+    kept = {key: st.session_state[key] for key in access.PRESERVED_KEYS if key in st.session_state}
     st.session_state.clear()
+    st.session_state.update(kept)  # không bắt nhập lại mật khẩu sau khi xóa dữ liệu phiên
     st.session_state[UPLOAD_NONCE] = nonce + 1  # đổi khóa để ô tải file trở về trống
     llm.clear_memory_cache()
 
@@ -512,9 +514,28 @@ def render_interview(outcome: service.AnalysisOutcome, confirmed: tuple[str, ...
 
 # ---------------------------------------------------------------- trang
 
+def render_password_gate() -> bool:
+    """Hiện ô mật khẩu chung nếu cổng bật và phiên chưa vào; trả True khi được dùng app."""
+    if access.is_authenticated(st.session_state):
+        return True
+    st.write("Ứng dụng đang được bảo vệ bằng mật khẩu. Vui lòng nhập mật khẩu để tiếp tục.")
+    # clear_on_submit: ô mật khẩu được xóa sau mỗi lần gửi, không giữ mật khẩu trong phiên.
+    with st.form("password_gate", clear_on_submit=True):
+        entered = st.text_input("Mật khẩu", type="password")
+        submitted = st.form_submit_button("Vào ứng dụng", type="primary")
+    if submitted:
+        result = access.try_password(st.session_state, entered)
+        if result.ok:
+            st.rerun()
+        st.error(result.message)
+    return False
+
+
 def main() -> None:
     st.set_page_config(page_title="AI hỗ trợ ứng tuyển & phát triển nghề nghiệp", page_icon="🧭")
     st.title("AI hỗ trợ ứng tuyển & phát triển nghề nghiệp")
+    if not render_password_gate():
+        return
     st.info(display.PRIVACY_NOTICE)
     with st.sidebar:
         st.button("Xóa dữ liệu phiên", on_click=clear_session, type="secondary")
