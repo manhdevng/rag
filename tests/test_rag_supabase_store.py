@@ -186,3 +186,34 @@ def test_invalid_backend_name(monkeypatch):
     monkeypatch.setattr(config, "KB_BACKEND", "mongo")
     with pytest.raises(KnowledgeBaseError, match="KB_BACKEND"):
         store.open_collection(create=False)
+
+
+def test_count_is_cached_and_reset_after_write(collection, fake):
+    collection.count()
+    heads = sum(r.method == "HEAD" for r in fake.requests)
+    collection.count()
+    assert sum(r.method == "HEAD" for r in fake.requests) == heads  # lần hai không gọi mạng
+    ingest_resources(RESOURCES[:1], collection)  # ghi/xóa thì đếm lại
+    assert collection.count() == 2
+
+
+def test_compact_vector_is_lossless_for_float32():
+    import struct
+    from career_rag.rag.supabase_store import compact_vector
+    values = [0.123456789123, -0.000012345678912, 1 / 3, 0.0]
+    for original, compact in zip(values, compact_vector(values)):
+        assert struct.pack("f", original) == struct.pack("f", compact)
+        assert len(repr(compact)) <= 16
+
+
+def test_map_parallel_keeps_order_and_raises():
+    from career_rag.rag.retriever import map_parallel
+    assert map_parallel(lambda x: x * 2, list(range(20))) == [x * 2 for x in range(20)]
+    with pytest.raises(ZeroDivisionError):
+        map_parallel(lambda x: 1 / x, [1, 0, 2])
+
+
+def test_retrieve_stops_when_filter_is_exhausted(collection, fake):
+    before = sum("rpc/" in str(r.url) for r in fake.requests)
+    assert retrieve("học", skills="Kubernetes", collection=collection, k=3) == []
+    assert sum("rpc/" in str(r.url) for r in fake.requests) - before == 1

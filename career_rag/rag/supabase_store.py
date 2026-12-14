@@ -16,6 +16,7 @@ App đọc bằng khóa publishable (SUPABASE_KEY); RLS chỉ cho đọc. Ghi ch
 from __future__ import annotations
 
 import json
+import time
 from collections.abc import Sequence
 from typing import Any
 
@@ -30,6 +31,15 @@ SKILL_KEY_PREFIX = "skill:"
 UPSERT_BATCH = 5
 REQUEST_TIMEOUT = 60.0
 FILTER_FIELDS = ("position", "level", "language")
+# count() được retriever gọi trước MỖI lần tìm; kho chỉ đổi khi chạy script nạp, nên nhớ số đếm
+# trong ngần này giây để mỗi lần truy xuất bớt một lượt gọi mạng.
+COUNT_TTL_SECONDS = 300.0
+
+
+def compact_vector(vector: Sequence[float]) -> list[float]:
+    """Vector làm tròn về 9 chữ số có nghĩa: đủ để float32 (kiểu pgvector lưu) khôi phục đúng
+    từng bit, nên kết quả tìm không đổi, mà JSON gửi đi ngắn hơn khoảng 1/3."""
+    return [float(f"{value:.9g}") for value in vector]
 
 
 class SupabaseKBError(KnowledgeBaseError):
@@ -105,6 +115,7 @@ class SupabaseCollection:
         # cần thêm Authorization.
         if key.count(".") == 2:
             self._headers["Authorization"] = f"Bearer {key}"
+        self._count_cache: tuple[float, int] | None = None
 
     # --- gọi HTTP ---------------------------------------------------------------------------
     def _request(self, method: str, path: str, *, params: Any = None, body: Any = None,
@@ -137,10 +148,16 @@ class SupabaseCollection:
         return sorted({row["embedding_model"] for row in rows})
 
     def count(self) -> int:
+        """Số tài liệu trong kho; nhớ COUNT_TTL_SECONDS giây, ghi/xóa qua collection này thì tính lại."""
+        now = time.monotonic()
+        if self._count_cache is not None and now - self._count_cache[0] < COUNT_TTL_SECONDS:
+            return self._count_cache[1]
         response = self._request("HEAD", self.table, params={"select": "id"},
                                  headers={"Prefer": "count=exact", "Range": "0-0"})
         total = response.headers.get("content-range", "*/0").rsplit("/", 1)[-1]
-        return int(total) if total.isdigit() else 0
+        count = int(total) if total.isdigit() else 0
+        self._count_cache = (now, count)
+        return count
 
     def query(self, query_embeddings: Sequence[Sequence[float]], n_results: int,
               where: dict[str, Any] | None = None, include: Sequence[str] = ()) -> dict[str, Any]:
@@ -151,7 +168,7 @@ class SupabaseCollection:
         filters = where_to_filters(where)
         for vector in query_embeddings:
             rows = self._request("POST", f"rpc/{config.SUPABASE_MATCH_FUNCTION}", body={
-                "query_embedding": list(vector), "match_count": int(n_results), **filters,
+                "query_embedding": compact_vector(vector), "match_count": int(n_results), **filters,
             }).json()
             result["ids"].append([row["id"] for row in rows])
             result["metadatas"].append([row["metadata"] for row in rows])
@@ -175,6 +192,7 @@ class SupabaseCollection:
     # --- ghi (cần khóa secret) -------------------------------------------------------------
     def upsert(self, ids: Sequence[str], embeddings: Sequence[Sequence[float]],
                documents: Sequence[str], metadatas: Sequence[dict[str, Any]]) -> None:
+        self._count_cache = None
         rows = [
             {
                 "id": item,
@@ -185,7 +203,7 @@ class SupabaseCollection:
                 "url": meta["url"],
                 "document": document,
                 "metadata": meta,
-                "embedding": list(vector),
+                "embedding": compact_vector(vector),
                 "embedding_model": config.EMBEDDING_MODEL,
             }
             for item, vector, document, meta in zip(ids, embeddings, documents, metadatas)
@@ -198,6 +216,7 @@ class SupabaseCollection:
             )
 
     def delete(self, ids: Sequence[str]) -> None:
+        self._count_cache = None
         for start in range(0, len(ids), 100):
             chunk = ids[start:start + 100]
             self._request("DELETE", self.table,

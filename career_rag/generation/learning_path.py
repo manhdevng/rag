@@ -572,15 +572,25 @@ def _retrieve(
     """Truy xuất học liệu cho từng kỹ năng. Vị trí khác: không lọc vị trí, bỏ kỹ năng ngoài
     danh mục, chỉ giữ học liệu gắn đúng kỹ năng (xem docstring module)."""
     context = _Context()
-    for target in targets:
-        context.by_skill.setdefault(target.skill, [])
-        if custom_position and taxonomy is not None and target.skill not in taxonomy:
-            continue
-        result = retriever.retrieve_context(
+    wanted = [
+        target for target in targets
+        if not (custom_position and taxonomy is not None and target.skill not in taxonomy)
+    ]
+
+    def fetch(target: LearningTarget) -> Any:
+        return retriever.retrieve_context(
             retrieval_query(target.skill), use_rag=True,
             position=None if custom_position else position,
             skills=[target.skill], level=level, language=language, k=k, collection=collection,
         )
+
+    # Truy xuất các kỹ năng song song; ghép kết quả theo đúng thứ tự kỹ năng như trước.
+    results = dict(zip((t.skill for t in wanted), retriever.map_parallel(fetch, wanted)))
+    for target in targets:
+        context.by_skill.setdefault(target.skill, [])
+        result = results.get(target.skill)
+        if result is None:
+            continue
         for doc in result.docs:
             if custom_position and target.skill not in doc.skills:
                 continue

@@ -13,7 +13,8 @@ Các bộ lọc khác nhau ghép bằng $and. Tham số None hoặc danh sách r
 """
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -23,6 +24,10 @@ from career_rag.rag.learning_io import LEARNING_LEVELS
 from career_rag.rag.store import open_collection, skill_key
 
 FilterValue = str | Sequence[str] | None
+# Số lần truy xuất chạy cùng lúc (map_parallel). Mỗi lần chủ yếu chờ mạng (embedding, kho
+# Supabase), nên chạy song song rút thời gian lập lộ trình nhiều kỹ năng từ tổng xuống gần bằng
+# lần chậm nhất. Giữ nhỏ để không chạm giới hạn tốc độ của API embedding.
+MAX_PARALLEL_RETRIEVALS = 6
 
 
 @dataclass(frozen=True)
@@ -141,8 +146,12 @@ def retrieve(
             where=where,
             include=["metadatas", "documents", "distances"],
         )
+        returned = len((raw.get("ids") or [[]])[0] or [])
         docs = _dedupe(_to_docs(raw))
-        if len(docs) >= k or n_results >= total:
+        # Kho trả ít hơn số đã xin nghĩa là bộ lọc đã hết tài liệu khớp: lấy rộng hơn cũng không
+        # thêm gì (trước đây vòng lặp nhân đôi tới hết kho, tới 7 lượt gọi cho một kỹ năng không
+        # có học liệu, mỗi lượt là một lần gọi mạng khi kho ở Supabase).
+        if len(docs) >= k or n_results >= total or returned < n_results:
             return docs[:k]
         n_results = min(n_results * 2, total)
 
@@ -207,3 +216,12 @@ def format_context(docs: Sequence[RetrievedDoc]) -> str:
             f"[{number}] {doc.title} — {doc.publisher}\nLink: {doc.url}\n{doc.document}".rstrip()
         )
     return "\n\n".join(blocks)
+
+
+def map_parallel(func: Callable[[Any], Any], items: Sequence[Any]) -> list[Any]:
+    """Gọi func cho từng phần tử, song song, giữ đúng thứ tự; lỗi của một lần gọi được ném lại."""
+    items = list(items)
+    if len(items) <= 1:
+        return [func(item) for item in items]
+    with ThreadPoolExecutor(max_workers=min(MAX_PARALLEL_RETRIEVALS, len(items))) as pool:
+        return list(pool.map(func, items))

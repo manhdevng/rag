@@ -699,15 +699,18 @@ def start_interview(
             continue
         by_key[key] = (text, quote)
 
+    # Học liệu tham khảo của các câu hỏi truy xuất song song, giữ thứ tự câu hỏi.
+    attached = retriever.map_parallel(
+        lambda target: _attach_sources(
+            target, position, k, collection, custom_position=custom_position, taxonomy=taxonomy
+        ),
+        targets,
+    ) if attach_resources else [((), "")] * len(targets)
+
     questions: list[InterviewQuestion] = []
     for index, target in enumerate(targets):
         text, quote = by_key.get(match_key(target.skill), (None, ""))
-        sources: tuple[dict[str, str], ...] = ()
-        note = ""
-        if attach_resources:
-            sources, note = _attach_sources(
-                target, position, k, collection, custom_position=custom_position, taxonomy=taxonomy
-            )
+        sources, note = attached[index]
         questions.append(InterviewQuestion(
             index=index, skill=target.skill, level=target.level, evidence=target.evidence,
             kind=target.kind,

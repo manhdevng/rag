@@ -40,6 +40,11 @@ khởi động lại, nên không thể nạp một lần rồi giữ.
 - Bản deploy có kho học liệu ổn định, không tốn lượt gọi embedding khi khởi động, không thêm file
   nhị phân vào repo, không tăng RAM của app (không cần mở Chroma trên Cloud).
 - Mỗi lần truy xuất thêm một lượt gọi mạng tới Supabase (project "KLTN_NNM" ở Mumbai, `ap-south-1`).
+  Đo ngày 14/12/2026 (máy sinh viên, 8 kỹ năng, k=3): ban đầu khoảng 43 giây. Sau ba sửa đổi còn
+  khoảng 3 giây, kết quả không đổi: (1) `retrieve` dừng khi kho trả ít dòng hơn số đã xin, thay vì
+  nhân đôi tới hết kho (tới 7 lượt gọi cho kỹ năng không có học liệu); (2) lộ trình và phỏng vấn
+  truy xuất các kỹ năng song song (`retriever.map_parallel`, tối đa 6 luồng); (3) nhớ số đếm kho
+  5 phút và gửi vector làm tròn 9 chữ số có nghĩa (không mất gì so với float32 mà pgvector lưu).
 - Gói miễn phí của Supabase tạm dừng project sau một thời gian không dùng; trước buổi bảo vệ
   phải mở lại project và chạy thử.
 - Khi đo (tuần 11) phải ghi rõ đã đo trên kho nào. Cả hai kho cùng dữ liệu và cùng vector, cùng
