@@ -21,6 +21,17 @@
         "--server.port=8502"
       ],
       "port": 8502
+    },
+    {
+      "name": "jd-collector",
+      "runtimeExecutable": "/Users/ngocmanh/Downloads/kltn-rag-career/.venv/bin/streamlit",
+      "runtimeArgs": [
+        "run",
+        "scripts/jd_collector_app.py",
+        "--server.headless=true",
+        "--server.port=8503"
+      ],
+      "port": 8503
     }
   ]
 }

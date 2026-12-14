@@ -44,9 +44,9 @@ if __package__ in (None, ""):
 from career_rag import config, errors  # noqa: E402
 from career_rag.extraction import jd_fetch  # noqa: E402
 from career_rag.extraction.jd_fetch import FetchedJD  # noqa: E402
-from evaluation.gold_schema import POSITIONS  # noqa: E402
+from evaluation.gold_schema import EVAL_JD_NUMBERS, POSITIONS  # noqa: E402
 from scripts.check_raw_data import Report, check_jd_file, parse_jd_text  # noqa: E402
-from scripts.new_jd import NewJdError, create_jd, guess_source  # noqa: E402
+from scripts.new_jd import NewJdError, create_jd, guess_language, guess_source  # noqa: E402
 
 INBOX_DIR = config.DATA_DIR / "jd_inbox"
 DONE_DIRNAME = "da_nhap"
@@ -177,21 +177,33 @@ def trim_paste(body: str) -> tuple[str, str, str]:
     return text, title, company
 
 
-def import_block(
+@dataclass
+class JDDraft:
+    """Một JD đã tải hoặc tách xong, CHƯA ghi file: để xem trước rồi mới lưu."""
+
+    url: str
+    title: str
+    company: str
+    source: str
+    language: str
+    body: str
+    jd_set: str = ""  # "eval", "dev" hoặc rỗng (tự chọn: tập đánh giá trước)
+    warnings: list[str] = field(default_factory=list)
+
+
+def prepare_block(
     block: InboxBlock,
-    position: str,
-    jd_dir: Path,
     *,
     fetch: Callable[[str], FetchedJD],
     trim: Callable[[str], tuple[str, str, str]] | None,
     known_urls: set[str],
-) -> tuple[Path | None, str, list[str]]:
-    """Nhập một khối; trả (file đã ghi hoặc None, lý do không ghi, cảnh báo)."""
+) -> tuple[JDDraft | None, str]:
+    """Tải hoặc tách nội dung một khối, KHÔNG ghi gì; trả (bản nháp, lý do không dùng được)."""
     url = clean_url(block.url) if not is_placeholder(block.url) else block.url
     if is_placeholder(url):
-        return None, "thiếu url: (dòng url: còn để trống hoặc là https://...)", []
+        return None, "thiếu url: (dòng url: còn để trống hoặc là https://...)"
     if _url_key(url) in known_urls:
-        return None, "BỎ QUA: link này đã có trong data/raw/jd/", []
+        return None, "BỎ QUA: link này đã có trong data/raw/jd/"
 
     warnings: list[str] = []
     title = block.fields.get("title", "")
@@ -210,40 +222,122 @@ def import_block(
             fetched = fetch(url)
         except errors.UserFacingError as exc:
             message = str(exc).split(" Bạn có thể", 1)[0]  # bỏ lời nhắc dành cho giao diện app
-            return None, f"không tải được: {message} {PASTE_HINT}", []
+            return None, f"không tải được: {message} {PASTE_HINT}"
         body = fetched.text
         title, company = title or fetched.title, company or fetched.company
 
-    if not company:
-        return None, "không tìm thấy tên công ty; thêm dòng company: vào khối", warnings
-    if not title:
-        return None, "không tìm thấy tên vị trí; thêm dòng title: vào khối", warnings
-    reject, caution = senior_reason(title, body)
-    if reject:
-        return None, f"không ghi: {reject} (xóa khối nếu đúng là tin không phù hợp)", warnings
-    if caution:
-        warnings.append(caution)
-
-    fields = {
-        "url": url, "title": title, "company": company,
+    draft = JDDraft(
+        url=url, title=" ".join(title.split()), company=" ".join(company.split()),
         # Trang không có trong danh sách đã biết thì ghi tên miền làm nguồn.
-        "source": block.fields.get("source") or guess_source(url) or (urlparse(url).hostname or ""),
-        "language": block.fields.get("language"),
+        source=block.fields.get("source") or guess_source(url) or (urlparse(url).hostname or ""),
+        language=block.fields.get("language") or guess_language(body),
+        body=body.strip(), jd_set=block.fields.get("set", "").strip().lower(), warnings=warnings,
+    )
+    return draft, ""
+
+
+def check_draft(draft: JDDraft) -> tuple[str, list[str]]:
+    """(lý do không ghi, cảnh báo) cho một bản nháp theo tiêu chí ADR 0001 mục 3.1."""
+    if not draft.company:
+        return "không tìm thấy tên công ty; thêm dòng company: vào khối", []
+    if not draft.title:
+        return "không tìm thấy tên vị trí; thêm dòng title: vào khối", []
+    reject, caution = senior_reason(draft.title, draft.body)
+    if reject:
+        return f"không ghi: {reject} (xóa khối nếu đúng là tin không phù hợp)", []
+    return "", [caution] if caution else []
+
+
+def save_draft(draft: JDDraft, position: str, jd_dir: Path) -> Path:
+    """Ghi bản nháp vào data/raw/jd/ (tập đánh giá trước, đủ thì sang tập phát triển).
+
+    Báo NewJdError khi không ghi được (công ty đã đủ 2 tin, hết số thứ tự, thiếu khóa...).
+    """
+    reject, _ = check_draft(draft)
+    if reject:
+        raise NewJdError(reject)
+    fields = {
+        "url": draft.url, "title": draft.title, "company": draft.company,
+        "source": draft.source, "language": draft.language,
     }
-    wanted = block.fields.get("set", "").strip().lower()
-    order = [wanted] if wanted in ("eval", "dev") else ["eval", "dev"]
+    order = [draft.jd_set] if draft.jd_set in ("eval", "dev") else ["eval", "dev"]
     last_error = ""
     for jd_set in order:
         try:
-            path = create_jd(position, body, fields, jd_set=jd_set, jd_dir=jd_dir)
+            return create_jd(position, draft.body, fields, jd_set=jd_set, jd_dir=jd_dir)
         except NewJdError as exc:
             last_error = str(exc)
-            if "đã đủ 10 JD" in last_error:
-                continue
-            return None, last_error, warnings
-        known_urls.add(_url_key(url))
-        return path, "", warnings
-    return None, last_error or "không còn số thứ tự trống", warnings
+            if "đã đủ 10 JD" not in last_error:
+                raise
+    raise NewJdError(last_error or "không còn số thứ tự trống")
+
+
+def import_block(
+    block: InboxBlock,
+    position: str,
+    jd_dir: Path,
+    *,
+    fetch: Callable[[str], FetchedJD],
+    trim: Callable[[str], tuple[str, str, str]] | None,
+    known_urls: set[str],
+) -> tuple[Path | None, str, list[str]]:
+    """Nhập một khối; trả (file đã ghi hoặc None, lý do không ghi, cảnh báo)."""
+    draft, reason = prepare_block(block, fetch=fetch, trim=trim, known_urls=known_urls)
+    if draft is None:
+        return None, reason, []
+    reject, cautions = check_draft(draft)
+    warnings = draft.warnings + cautions
+    if reject:
+        return None, reject, warnings
+    try:
+        path = save_draft(draft, position, jd_dir)
+    except NewJdError as exc:
+        return None, str(exc), warnings
+    known_urls.add(_url_key(draft.url))
+    return path, "", warnings
+
+
+@dataclass(frozen=True)
+class PositionProgress:
+    """Tiến độ thu thập JD của một vị trí."""
+
+    position: str
+    eval_count: int
+    dev_count: int
+    languages: dict[str, int]
+    companies: dict[str, int]
+    files: tuple[tuple[str, dict[str, str]], ...]
+
+
+def collection_progress(jd_dir: Path = config.RAW_JD_DIR) -> list[PositionProgress]:
+    """Số JD tập đánh giá/phát triển, tỉ lệ ngôn ngữ, số tin mỗi công ty, theo từng vị trí."""
+    results: list[PositionProgress] = []
+    for position in POSITIONS:
+        eval_count = dev_count = 0
+        languages: dict[str, int] = {}
+        companies: dict[str, int] = {}
+        files: list[tuple[str, dict[str, str]]] = []
+        paths = sorted(jd_dir.glob(f"{position}_[0-9][0-9].txt")) if jd_dir.is_dir() else []
+        for path in paths:
+            try:
+                metadata, _, _ = parse_jd_text(path.read_bytes().decode("utf-8-sig"))
+            except (OSError, UnicodeDecodeError):
+                metadata = {}
+            number = int(path.stem.rsplit("_", 1)[1])
+            if number in EVAL_JD_NUMBERS:
+                eval_count += 1
+            else:
+                dev_count += 1
+            language = metadata.get("language", "?")
+            languages[language] = languages.get(language, 0) + 1
+            company = " ".join(metadata.get("company", "").split())
+            if company:
+                companies[company] = companies.get(company, 0) + 1
+            files.append((path.name, metadata))
+        results.append(PositionProgress(
+            position, eval_count, dev_count, languages, companies, tuple(files),
+        ))
+    return results
 
 
 def run_inbox(
