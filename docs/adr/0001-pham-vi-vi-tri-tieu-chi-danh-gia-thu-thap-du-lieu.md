@@ -64,6 +64,26 @@ language: vi
 <nguyên văn mô tả công việc>
 ```
 
+- **Sửa đổi 14/12/2026 (sinh viên quyết định; cần báo GVHD), cách đưa tin vào `data/raw/jd/`:**
+  sinh viên vẫn tự mở trang tuyển dụng và tự chọn từng tin theo các tiêu chí trên. Thay cho việc
+  tự gõ siêu dữ liệu và chép tay, sinh viên ghi link tin đã chọn (hoặc link kèm nội dung đã
+  Ctrl+A/Ctrl+C) vào hộp nháp `data/jd_inbox/<mã vị trí>.txt`, rồi chạy
+  `python -m scripts.import_jd_inbox <mã vị trí>`. Công cụ:
+  - với khối chỉ có link: tải **đúng link đó, một lần**, bằng `career_rag/extraction/jd_fetch.py`
+    (module lấy JD từ link của ứng dụng, ADR 0002); không mở trang danh sách hay trang tìm kiếm,
+    không theo link nào khác trên trang, các lần tải cách nhau 2 giây. Số trang được tải đúng bằng
+    số tin sinh viên đã chọn, nên đây không phải crawl tự động (vẫn nằm ngoài phạm vi);
+  - trang chặn truy cập (403/429, cần đăng nhập, CAPTCHA): báo lỗi, không tìm cách vượt; sinh
+    viên dán nội dung tin vào khối đó;
+  - với nội dung dán cả trang: mô hình chỉ chọn khoảng dòng thuộc tin tuyển dụng, code ghép lại
+    đúng các dòng đó, nên nguyên văn JD không bị viết lại chữ nào;
+  - điền siêu dữ liệu (nguồn suy từ tên miền, `accessed` là ngày chạy, ngôn ngữ đoán theo dấu
+    tiếng Việt), tự đánh số (tập đánh giá trước), không ghi đè, từ chối công ty đã đủ 2 tin, bỏ
+    tin trùng link, không ghi tin có tiêu đề Senior/Lead/Manager và cảnh báo tin đòi từ 3 năm
+    kinh nghiệm.
+  Hộp nháp nằm trong .gitignore; khối đã nhập được chép sang `data/jd_inbox/da_nhap/` để tra lại.
+  Báo cáo chương 3 mô tả đúng cách làm này: sinh viên chọn tin thủ công, công cụ tải đúng link
+  đã chọn hoặc tách nội dung đã dán.
 - Chia tập: 10 JD/vị trí (30 JD) làm tập đánh giá, gán nhãn vàng; 10 JD/vị trí còn lại
   dùng để phát triển, chỉnh prompt và đưa vào kho tri thức. Không chỉnh prompt trên tập
   đánh giá.

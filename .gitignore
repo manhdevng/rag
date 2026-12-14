@@ -22,3 +22,5 @@ sandbox/out/
 
 # Nhật ký kỹ năng thiếu học liệu (career_rag/rag/kb_gaps.py) — sinh khi chạy app
 data/kb/kb_gaps.csv
+# Hộp nháp nhập JD (scripts/import_jd_inbox.py); JD đã nhập nằm ở data/raw/jd/
+data/jd_inbox/

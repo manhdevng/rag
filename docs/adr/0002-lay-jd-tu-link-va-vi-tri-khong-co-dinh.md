@@ -18,7 +18,8 @@ vị trí. Người dùng cũng muốn dán thẳng link tin tuyển dụng thay
 - Chỉ tải **đúng trang người dùng dán, một lần, khi người dùng bấm nút**; không theo link khác
   trên trang, không tải nhiều trang, không chạy theo lịch. Đây không phải crawl tự động trang
   tuyển dụng (vẫn nằm ngoài phạm vi theo ADR 0001 mục 1). Bộ dữ liệu đánh giá ở `data/raw/jd/`
-  vẫn thu thập thủ công như cũ.
+  vẫn do sinh viên chọn thủ công từng tin; từ 14/12/2026 module này được dùng lại để tải đúng các
+  link sinh viên đã chọn (ADR 0001 mục 3.1, sửa đổi 14/12/2026).
 - An toàn khi deploy: chỉ http/https, cổng 80/443; chặn localhost và IP private, loopback,
   link-local, multicast, reserved (kiểm tra sau khi phân giải tên miền, ở mỗi lần chuyển hướng
   và với IP thật của kết nối); tối đa 3 lần chuyển hướng; timeout 10 giây; tối đa 2MB; chỉ nhận
