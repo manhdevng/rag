@@ -11,3 +11,28 @@ maxUploadSize = 5
 [browser]
 # Không gửi thống kê sử dụng về Streamlit.
 gatherUsageStats = false
+
+[theme]
+# Bản thiết kế Claude Design (docs/design/he_thong_giao_dien.md): nền gradient sáng, thẻ trắng mờ,
+# thanh bên và ô nhập tối. Vùng chính dùng base "light" để chữ, bảng và ô tích của widget tự tối
+# trên nền sáng; nền gradient, thẻ, ô nhập tối vẽ bằng CSS (career_rag/ui/theme.py, chat_style.py).
+base = "light"
+primaryColor = "#155E75"
+backgroundColor = "#F3E6EC"
+secondaryBackgroundColor = "#EFE9EE"
+textColor = "#17181C"
+linkColor = "#155E75"
+borderColor = "#D6D0D6"
+baseRadius = "12px"
+# Font tải từ Google Fonts ở trình duyệt người dùng; không thêm gói Python nào.
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+headingFont = "Space Grotesk:https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap"
+headingFontWeights = [600, 600, 600, 600, 600, 600]
+
+[theme.sidebar]
+# Thanh bên kính mờ tối; nền thật đặt bằng CSS (rgba(23,24,28,0.72) + blur).
+backgroundColor = "#2A2B30"
+secondaryBackgroundColor = "#34363C"
+textColor = "#D1D5DB"
+primaryColor = "#1EAEDB"
+borderColor = "#4A4C53"

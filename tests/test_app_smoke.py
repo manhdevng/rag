@@ -1,4 +1,4 @@
-"""Test khói cho app.py bằng streamlit.testing.v1.AppTest: chạy trang thật trong tiến trình test.
+"""Test khói cho trang "Từng bước" (views/form.py) bằng streamlit.testing.v1.AppTest: chạy trang thật trong tiến trình test.
 
 Không mạng, không khóa API thật: danh mục kỹ năng là bảng nhỏ trong test, trích JD bằng hàm giả,
 mọi lần gọi mô hình bị thay bằng hàm báo lỗi (nên bộ phân loại minh chứng tự lui về bộ luật).
@@ -19,7 +19,7 @@ from career_rag.generation import learning_path
 from career_rag.matching.normalizer import SkillTaxonomy
 from career_rag.ui import display, service
 
-APP_PATH = str(Path(__file__).resolve().parent.parent / "app.py")
+APP_PATH = str(Path(__file__).resolve().parent.parent / "views" / "form.py")
 TAXONOMY = SkillTaxonomy.from_rows([
     {"canonical": "Python", "aliases": "", "position": "backend"},
     {"canonical": "FastAPI", "aliases": "", "position": "backend"},
@@ -68,11 +68,11 @@ def analyzed_app() -> AppTest:
     return at
 
 
-def test_first_render_has_privacy_notice_and_no_sample_jd():
+def test_first_render_has_no_sample_jd():
+    # Thông báo quyền riêng tư nằm ở khung chung app.py (test trong test_ui_access.py).
     at = AppTest.from_file(APP_PATH, default_timeout=30)
     at.run()
     assert not at.exception
-    assert any(display.PRIVACY_NOTICE == info.value for info in at.info)
     assert [s.key for s in at.selectbox] == ["position"]  # ô JD mẫu ẩn khi chưa có JD 11–20
 
 
@@ -95,10 +95,7 @@ def test_analysis_flow_with_rules_fallback_and_learning_path(monkeypatch):
     assert not at.exception and not at.error
     assert any(learning_path.NO_RAG_MESSAGE == info.value for info in at.info)
 
-    button(at, "Xóa dữ liệu phiên").click().run()
-    assert not at.exception
-    assert "analysis" not in at.session_state
-    assert not at.metric
+    # Nút xóa dữ liệu phiên nằm ở khung chung app.py (test trong test_ui_chat.py).
 
 
 def test_missing_key_shows_friendly_error(monkeypatch):

@@ -1,11 +1,15 @@
 """Test cổng mật khẩu chung (career_rag/ui/access.py) và cách app.py dùng nó (AppTest)."""
 from __future__ import annotations
 
+from pathlib import Path
+
 from streamlit.testing.v1 import AppTest
 
 from career_rag import config
 from career_rag.ui import access, display
-from tests.test_app_smoke import APP_PATH, offline_app  # noqa: F401 — fixture autouse: app chạy không mạng
+from tests.test_app_smoke import offline_app  # noqa: F401 — fixture autouse: app chạy không mạng
+
+SHELL_PATH = str(Path(__file__).resolve().parent.parent / "app.py")  # khung chung có cổng mật khẩu
 
 SECRET = "mat-khau-thu-hu-cau"
 
@@ -64,11 +68,11 @@ def test_success_resets_failed_counter():
 
 def test_app_shows_gate_and_hides_content(monkeypatch):
     monkeypatch.setattr(config, "APP_PASSWORD", SECRET)
-    at = AppTest.from_file(APP_PATH, default_timeout=30)
+    at = AppTest.from_file(SHELL_PATH, default_timeout=30)
     at.run()
     assert not at.exception
     assert not any(display.PRIVACY_NOTICE == info.value for info in at.info)
-    assert not [b for b in at.button if b.label == "Phân tích"]
+    assert not at.chat_input  # trang trò chuyện chưa hiện
 
     at.text_input[0].input("sai")
     at.button[0].click().run()
@@ -78,10 +82,10 @@ def test_app_shows_gate_and_hides_content(monkeypatch):
     at.button[0].click().run()
     assert not at.exception
     assert any(display.PRIVACY_NOTICE == info.value for info in at.info)
-    assert [b for b in at.button if b.label == "Phân tích"]
+    assert at.chat_input  # vào thẳng trang trò chuyện
 
 
 def test_app_without_password_opens_directly():
-    at = AppTest.from_file(APP_PATH, default_timeout=30)
+    at = AppTest.from_file(SHELL_PATH, default_timeout=30)
     at.run()
     assert any(display.PRIVACY_NOTICE == info.value for info in at.info)

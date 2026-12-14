@@ -127,3 +127,71 @@ def test_proof_question_heading():
         text="Hãy kể một lần bạn dùng Kubernetes.", confirmed=True,
     )
     assert "Chứng minh kỹ năng bạn đã xác nhận" in display.question_heading(question, 3)
+
+
+# ---------------------------------------------------------------- thẻ trong khung trò chuyện
+
+def test_fit_pill_and_summary_count_distinct_skills():
+    assert display.evidence_counts(REPORT) == {"evidenced": 1, "partial": 1, "missing": 2, "total": 4}
+    assert display.fit_pill_text(REPORT) == "Phù hợp 50% · 1/4 có minh chứng"
+    summary = display.analysis_summary(REPORT)
+    assert "**1 trong 4 kỹ năng**" in summary and "2 kỹ năng chưa thấy" in summary
+    empty = build_gap_report([], [])
+    assert display.fit_pill_text(empty) == "0/0 có minh chứng"
+
+
+def test_skill_line_escapes_cv_text_and_marks_missing():
+    report = build_gap_report(
+        [SkillRequirement("SQL", "required"), SkillRequirement("Redis", "preferred")],
+        [SkillEvidence("SQL", "evidenced", quote="Viết *truy vấn* [báo cáo](http://x)"),
+         SkillEvidence("Redis", "missing")],
+    )
+    sql, = display.skill_group(report, "evidenced")
+    line = display.skill_line(sql)
+    assert line.startswith("**SQL** — bắt buộc · “")
+    assert "\\*truy vấn\\*" in line and "\\[báo cáo\\]" in line
+    redis, = display.skill_group(report, "missing")
+    assert display.skill_line(redis) == "**Redis** — ưu tiên · chưa thấy trong CV"
+
+
+def test_learning_path_document_has_title_and_sources():
+    step = LearningStep(
+        order=1, skill="Docker", level="required", evidence="partial", reason="", actions=(),
+        estimated_weeks=2, resource_ids=("TL1",), sources=(SOURCE,),
+    )
+    path = LearningPath(position="backend", use_rag=True, steps=(step,), sources=(SOURCE,))
+    document = display.learning_path_document(path, "Backend")
+    assert document.startswith("# Lộ trình học — Backend")
+    assert "## Nguồn đã dùng" in document and "https://example.org/docker" in document
+    assert display.learning_step_markdown(step) in display.learning_path_markdown(path)
+    assert display.path_total_weeks(path) is None  # không có giai đoạn
+
+
+def test_cv_suggestions_document():
+    suggestions = CVSuggestions(
+        position="backend",
+        edits=(CVEdit("Dự án", "Làm web.", "Xây dựng REST API cho web.", "Nêu rõ việc."),),
+    )
+    document = display.cv_suggestions_document(suggestions, "Backend")
+    assert document.startswith("# Gợi ý sửa CV — Backend")
+    assert "Đề xuất: Xây dựng REST API cho web." in document
+
+
+def test_feedback_sections_follow_design_order():
+    from career_rag.generation.mock_interview import AnswerFeedback
+
+    feedback = AnswerFeedback(
+        question_index=0,
+        criteria=(("relevance", "Đúng trọng tâm", "Trả lời đúng câu hỏi."),),
+        strengths=(("viết API", "Nêu việc cụ thể."),),
+        improvements=("Nói thêm về xử lý lỗi.",),
+        answer_outline=("Bối cảnh: [...]",),
+        sources=(SOURCE,),
+    )
+    sections = display.feedback_sections(feedback)
+    assert [title for _, title, _ in sections] == [
+        "Nhận xét theo tiêu chí", "Điểm mạnh", "Cần cải thiện", "Khung trả lời tốt hơn",
+        "Học liệu tham khảo",
+    ]
+    assert [tone for tone, _, _ in sections][1:4] == ["ok", "warn", "path"]
+    assert display.feedback_sections(AnswerFeedback(question_index=0)) == []

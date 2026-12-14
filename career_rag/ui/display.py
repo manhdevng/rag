@@ -71,7 +71,7 @@ EVIDENCE_SECTION_TITLES: dict[str, str] = {
 PRIVACY_NOTICE = (
     "Quyền riêng tư: CV của bạn chỉ được dùng trong phiên làm việc này, không được lưu xuống "
     "đĩa. Nội dung CV và JD được gửi tới nhà cung cấp mô hình ngôn ngữ qua API để phân tích. "
-    "Bấm \"Xóa dữ liệu phiên\" để xóa CV và mọi kết quả khỏi phiên."
+    "Bấm \"Cuộc trò chuyện mới\" ở thanh bên để xóa CV và mọi kết quả khỏi phiên."
 )
 FIT_DISCLAIMER = (
     "Mức phù hợp chỉ để bạn tự tham khảo xem CV đang thể hiện được bao nhiêu phần yêu cầu của "
@@ -266,8 +266,8 @@ def stage_heading(path: LearningPath, number: int) -> str:
     return ""
 
 
-def learning_path_markdown(path: LearningPath) -> str:
-    """Nội dung lộ trình (chưa gồm danh sách nguồn tổng hợp); link chỉ đến từ kho học liệu."""
+def learning_intro_lines(path: LearningPath) -> list[str]:
+    """Các dòng mở đầu lộ trình: tóm tắt và các ghi chú (tìm web, kỹ năng đã xác nhận, củng cố)."""
     lines = []
     if path.summary:
         lines.append(path.summary)
@@ -277,6 +277,39 @@ def learning_path_markdown(path: LearningPath) -> str:
         lines.append(f"_{path.skipped_confirmed_note}_")
     if path.reinforced:
         lines.append(f"_{path.reinforced_note}_")
+    return lines
+
+
+def learning_step_markdown(step: Any) -> str:
+    """Một bước của lộ trình dạng Markdown; link chỉ đến từ kho học liệu hoặc tìm web đã hậu kiểm."""
+    lines = [
+        f"#### Bước {step.order}. {step.skill}\n"
+        f"_{LEVEL_DISPLAY[step.level]} — {EVIDENCE_DISPLAY[step.evidence]}_"
+    ]
+    if step.reason:
+        lines.append(step.reason)
+    if step.reinforce:
+        lines.append(f"_{REINFORCE_STEP_NOTE}_")
+    if step.alternatives:
+        lines.append("JD chấp nhận thay bằng: " + ", ".join(step.alternatives) + ".")
+    if step.actions:
+        lines.append("\n".join(f"- {action}" for action in step.actions))
+    if step.estimated_weeks is not None:
+        lines.append(f"Thời gian ước tính: {step.estimated_weeks} tuần.")
+    if step.sources:
+        lines.append("Học liệu:\n" + "\n".join(f"- {format_source(s)}" for s in step.sources))
+    elif step.note:
+        lines.append(f"_{step.note}_")
+    if step.web_sources:
+        lines.append(
+            f"{WEB_SOURCE_LABEL}:\n" + "\n".join(f"- {format_source(s)}" for s in step.web_sources)
+        )
+    return "\n\n".join(lines)
+
+
+def learning_path_markdown(path: LearningPath) -> str:
+    """Nội dung lộ trình (chưa gồm danh sách nguồn tổng hợp); link chỉ đến từ kho học liệu."""
+    lines = learning_intro_lines(path)
     current_stage: int | None = None
     for step in path.steps:
         if step.stage != current_stage:
@@ -284,29 +317,19 @@ def learning_path_markdown(path: LearningPath) -> str:
             heading = stage_heading(path, step.stage)
             if heading:
                 lines.append(heading)
-        lines.append(
-            f"#### Bước {step.order}. {step.skill}\n"
-            f"_{LEVEL_DISPLAY[step.level]} — {EVIDENCE_DISPLAY[step.evidence]}_"
-        )
-        if step.reason:
-            lines.append(step.reason)
-        if step.reinforce:
-            lines.append(f"_{REINFORCE_STEP_NOTE}_")
-        if step.alternatives:
-            lines.append("JD chấp nhận thay bằng: " + ", ".join(step.alternatives) + ".")
-        if step.actions:
-            lines.append("\n".join(f"- {action}" for action in step.actions))
-        if step.estimated_weeks is not None:
-            lines.append(f"Thời gian ước tính: {step.estimated_weeks} tuần.")
-        if step.sources:
-            lines.append("Học liệu:\n" + "\n".join(f"- {format_source(s)}" for s in step.sources))
-        elif step.note:
-            lines.append(f"_{step.note}_")
-        if step.web_sources:
-            lines.append(
-                f"{WEB_SOURCE_LABEL}:\n" + "\n".join(f"- {format_source(s)}" for s in step.web_sources)
-            )
+        lines.append(learning_step_markdown(step))
     return "\n\n".join(lines)
+
+
+def find_stage(path: LearningPath, number: int) -> Any:
+    """Giai đoạn có số `number` của lộ trình, hoặc None."""
+    return next((stage for stage in path.stages if stage.number == number), None)
+
+
+def path_total_weeks(path: LearningPath) -> int | None:
+    """Tổng số tuần ước tính của cả lộ trình; None khi không giai đoạn nào có ước tính."""
+    weeks = [stage.total_weeks for stage in path.stages if stage.total_weeks is not None]
+    return sum(weeks) if weeks else None
 
 
 def path_sources_markdown(path: LearningPath) -> str:
@@ -323,19 +346,41 @@ def path_sources_markdown(path: LearningPath) -> str:
 
 # ---------------------------------------------------------------- gợi ý sửa CV
 
+#: Tên tiếng Việt của mục CV (mã từ career_rag/matching/cv_sections.py).
+CV_SECTION_DISPLAY: dict[str, str] = {
+    "skills": "Kỹ năng",
+    "coursework": "Môn học",
+    "projects": "Dự án",
+    "experience": "Kinh nghiệm",
+    "certifications": "Chứng chỉ",
+    "education": "Học vấn",
+    "other": "Thông tin chung",
+}
+
+
+def cv_section_label(section: str) -> str:
+    """Tên mục CV để hiển thị; mã lạ thì giữ nguyên, rỗng thì "không rõ"."""
+    if not section:
+        return "không rõ"
+    return CV_SECTION_DISPLAY.get(section, section)
+
+
+def cv_edit_body(edit: Any) -> str:
+    """Thân một chỉnh sửa: câu gốc, đề xuất, lý do, kỹ năng liên quan (Markdown)."""
+    parts = [f"- Câu gốc trong CV: {edit.original}", f"- Đề xuất: {edit.suggested}"]
+    if edit.reason:
+        parts.append(f"- Lý do: {edit.reason}")
+    if edit.target_skill:
+        parts.append(f"- Kỹ năng liên quan: {edit.target_skill}")
+    return "\n".join(parts)
+
+
 def cv_edit_blocks(suggestions: CVSuggestions) -> list[str]:
     """Mỗi chỉnh sửa một khối Markdown: câu gốc → câu đề xuất, lý do."""
-    blocks = []
-    for number, edit in enumerate(suggestions.edits, start=1):
-        parts = [f"**Gợi ý {number}** (mục {edit.section or 'không rõ'})"]
-        parts.append(f"- Câu gốc trong CV: {edit.original}")
-        parts.append(f"- Đề xuất: {edit.suggested}")
-        if edit.reason:
-            parts.append(f"- Lý do: {edit.reason}")
-        if edit.target_skill:
-            parts.append(f"- Kỹ năng liên quan: {edit.target_skill}")
-        blocks.append("\n".join(parts))
-    return blocks
+    return [
+        f"**Gợi ý {number}** (mục {cv_section_label(edit.section)})\n{cv_edit_body(edit)}"
+        for number, edit in enumerate(suggestions.edits, start=1)
+    ]
 
 
 def rejected_note(suggestions: CVSuggestions) -> str:
@@ -402,3 +447,136 @@ def selected_reinforce_skills(
         skill for skill, needs_work in reinforce_candidates(session)
         if state.get(key_prefix + skill, needs_work)
     )
+
+
+# ---------------------------------------------------------------- thẻ trong khung trò chuyện
+
+#: Tiêu đề ba nhóm kỹ năng trên thẻ kết quả của trang trò chuyện (theo bản thiết kế).
+EVIDENCE_GROUP_TITLES: dict[str, str] = {
+    "evidenced": "Đã có minh chứng trong CV",
+    "partial": "Mới nhắc tên hoặc chỉ có kỹ năng gần",
+    "missing": "JD yêu cầu nhưng CV chưa có",
+}
+CONFIRM_SHORT_HELP = (
+    "Tích \"Tôi có kỹ năng này\" nếu bạn thực sự có kỹ năng mà CV chưa ghi rõ: mình ghi là bạn tự "
+    "xác nhận, bỏ khỏi lộ trình học, và chỉ khi đó gợi ý sửa CV mới được nhắc tới kỹ năng này. "
+    "Mình không tự thêm kỹ năng thay bạn."
+)
+QUOTE_PREVIEW_CHARS = 90
+_MD_SPECIAL = "\\`*_[]<>#|"
+
+
+def md_escape(text: str) -> str:
+    """Escape ký tự đặc biệt của Markdown trong chữ lấy từ CV/JD trước khi ghép vào Markdown."""
+    return "".join("\\" + ch if ch in _MD_SPECIAL else ch for ch in text)
+
+
+def _shorten(text: str, limit: int) -> str:
+    text = " ".join(text.split())
+    return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
+
+
+def evidence_counts(report: GapReport) -> dict[str, int]:
+    """Số kỹ năng (không trùng) theo từng nhãn minh chứng, cùng tổng số kỹ năng JD yêu cầu."""
+    counts = {label: len(skill_group(report, label)) for label in EVIDENCE_LABELS}
+    counts["total"] = sum(counts.values())
+    return counts
+
+
+def fit_pill_text(report: GapReport) -> str:
+    """Chữ trên viên thuốc cạnh tiêu đề thẻ kết quả, ví dụ "Phù hợp 60% · 3/5 có minh chứng"."""
+    counts = evidence_counts(report)
+    evidence = f"{counts['evidenced']}/{counts['total']} có minh chứng"
+    if report.fit_score is None:
+        return evidence
+    return f"Phù hợp {fit_score_text(report)} · {evidence}"
+
+
+def analysis_summary(report: GapReport) -> str:
+    """Câu tóm tắt dưới tiêu đề thẻ kết quả (Markdown)."""
+    counts = evidence_counts(report)
+    if not counts["total"]:
+        return report.message or "Chưa tách được kỹ năng nào từ JD."
+    return (
+        f"Bạn có minh chứng cho **{counts['evidenced']} trong {counts['total']} kỹ năng** JD yêu "
+        f"cầu; {counts['partial']} kỹ năng mới nhắc tên hoặc chỉ có kỹ năng gần, "
+        f"{counts['missing']} kỹ năng chưa thấy trong CV."
+    )
+
+
+def skill_group(report: GapReport, evidence: str) -> list[Any]:
+    """Các mục của một nhãn minh chứng, không trùng tên kỹ năng, theo thứ tự JD."""
+    seen: set[str] = set()
+    items = []
+    for item in report.items_by(evidence=evidence):
+        skill = item.requirement.canonical
+        if skill not in seen:
+            seen.add(skill)
+            items.append(item)
+    return items
+
+
+def skill_line(item: Any) -> str:
+    """Một dòng kỹ năng trên thẻ kết quả: tên, mức yêu cầu và căn cứ (Markdown, đã escape)."""
+    level = LEVEL_DISPLAY[item.requirement.level].lower()
+    evidence = item.evidence.evidence
+    if evidence == "missing":
+        detail = "chưa thấy trong CV"
+    elif item.evidence.quote:
+        detail = "“" + md_escape(_shorten(item.evidence.quote, QUOTE_PREVIEW_CHARS)) + "”"
+    else:
+        detail = md_escape(item.evidence.note or EVIDENCE_DISPLAY[evidence].lower())
+    return f"**{md_escape(item.requirement.canonical)}** — {level} · {detail}"
+
+
+def learning_path_document(path: LearningPath, position_label_text: str) -> str:
+    """Lộ trình học thành một file Markdown để tải về (kèm toàn bộ nguồn)."""
+    parts = [f"# Lộ trình học — {position_label_text}", learning_path_markdown(path)]
+    parts.append("## Nguồn đã dùng\n\n" + path_sources_markdown(path))
+    return "\n\n".join(part for part in parts if part) + "\n"
+
+
+def cv_suggestions_document(suggestions: CVSuggestions, position_label_text: str) -> str:
+    """Gợi ý sửa CV thành một file Markdown để tải về."""
+    parts = [f"# Gợi ý sửa CV — {position_label_text}"]
+    if suggestions.summary:
+        parts.append(suggestions.summary)
+    parts.extend(cv_edit_blocks(suggestions))
+    if suggestions.hints:
+        parts.append("## Lời nhắc bổ sung minh chứng\n\n"
+                     + "\n".join(f"- {hint.text}" for hint in suggestions.hints))
+    return "\n\n".join(parts) + "\n"
+
+
+FEEDBACK_TONE_CRITERIA = "neutral"
+FEEDBACK_TONE_STRENGTH = "ok"
+FEEDBACK_TONE_IMPROVE = "warn"
+FEEDBACK_TONE_OUTLINE = "path"
+
+
+def feedback_sections(feedback: Any) -> list[tuple[str, str, str]]:
+    """Nhận xét một câu trả lời thành các khối (tông màu, tiêu đề, Markdown) theo bản thiết kế.
+
+    Cùng nội dung với AnswerFeedback.to_markdown (trừ câu lưu ý, giao diện hiện riêng).
+    """
+    sections = []
+    if feedback.criteria:
+        sections.append((FEEDBACK_TONE_CRITERIA, "Nhận xét theo tiêu chí", "\n".join(
+            f"- **{label}:** {comment}" for _, label, comment in feedback.criteria
+        )))
+    if feedback.strengths:
+        sections.append((FEEDBACK_TONE_STRENGTH, "Điểm mạnh", "\n".join(
+            f"- \"{quote}\": {comment}" for quote, comment in feedback.strengths
+        )))
+    if feedback.improvements:
+        sections.append((FEEDBACK_TONE_IMPROVE, "Cần cải thiện", "\n".join(
+            f"- {item}" for item in feedback.improvements
+        )))
+    if feedback.answer_outline:
+        sections.append((FEEDBACK_TONE_OUTLINE, "Khung trả lời tốt hơn", "\n".join(
+            ["_Thay [...] bằng trải nghiệm thật của bạn._"]
+            + [f"- {item}" for item in feedback.answer_outline]
+        )))
+    if feedback.sources:
+        sections.append((FEEDBACK_TONE_CRITERIA, "Học liệu tham khảo", sources_markdown(feedback.sources)))
+    return sections

@@ -24,7 +24,7 @@ from career_rag import config
 AUTH_KEY = "_app_authenticated"
 FAILED_KEY = "_app_failed_attempts"
 LOCKED_UNTIL_KEY = "_app_locked_until"
-#: Các khóa phải giữ lại khi người dùng bấm "Xóa dữ liệu phiên" (không bắt nhập lại mật khẩu).
+#: Các khóa phải giữ lại khi người dùng bấm "Cuộc trò chuyện mới" (xóa dữ liệu phiên) (không bắt nhập lại mật khẩu).
 PRESERVED_KEYS: tuple[str, ...] = (AUTH_KEY,)
 
 WRONG_PASSWORD_MESSAGE = "Mật khẩu không đúng."
