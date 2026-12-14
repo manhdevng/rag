@@ -201,8 +201,8 @@ flowchart LR
 
     subgraph HT["Ứng dụng hỗ trợ ứng tuyển và phát triển nghề nghiệp"]
         UC1(["Nhập CV: tải PDF có lớp chữ hoặc dán văn bản"])
-        UC2(["Chọn vị trí ứng tuyển"])
-        UC3(["Nhập JD: dán văn bản"])
+        UC2(["Chọn vị trí ứng tuyển<br/>hoặc để ứng dụng tự nhận diện"])
+        UC3(["Nhập JD: dán văn bản<br/>hoặc dán link tin tuyển dụng"])
         UC3a(["Chọn JD mẫu của tập phát triển"])
         UC4(["Phân tích CV với JD"])
         UC4a(["Trích yêu cầu kỹ năng từ JD"])
@@ -214,6 +214,8 @@ flowchart LR
         UC8(["Nhận gợi ý sửa CV"])
         UC9(["Phỏng vấn mô phỏng bằng văn bản"])
         UC9a(["Gắn học liệu tham khảo cho câu hỏi"])
+        UC9b(["Đưa kỹ năng cần củng cố vào lộ trình"])
+        UC11(["Hỏi thêm về kết quả phân tích"])
         UC10(["Bắt đầu cuộc trò chuyện mới<br/>(xóa dữ liệu phiên)"])
     end
 
@@ -227,12 +229,14 @@ flowchart LR
     ND --- UC8
     ND --- UC9
     ND --- UC10
+    ND --- UC11
 
     UC3a -.->|"«extend»"| UC3
     UC4 -.->|"«include»"| UC4a
     UC4 -.->|"«include»"| UC4b
     UC7a -.->|"«extend»"| UC7
     UC9a -.->|"«extend»"| UC9
+    UC9b -.->|"«extend»"| UC9
 ```
 
 *Hình 2.1. Sơ đồ Use Case của ứng dụng (một tác nhân là người dùng cá nhân).*
@@ -251,7 +255,9 @@ dựng danh mục kỹ năng (scripts/build_skill_taxonomy.py) và nạp kho h�
 (scripts/ingest_learning.py) là bước chuẩn bị chạy ngoài ứng dụng. Thứ hai, chức
 năng "gợi ý hướng phát triển nghề nghiệp" (mốc 1–2 năm tiếp theo ghi trong ADR 0001
 mục 2) có trong danh sách LÀM nhưng code hiện chưa có module nào thực hiện; đây là
-phần chưa làm (dự kiến ở mục 2.5.6).
+phần chưa làm (dự kiến ở mục 2.5.7). Các chức năng UC2 (tự nhận diện vị trí), UC3
+(dán link), UC9b và UC11 được bổ sung sau thiết kế ban đầu và được mô tả ở mục
+2.5.6.
 
 ### 2.5.2. Kiến trúc tổng thể
 
@@ -265,6 +271,8 @@ flowchart TB
         APP["app.py, views/<br/>Streamlit, hai trang, trạng thái phiên"]
         UIS["ui/service.py<br/>nạp tài nguyên, phân tích có đường lui"]
         UID["ui/display.py<br/>hàm hiển thị thuần"]
+        CHF["ui/chat_flow.py<br/>máy trạng thái trang Trò chuyện"]
+        ACC["ui/access.py<br/>cổng mật khẩu chung"]
     end
 
     PIPE["pipeline.py<br/>điều phối phần phân tích CV–JD"]
@@ -274,6 +282,9 @@ flowchart TB
         JDP["jd_parser.py<br/>tách mục JD bằng quy tắc"]
         SKX["skill_extractor.py<br/>trích kỹ năng JD bằng mô hình"]
         JDR["jd_requirements.py<br/>kiểm tra, gắn mức, chuẩn hóa"]
+        JRU["jd_rules.py<br/>trích kỹ năng JD bằng luật"]
+        JDF["jd_fetch.py<br/>lấy JD từ một link"]
+        POS["position_detect.py<br/>nhận diện vị trí"]
     end
 
     subgraph MA["matching"]
@@ -288,12 +299,15 @@ flowchart TB
         SUP["supabase_store.py<br/>Postgres + pgvector qua REST"]
         RET["retriever.py<br/>truy xuất có lọc siêu dữ liệu"]
         CIT["citations.py<br/>tách và so khớp URL"]
+        WEB["web_search.py<br/>tìm web, mặc định tắt"]
+        GAPS["kb_gaps.py<br/>ghi kỹ năng thiếu học liệu"]
     end
 
     subgraph GE["generation"]
         LP["learning_path.py<br/>lộ trình học"]
         CVS["cv_suggestions.py<br/>gợi ý sửa CV"]
         MI["mock_interview.py<br/>phỏng vấn mô phỏng"]
+        CA["chat_answer.py<br/>trả lời câu hỏi thêm"]
     end
 
     LLM["llm.py<br/>điểm gọi mô hình duy nhất, cache"]
@@ -304,6 +318,11 @@ flowchart TB
     APP --> UIS
     APP --> UID
     APP --> GE
+    APP --> CHF
+    APP --> ACC
+    APP --> JDF
+    UIS --> POS
+    UIS --> JRU
     UIS --> PIPE
     PIPE --> CVX
     PIPE --> JDR
@@ -315,6 +334,11 @@ flowchart TB
     PIPE --> GAP
     LP --> RET
     MI --> RET
+    CA --> RET
+    LP --> WEB
+    APP --> GAPS
+    JDF --> LLM
+    POS --> LLM
     LP --> CIT
     CVS --> CIT
     MI --> CIT
@@ -331,7 +355,8 @@ flowchart TB
     SUP --> SB
 ```
 
-*Hình 2.2. Kiến trúc tổng thể theo module của mã nguồn hiện tại.*
+*Hình 2.2. Kiến trúc tổng thể theo module của mã nguồn hiện tại. Các module của
+chức năng bổ sung được mô tả ở mục 2.5.6.*
 
 **Lớp giao diện.** app.py dựng khung chung (giao diện, cổng mật khẩu chung, thanh
 bên) và hai trang trong thư mục views/; giao diện chỉ vẽ và giữ trạng thái trong
@@ -558,6 +583,9 @@ Bảng 2.1 tóm tắt phần việc của mô hình và phần kiểm tra của 
 | Lộ trình học (learning_path.py) | Viết lý do, việc cần làm, thời lượng ước tính; chỉ trả mã học liệu | Thứ tự bước do code quyết định; mã phải có trong ngữ cảnh và thuộc đúng kỹ năng của bước; prompt không chứa link | Mã sai bị loại và đếm (dropped_citations, cross_skill_citations); URL mô hình tự viết bị xóa và đếm; kỹ năng mô hình tự thêm bị loại |
 | Gợi ý sửa CV (cv_suggestions.py) | Chọn câu gốc, viết câu đề xuất và lý do | Câu gốc phải có trong CV; câu đề xuất không được thêm kỹ năng chưa xác nhận, con số, tên riêng, link hay động từ mạnh hơn câu gốc | Chỉnh sửa vi phạm bị loại, ghi mã lý do; kỹ năng missing không được đưa vào prompt |
 | Câu hỏi phỏng vấn (mock_interview.py) | Viết câu chữ cho từng câu hỏi | Kỹ năng và dạng câu hỏi do code chọn; kỹ năng chưa có và chưa được xác nhận chỉ hỏi kiến thức nền; kỹ năng đã xác nhận hỏi dạng proof, không được nêu dự án hay kết quả thay người dùng | Kỹ năng mô hình thêm bị bỏ; kỹ năng mô hình bỏ sót được thay bằng câu hỏi mẫu do code sinh |
+| Lấy JD từ link (jd_fetch.py) | Khi trang không có dữ liệu JobPosting: chỉ ra khoảng dòng thuộc mô tả công việc, tiêu đề và tên công ty | Code tự ghép lại đúng các dòng đó từ trang; tiêu đề và tên công ty phải có nguyên văn trên trang | Mô hình không thêm được chữ nào vào JD; tiêu đề, tên công ty không có trên trang bị bỏ |
+| Nhận diện vị trí (position_detect.py) | Đề xuất mã vị trí, cờ "khớp rõ" và tên vị trí chép từ JD | Mã phải có trong danh mục và cờ khớp rõ phải bật; tên vị trí phải có nguyên văn trong JD | Không đạt thì coi là vị trí khác; người dùng luôn đổi được vị trí trên giao diện |
+| Trả lời câu hỏi thêm (chat_answer.py) | Xét câu hỏi có thuộc phạm vi không, viết câu trả lời, trả mã học liệu đã dùng | Prompt chỉ có hiện trạng kỹ năng, không có nguyên văn CV; mã phải có trong ngữ cảnh | Ngoài phạm vi thì trả câu từ chối cố định; URL tự viết bị xóa; mã lạ bị bỏ |
 | Nhận xét câu trả lời (mock_interview.py) | Nhận xét định tính theo ba tiêu chí, điểm mạnh, gợi ý, khung trả lời | Điểm mạnh phải trích nguyên văn từ câu trả lời; khung trả lời không được có con số không có trong câu trả lời | Câu có dạng điểm số hoặc kết luận tuyển dụng và link bị xóa và đếm; điểm mạnh không có trích dẫn bị bỏ |
 
 Về dẫn nguồn, code áp dụng hai quy tắc. Thứ nhất, link trong lộ trình học và trong
@@ -629,6 +657,12 @@ Cơ chế tương ứng trong code như sau.
 - **Kho học liệu không chứa dữ liệu người dùng.** Khi KB_BACKEND là "supabase", ứng
   dụng chỉ gửi lên Supabase vector của truy vấn và điều kiện lọc (vị trí, kỹ năng,
   mức độ, ngôn ngữ); truy vấn được dựng từ tên kỹ năng, không chứa nội dung CV.
+- **Các chức năng bổ sung.** Câu hỏi thêm trong trang Trò chuyện được gửi tới mô
+  hình kèm hiện trạng kỹ năng, nên lời gọi được đánh dấu personal=True như các lời
+  gọi có CV. Khi người dùng dán link tin tuyển dụng, máy chủ của ứng dụng tải đúng
+  trang đó; trang tin tuyển dụng là nội dung công khai, không phải dữ liệu cá nhân.
+  Danh sách kỹ năng thiếu học liệu (kb_gaps.py) chỉ ghi tên kỹ năng, vị trí và kết quả
+  web, không ghi nội dung CV hay câu trả lời.
 - **Không lộ dữ liệu qua thông báo lỗi.** Lỗi người dùng hiển thị bằng tiếng Việt;
   lỗi khác chỉ hiện tên loại lỗi (errors.to_user_message()). Log chỉ ghi tên loại
   lỗi. Tệp .streamlit/config.toml tắt hiển thị chi tiết lỗi và giới hạn tệp tải lên
@@ -639,7 +673,116 @@ nhà cung cấp mô hình qua API. Việc nhà cung cấp dùng dữ liệu gử
 nào phụ thuộc điều khoản và tier sử dụng, như đã nêu ở mục 2.1 [6], [7]; code của
 ứng dụng không kiểm soát được phần này.
 
-### 2.5.6. Những phần chưa làm hoặc còn dự kiến
+### 2.5.6. Các chức năng bổ sung sau thiết kế ban đầu
+
+Trong quá trình làm, ứng dụng có thêm một số chức năng ngoài luồng chính ở mục 2.5.3.
+Các chức năng này không đổi khâu phân tích và sinh nội dung, mà gọi lại đúng các hàm
+đã mô tả; chúng chỉ thêm đường vào (link, hội thoại) hoặc thêm lớp bảo vệ. Mục này mô
+tả từng chức năng theo code hiện tại.
+
+**Trang Trò chuyện và máy trạng thái điều hướng.** Ngoài trang "Từng bước" (biểu
+mẫu bốn bước), ứng dụng có trang "Trò chuyện" (views/chat.py) và đặt trang này làm
+mặc định. Điều hướng trong trang không do mô hình quyết định mà do một máy trạng thái
+trong career_rag/ui/chat_flow.py, module thuần Python, không phụ thuộc Streamlit nên
+kiểm thử được. Hình 2.6 trình bày các trạng thái.
+
+```mermaid
+flowchart LR
+    S1["Chờ CV<br/>(PDF hoặc văn bản)"] -->|"Có CV"| S2["Chờ JD<br/>(link hoặc văn bản)"]
+    S2 -->|"Có JD: phân tích ngay,<br/>vị trí tự nhận diện"| S3["Đã phân tích"]
+    S3 -->|"Lệnh: lộ trình, sửa CV"| S3
+    S3 -->|"Câu hỏi thêm"| S3
+    S3 -->|"Lệnh: phỏng vấn"| S4["Đang phỏng vấn thử"]
+    S4 -->|"Câu trả lời"| S4
+    S4 -->|"Hết câu hỏi hoặc<br/>lệnh dừng phỏng vấn"| S3
+    S3 -->|"Lệnh: đổi JD"| S2
+    S3 -->|"Lệnh: đổi CV"| S1
+```
+
+*Hình 2.6. Máy trạng thái của trang Trò chuyện (career_rag/ui/chat_flow.py).*
+
+Ở trạng thái "Đã phân tích", tin nhắn của người dùng là lệnh hoặc câu hỏi. Lệnh được
+nhận bằng từ khóa trên chữ đã bỏ dấu ("lộ trình", "sửa CV", "phỏng vấn", "đổi JD"…).
+Một tin nhắn chỉ được coi là lệnh khi ngắn (không quá 10 từ) và không có dạng câu hỏi
+(không có dấu "?" và không mở đầu bằng từ để hỏi như "vì sao", "làm sao", "nên học");
+còn lại là câu hỏi thêm. Nhờ vậy "lập lộ trình học" là lệnh, còn "lộ trình của tôi nên
+học gì trước?" là câu hỏi. Mỗi lệnh gọi lại đúng hàm mà trang "Từng bước" gọi
+(service, learning_path, cv_suggestions, mock_interview), nên kết quả đo ở chương 3
+không phụ thuộc người dùng chọn trang nào.
+
+**Tự nhận diện vị trí và vị trí khác.** Trên trang Trò chuyện (và khi người dùng
+chọn "Tự nhận diện từ JD" ở trang Từng bước), vị trí được nhận diện bằng
+career_rag/extraction/position_detect.py. Mô hình nhận đoạn đầu JD và danh sách mã
+vị trí, mỗi mã kèm vài kỹ năng tiêu biểu đọc từ danh mục; danh sách vị trí không viết
+cứng trong code. Code chỉ nhận mã khi mã có trong danh mục và mô hình báo khớp rõ.
+Không gọi được mô hình thì có đường lui bằng luật: đếm số kỹ năng của từng vị trí xuất
+hiện trong JD; vị trí dẫn đầu phải có ít nhất 3 kỹ năng và gấp ít nhất 2 lần vị trí
+thứ hai. Không đạt các điều kiện trên thì JD được xử lý theo chế độ "vị trí khác":
+kỹ năng chuẩn hóa được trên danh mục thì dùng tên chuẩn, còn lại giữ tên như JD viết
+và chỉ hiển thị kèm cảnh báo. Truy xuất học liệu cho vị trí khác không lọc theo vị
+trí, chỉ chạy cho kỹ năng có tên chuẩn. Chế độ này không thuộc phạm vi đánh giá định
+lượng; kết quả nhận diện luôn chỉ là đề xuất và người dùng đổi được.
+
+**Lấy JD từ link tin tuyển dụng.** Người dùng có thể dán một link thay cho văn bản
+JD. career_rag/extraction/jd_fetch.py tải đúng trang đó một lần và không đi theo link
+nào khác trên trang, nên đây không phải crawler và không trái với phạm vi "không crawl
+tự động trang tuyển dụng". Vì ứng dụng chạy trên máy chủ dùng chung, module có các
+lớp bảo vệ trước việc bị lợi dụng để truy cập mạng nội bộ: chỉ nhận http/https ở cổng
+mặc định; phân giải tên miền rồi chặn mọi địa chỉ loopback, nội bộ, link-local,
+multicast và dành riêng, kể cả IPv6; kiểm tra lại ở mỗi lần chuyển hướng (tối đa 3
+lần); giới hạn thời gian 10 giây và dung lượng 2MB. User-Agent ghi đúng tên ứng dụng,
+không giả trình duyệt; trang chặn truy cập thì báo lỗi và mời dán văn bản, không tìm
+cách vượt. Nội dung được trích theo hai cách. Trang có dữ liệu có cấu trúc JobPosting
+theo schema.org thì đọc thẳng tiêu đề, công ty và mô tả, không gọi mô hình. Trang
+không có thì code đánh số các dòng văn bản chính của trang, mô hình chỉ ra khoảng dòng
+thuộc mô tả công việc, rồi code ghép lại đúng các dòng đó; mô hình chỉ chọn được nội
+dung có trên trang chứ không thêm được chữ nào.
+
+**Trả lời câu hỏi thêm.** Sau khi phân tích, người dùng có thể gõ câu hỏi tự do như
+"vì sao tôi thiếu Docker?" hay "học SQL ở đâu?". career_rag/generation/chat_answer.py
+giữ cách chia việc chung của nhóm generation. Code dựng ngữ cảnh gồm vị trí và từng
+kỹ năng JD yêu cầu kèm mức yêu cầu, hiện trạng minh chứng và việc người dùng đã xác
+nhận hay chưa, không đưa nguyên văn CV vào prompt. Kỹ năng được nhắc trong câu hỏi
+được chuẩn hóa và dùng để truy xuất tối đa 4 học liệu trong kho, mỗi học liệu mang mã
+TL như ở lộ trình học. Mô hình trả câu hỏi có thuộc phạm vi hay không, câu trả lời và
+các mã đã dùng. Câu hỏi ngoài phạm vi (CV, JD, kỹ năng, học tập, chuẩn bị ứng tuyển
+cho vị trí đang xét) nhận một câu từ chối cố định; URL mô hình tự viết bị xóa; link
+chỉ được gắn từ kho theo mã.
+
+**Lộ trình theo giai đoạn và củng cố sau phỏng vấn.** Lộ trình học chia bước thành ba
+giai đoạn theo luật tất định: "Nền tảng" gồm kỹ năng bắt buộc còn thiếu, "Củng cố"
+gồm kỹ năng bắt buộc mới có minh chứng một phần, "Nâng cao / lợi thế" gồm kỹ năng ưu
+tiên. Sau phỏng vấn thử, người dùng có thể tích "Đưa … vào lộ trình học" cho kỹ năng
+mình thấy trả lời chưa tốt; khi lập lại lộ trình, các kỹ năng này được thêm vào giai
+đoạn "Củng cố" kèm ghi chú lý do. Chỉ kỹ năng có trong JD mới được thêm; đây là lựa
+chọn của người dùng, mô hình không tự quyết kỹ năng nào cần củng cố.
+
+**Tìm kiếm web và vòng bổ sung kho.** Khi kho không có học liệu cho một kỹ năng, lộ
+trình học có thể tìm trên web qua career_rag/rag/web_search.py (nhà cung cấp Tavily).
+Chức năng này mặc định tắt và chỉ chạy khi cấu hình bật và có khóa. Nó chỉ tìm cho
+kỹ năng mà kho không trả về học liệu nào, tối đa 5 kỹ năng, mỗi kỹ năng 3 kết quả.
+Câu truy vấn chỉ gồm tên kỹ năng và tên vị trí. Kết quả bị lọc: chỉ giữ http/https,
+bỏ trùng và bỏ các tên miền trong danh sách chặn (trang tuyển dụng, mạng xã hội). Kết
+quả web mang mã riêng W1, W2… và tuân theo cùng quy tắc gắn nguồn bằng mã như học
+liệu kho. Trên giao diện, chúng được hiển thị tách riêng với nhãn "Nguồn tìm kiếm web,
+chưa qua duyệt" và không được tính là nguồn đã kiểm chứng. Song song đó,
+career_rag/rag/kb_gaps.py ghi lại kỹ năng không có học liệu trong kho, gộp theo kỹ năng
+và vị trí, kèm tối đa 3 kết quả web làm gợi ý. Sinh viên xem danh sách này bằng
+scripts/show_kb_gaps.py, tự chọn học liệu tốt, thêm vào data/raw/learning/ rồi nạp lại
+kho. Như vậy kết quả web không bao giờ tự vào kho; mọi học liệu trong kho đều qua
+người duyệt. Việc ghi danh sách là việc phụ, lỗi ghi tệp không làm hỏng việc lập lộ
+trình.
+
+**Cổng mật khẩu chung.** Khi deploy công khai, mỗi lượt dùng tốn hạn mức gọi API.
+career_rag/ui/access.py thêm một mật khẩu chung (APP_PASSWORD) để người không có mật
+khẩu không dùng được ứng dụng. Đây không phải tài khoản hay phân quyền, vốn nằm ngoài
+phạm vi: mọi người có mật khẩu dùng chung một quyền, ứng dụng không biết ai là ai và
+không lưu gì theo người dùng. Mật khẩu để trống thì cổng tắt. Mật khẩu được so bằng
+hmac.compare_digest để không lộ thông tin qua thời gian so sánh. Nhập sai 5 lần liên
+tiếp trong một phiên thì phải chờ 30 giây. Giới hạn này tính theo phiên nên chỉ làm
+chậm việc dò thử, không thay được cơ chế xác thực thật; mức này đủ cho bản demo.
+
+### 2.5.7. Những phần chưa làm hoặc còn dự kiến
 
 Các điểm dưới đây là trạng thái thật của code và dữ liệu tại thời điểm viết, ảnh
 hưởng tới phạm vi của các mô tả ở trên.
@@ -648,11 +791,10 @@ hưởng tới phạm vi của các mô tả ở trên.
   chưa có module thực hiện. Dự kiến, chưa chốt: làm một bản gọn ở tuần 8, đọc các
   mốc từ tệp dữ liệu theo ADR 0001 mục 2, đếm số kỹ năng đã đáp ứng trên tổng số kỹ
   năng của mốc (X/Y), và dùng lại build_learning_path() để lập lộ trình tới mốc đó.
-- Tìm kiếm web để lấy học liệu khi kho không có (ADR 0001 mục 6) đã có code
-  (career_rag/rag/web_search.py), nhưng mặc định tắt; kết quả web luôn được ghi là
-  "chưa qua duyệt". Kỹ năng không tìm được học liệu trong kho được ghi lại
-  (career_rag/rag/kb_gaps.py) để sinh viên tự duyệt và bổ sung kho. Phần này chưa
-  được mô tả chi tiết trong chương.
+- Tìm kiếm web (mục 2.5.6) mặc định tắt và chưa được bật trong lần chạy thử nào có
+  ghi kết quả; chất lượng kết quả web chưa được đánh giá.
+- Chế độ "vị trí khác" và chức năng trả lời câu hỏi thêm không thuộc phạm vi đánh giá
+  định lượng ở chương 3.
 - Kho học liệu đã có 147 bản ghi, nhưng chưa có phép đo truy xuất nào (Hit@5 dự kiến
   ở tuần 6). Bảng kỹ năng gần còn rỗng, nên nhãn partial dựa trên kỹ năng gần hiện
   không bao giờ xuất hiện.
