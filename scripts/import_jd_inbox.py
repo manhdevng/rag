@@ -46,7 +46,15 @@ from career_rag.extraction import jd_fetch  # noqa: E402
 from career_rag.extraction.jd_fetch import FetchedJD  # noqa: E402
 from evaluation.gold_schema import EVAL_JD_NUMBERS, POSITIONS  # noqa: E402
 from scripts.check_raw_data import Report, check_jd_file, parse_jd_text  # noqa: E402
-from scripts.new_jd import NewJdError, create_jd, guess_language, guess_source  # noqa: E402
+from scripts.new_jd import (  # noqa: E402
+    DEV_NUMBERS,
+    EVAL_NUMBERS,
+    NewJdError,
+    create_jd,
+    existing_jds,
+    guess_language,
+    guess_source,
+)
 
 INBOX_DIR = config.DATA_DIR / "jd_inbox"
 DONE_DIRNAME = "da_nhap"
@@ -246,6 +254,31 @@ def check_draft(draft: JDDraft) -> tuple[str, list[str]]:
     if reject:
         return f"không ghi: {reject} (xóa khối nếu đúng là tin không phù hợp)", []
     return "", [caution] if caution else []
+
+
+def link_problem(url: str) -> str:
+    """Lý do link chưa dùng được (rỗng nếu ổn): phải là http/https và là trang của MỘT tin."""
+    url = (url or "").strip()
+    if not url:
+        return "Cần dán link tin tuyển dụng."
+    parts = urlparse(url)
+    if parts.scheme not in ("http", "https") or not parts.hostname:
+        return "Link phải bắt đầu bằng http:// hoặc https://."
+    if len(parts.path.strip("/")) < 5:
+        return ("Đây có vẻ là trang chủ hoặc trang danh sách, không phải trang của một tin. "
+                "Bấm vào một tin để mở trang chi tiết rồi copy link trên thanh địa chỉ.")
+    return ""
+
+
+def planned_filename(draft: JDDraft, position: str, jd_dir: Path) -> str:
+    """Tên file sẽ ghi nếu lưu bây giờ (cùng thứ tự với save_draft); rỗng nếu đã hết số."""
+    taken = set(existing_jds(jd_dir, position))
+    order = [draft.jd_set] if draft.jd_set in ("eval", "dev") else ["eval", "dev"]
+    for jd_set in order:
+        for number in EVAL_NUMBERS if jd_set == "eval" else DEV_NUMBERS:
+            if number not in taken:
+                return f"{position}_{number:02d}.txt"
+    return ""
 
 
 def save_draft(draft: JDDraft, position: str, jd_dir: Path) -> Path:

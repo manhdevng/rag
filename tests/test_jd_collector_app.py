@@ -58,30 +58,66 @@ def test_save_draft_and_progress(tmp_path):
     assert progress["data_analyst"].files == ()
 
 
+def submit_link(at: AppTest, url: str) -> AppTest:
+    at.text_input(key="input_url").input(url)
+    next(b for b in at.button if b.label == "Xem trước").click().run()
+    return at
+
+
+def save_button(at: AppTest):
+    return next(b for b in at.button if b.label == "Lưu")
+
+
+def test_link_problem_rules():
+    assert inbox_tool.link_problem("") == "Cần dán link tin tuyển dụng."
+    assert "http" in inbox_tool.link_problem("itviec.com/it-jobs/python-1")
+    assert "trang chủ" in inbox_tool.link_problem("https://www.vietnamworks.com/?utm_source=google")
+    assert inbox_tool.link_problem("https://itviec.com/it-jobs/python-fresher-1234") == ""
+
+
+def test_planned_filename(tmp_path):
+    jd_dir = tmp_path / "jd"
+    assert inbox_tool.planned_filename(draft(), "backend", jd_dir) == "backend_01.txt"
+    assert inbox_tool.planned_filename(draft(jd_set="dev"), "backend", jd_dir) == "backend_11.txt"
+    inbox_tool.save_draft(draft(), "backend", jd_dir)
+    assert inbox_tool.planned_filename(draft(), "backend", jd_dir) == "backend_02.txt"
+
+
 def test_page_preview_then_save(jd_dir):
     at = AppTest.from_file(APP, default_timeout=30)
     at.run()
     assert not at.exception
-    at.text_input[0].input("https://itviec.com/it-jobs/7?utm_source=abc")
-    at.button[0].click().run()  # Xem trước (nút gửi của form)
+    submit_link(at, "https://itviec.com/it-jobs/7?utm_source=abc")
     assert not at.exception and not at.error
     assert at.text_input(key="draft_company").value == "Công ty Hư Cấu"
-    save = next(b for b in at.button if b.label == "Lưu vào data/raw/jd")
-    assert save.disabled  # phải tích xác nhận trước
-    at.text_input(key="draft_company").input("Công ty Hư Cấu Sửa Tên")
-    at.checkbox[0].check().run()
-    next(b for b in at.button if b.label == "Lưu vào data/raw/jd").click().run()
+    assert save_button(at).disabled  # chưa tích xác nhận
+    at.text_input(key="draft_company").input("Công ty Hư Cấu Sửa Tên").run()
+    at.checkbox(key="confirm_draft").check().run()
+    assert not save_button(at).disabled
+    save_button(at).click().run()
     assert not at.exception
     assert any("Đã lưu backend_01.txt" in s.value for s in at.success)
+    assert at.text_input(key="input_url").value == ""  # ô link được xóa cho tin tiếp theo
     text = (jd_dir / "backend_01.txt").read_text(encoding="utf-8")
     assert "company: Công ty Hư Cấu Sửa Tên" in text
     assert "url: https://itviec.com/it-jobs/7\n" in text  # đã bỏ mã theo dõi
 
 
-def test_page_blocks_senior_and_duplicates(jd_dir):
+def test_page_rejects_homepage_and_senior(jd_dir):
     at = AppTest.from_file(APP, default_timeout=30)
     at.run()
-    at.text_input[0].input("https://itviec.com/it-jobs/senior-1")
-    at.button[0].click().run()
+    submit_link(at, "https://www.vietnamworks.com/?utm_source=google")
+    assert any("trang chủ" in e.value for e in at.error)
+    submit_link(at, "https://itviec.com/it-jobs/senior-1")
     assert any("không phải Fresher/Junior" in e.value for e in at.error)
-    assert not any(b.label == "Lưu vào data/raw/jd" for b in at.button)
+    assert save_button(at).disabled
+
+
+def test_page_blocks_empty_company(jd_dir):
+    at = AppTest.from_file(APP, default_timeout=30)
+    at.run()
+    submit_link(at, "https://itviec.com/it-jobs/8")
+    at.text_input(key="draft_company").input("").run()
+    assert any("Cần tên công ty" in e.value for e in at.error)
+    at.checkbox(key="confirm_draft").check().run()
+    assert save_button(at).disabled

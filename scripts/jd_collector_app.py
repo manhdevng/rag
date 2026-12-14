@@ -2,14 +2,18 @@
 
     .venv/bin/streamlit run scripts/jd_collector_app.py --server.port 8503
 
-Cùng quy trình với scripts/import_jd_inbox.py (ADR 0001 mục 3.1, sửa đổi 14/12/2026), chỉ thêm
-giao diện: sinh viên tự chọn tin trên trang tuyển dụng, dán link (hoặc link kèm nội dung tin), bấm
-"Xem trước" để công cụ tải đúng link đó một lần hoặc tách nội dung đã dán, đọc lại rồi mới bấm "Lưu".
-Nguyên văn JD không sửa được trên trang; chỉ tiêu đề, công ty, nguồn, ngôn ngữ là siêu dữ liệu nên
-sửa được khi công cụ đoán sai. Trang không tự tìm tin, không mở trang danh sách.
+Cùng quy trình với scripts/import_jd_inbox.py (ADR 0001 mục 3.1, sửa đổi 14/12/2026): sinh viên tự
+chọn tin, dán link (hoặc dán nội dung khi trang bị chặn), xem trước, xác nhận rồi mới lưu. Trang
+không tự tìm tin, không mở trang danh sách.
+
+Giao diện dùng chung với ứng dụng chính (career_rag/ui/theme.py): nền gradient, thanh bên tối có
+logo và khối trạng thái, hàng viên thuốc tiến độ, thẻ viền bo có ô biểu tượng, nút có icon Material.
+Hướng dẫn chi tiết nằm trong tooltip (?) của từng trường để trang gọn.
 """
 from __future__ import annotations
 
+import datetime as dt
+import html
 import sys
 from pathlib import Path
 
@@ -20,218 +24,291 @@ import streamlit as st  # noqa: E402
 
 from career_rag import config  # noqa: E402
 from career_rag.extraction import jd_fetch  # noqa: E402
+from career_rag.ui import theme  # noqa: E402
 from scripts.check_raw_data import MAX_JD_PER_COMPANY, Report, check_jd_file  # noqa: E402
 from scripts.import_jd_inbox import (  # noqa: E402
     InboxBlock,
     JDDraft,
     _url_key,
     check_draft,
+    clean_url,
     collection_progress,
     existing_urls,
+    link_problem,
+    planned_filename,
     prepare_block,
     save_draft,
     trim_paste,
 )
-from scripts.new_jd import NewJdError  # noqa: E402
+from scripts.new_jd import SOURCE_BY_DOMAIN, NewJdError  # noqa: E402
 
 JD_DIR = config.RAW_JD_DIR
 TARGET_PER_SET = 10
+TOTAL_TARGET = 60
 
 POSITION_LABELS = {
-    "backend": "Backend Developer (Fresher/Junior)",
-    "data_analyst": "Data Analyst (Fresher/Junior)",
-    "digital_mkt": "Digital Marketing Executive (≤ 2 năm)",
+    "backend": "Backend Developer",
+    "data_analyst": "Data Analyst",
+    "digital_mkt": "Digital Marketing",
 }
-SET_LABELS = {"": "Tự động (tập đánh giá trước)", "eval": "Tập đánh giá (01–10)",
-              "dev": "Tập phát triển (11–20)"}
-KEYWORDS = {
-    "backend": "Python Fresher · Java Junior · Backend Intern · Node.js Junior · PHP Fresher",
-    "data_analyst": "Data Analyst Fresher · Junior Data Analyst · BI Analyst · Reporting Analyst",
-    "digital_mkt": "Digital Marketing Executive · Performance Marketing · SEO Executive · Content Marketing",
-}
+SET_LABELS = {"": "Tự động", "eval": "Đánh giá (01–10)", "dev": "Phát triển (11–20)"}
+LANGUAGE_LABELS = {"vi": "Tiếng Việt", "en": "Tiếng Anh"}
+KNOWN_SOURCES = list(dict.fromkeys(SOURCE_BY_DOMAIN.values()))
 SITES = (
-    ("ITviec", "https://itviec.com", "Dán link là đủ, công cụ tự lấy nội dung."),
-    ("TopCV", "https://www.topcv.vn", "Thử dán link; bị chặn thì dán thêm nội dung."),
-    ("VietnamWorks", "https://www.vietnamworks.com", "Cần dán thêm nội dung (Ctrl+A, Ctrl+C)."),
+    ("ITviec", "https://itviec.com"),
+    ("TopCV", "https://www.topcv.vn"),
+    ("VietnamWorks", "https://www.vietnamworks.com"),
 )
+
+URL_HELP = ("Mở trang chi tiết của MỘT tin rồi copy link trên thanh địa chỉ. "
+            "Mã theo dõi (utm_…, gclid…) được tự bỏ.")
+PASTE_HELP = ("Chỉ cần khi trang bị chặn (thường là VietnamWorks): Ctrl+A, Ctrl+C trên trang tin rồi "
+              "dán vào. Mô hình chỉ chọn các dòng thuộc tin, không viết lại chữ nào.")
+SET_HELP = "Tự động: điền tập đánh giá 01–10 trước, đủ thì sang 11–20."
+CRITERIA_HELP = ("Fresher/Junior/Intern hoặc không ghi cấp bậc (Digital Marketing ≤ 2 năm); "
+                 f"mỗi công ty tối đa {MAX_JD_PER_COMPANY} tin một vị trí; trộn khoảng 6–7 tin Việt, "
+                 "3–4 tin Anh mỗi 10 tin; nhiều quy mô công ty (ADR 0001 mục 3.1).")
+CONFIRM_LABEL = "Tin đúng vị trí, đúng cấp bậc và đủ nội dung"
 
 DRAFT = "collector_draft"
 DRAFT_POSITION = "collector_draft_position"
 LAST_SAVED = "collector_last_saved"
-# Khóa các ô siêu dữ liệu sửa được, nạp lại mỗi lần có bản xem trước mới.
+CLEAR_INPUT = "collector_clear_input"
+CONFIRM_KEY = "confirm_draft"
 FIELD_KEYS = {"title": "draft_title", "company": "draft_company", "source": "draft_source",
               "language": "draft_language"}
 
+# Biểu tượng đầu thẻ, cùng nét vẽ với các thẻ của ứng dụng chính.
+CARD_ICONS = {
+    "link": theme._icon('<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"></path>'
+                        '<path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"></path>'),
+    "doc": theme._icon('<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path>'
+                       '<path d="M14 3v6h6"></path><path d="M8 13h8"></path><path d="M8 17h5"></path>'),
+}
+BRIEFCASE_SVG = (
+    '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" '
+    'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    '<rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2">'
+    '</path><path d="M3 13h18"></path></svg>'
+)
 
-def sidebar_progress() -> None:
-    st.sidebar.header("Tiến độ")
-    progress = collection_progress(JD_DIR)
+
+def html_block(fragment: str) -> None:
+    st.markdown(fragment, unsafe_allow_html=True)
+
+
+def card_header(title: str, icon: str, pill: str = "", pill_tone: str = "path") -> str:
+    pill_html = f'<span class="cr-tag cr-tag--{pill_tone}">{html.escape(pill)}</span>' if pill else ""
+    return (f'<div class="cr-card-head"><span class="cr-card-icon cr-tone--path">{CARD_ICONS[icon]}'
+            f'</span><p class="cr-card-title">{html.escape(title)}</p>{pill_html}</div>')
+
+
+# ---------------------------------------------------------------- thanh bên và đầu trang
+
+def render_sidebar(progress) -> None:
     total = sum(item.eval_count + item.dev_count for item in progress)
-    st.sidebar.metric("Tổng số JD", f"{total}/60")
+    rows = [theme.StatusItem("", f"Đã có {total}/{TOTAL_TARGET} JD", theme.TONE_STEP)]
     for item in progress:
-        st.sidebar.markdown(f"**{item.position}**")
-        st.sidebar.progress(min(item.eval_count / TARGET_PER_SET, 1.0),
-                            text=f"Tập đánh giá {item.eval_count}/{TARGET_PER_SET}")
-        st.sidebar.progress(min(item.dev_count / TARGET_PER_SET, 1.0),
-                            text=f"Tập phát triển {item.dev_count}/{TARGET_PER_SET}")
-        if item.languages:
-            st.sidebar.caption("Ngôn ngữ: " + ", ".join(f"{k} {v}" for k, v in sorted(item.languages.items())))
-        full = [name for name, count in item.companies.items() if count >= MAX_JD_PER_COMPANY]
-        if full:
-            st.sidebar.caption("Đã đủ 2 tin: " + ", ".join(full))
+        done = item.eval_count >= TARGET_PER_SET and item.dev_count >= TARGET_PER_SET
+        rows.append(theme.StatusItem(
+            POSITION_LABELS[item.position],
+            f"{item.eval_count}/{TARGET_PER_SET} · {item.dev_count}/{TARGET_PER_SET}",
+            theme.TONE_OK if done else theme.TONE_NEUTRAL,
+        ))
+    with st.sidebar:
+        html_block(
+            '<div class="cr-brand"><div class="cr-brand-icon">' + BRIEFCASE_SVG + "</div>"
+            '<div><p class="cr-brand-name">Thu thập JD</p>'
+            '<p class="cr-brand-sub">Công cụ dữ liệu · chạy trên máy</p></div></div>'
+        )
+        html_block(theme.sidebar_status_html(rows))
+        st.caption("Đánh giá · phát triển")
+        st.divider()
+        for name, url in SITES:
+            st.link_button(name, url, icon=":material/open_in_new:", use_container_width=True)
+        st.caption("Tiêu chí chọn tin", help=CRITERIA_HELP)
 
 
-def guide_tab() -> None:
-    st.subheader("Mỗi tin mất khoảng 1 phút")
-    st.markdown(
-        "1. Mở một trang tuyển dụng bên dưới, tìm theo từ khóa gợi ý.\n"
-        "2. **Tự đọc và chọn tin** đạt đủ tiêu chí (bảng dưới).\n"
-        "3. Copy link tin, sang thẻ **Nhập tin**, dán vào, bấm **Xem trước**.\n"
-        "4. Đọc lại nội dung, sửa tên công ty hoặc tiêu đề nếu đoán sai, tích xác nhận, bấm **Lưu**."
-    )
-    st.markdown("**Tiêu chí chọn tin (ADR 0001 mục 3.1)**")
-    st.markdown(
-        "- Fresher, Junior, Intern hoặc không ghi cấp bậc; Digital Marketing tối đa 2 năm kinh nghiệm.\n"
-        f"- Mỗi công ty tối đa {MAX_JD_PER_COMPANY} tin cho một vị trí.\n"
-        "- Trộn tiếng Việt và tiếng Anh (khoảng 6–7 tin Việt, 3–4 tin Anh mỗi 10 tin).\n"
-        "- Nhiều quy mô công ty: lớn, vừa, startup.\n"
-        "- Chỉ lấy tin còn đăng, có mô tả công việc và yêu cầu rõ ràng."
-    )
-    st.markdown("**Từ khóa gợi ý**")
-    for position, words in KEYWORDS.items():
-        st.markdown(f"- `{position}`: {words}")
-    st.markdown("**Trang tuyển dụng**")
-    columns = st.columns(len(SITES))
-    for column, (name, url, note) in zip(columns, SITES):
-        with column:
-            st.link_button(name, url, use_container_width=True)
-            st.caption(note)
+def status_bar(progress) -> None:
+    pills = []
+    for item in progress:
+        count = item.eval_count + item.dev_count
+        tone = theme.TONE_OK if count >= 2 * TARGET_PER_SET else theme.TONE_NEUTRAL
+        pills.append(theme.StatusItem(POSITION_LABELS[item.position], f"{count}/{2 * TARGET_PER_SET}", tone))
+    html_block(theme.status_bar_html(pills))
 
 
-def preview(position: str, url: str, pasted: str, jd_set: str) -> None:
-    fields = {"url": url.strip()}
-    if jd_set:
-        fields["set"] = jd_set
-    block = InboxBlock(fields=fields, body=pasted.strip(), raw="")
+# ---------------------------------------------------------------- thẻ nhập link
+
+def input_card() -> None:
+    with st.container(border=True):
+        html_block(card_header("Tin tuyển dụng", "link"))
+        with st.form("collector_input", border=False):
+            left, right = st.columns(2)
+            position = left.selectbox("Vị trí", list(POSITION_LABELS), format_func=POSITION_LABELS.get,
+                                      key="input_position")
+            jd_set = right.selectbox("Tập", list(SET_LABELS), format_func=SET_LABELS.get,
+                                     key="input_set", help=SET_HELP)
+            url = st.text_input("Link tin", key="input_url", help=URL_HELP,
+                                placeholder="https://itviec.com/it-jobs/...")
+            with st.expander("Trang bị chặn? Dán nội dung tin"):
+                pasted = st.text_area("Nội dung tin", key="input_paste", height=140, help=PASTE_HELP,
+                                      label_visibility="collapsed",
+                                      placeholder="Dán toàn bộ nội dung trang tin vào đây")
+            submitted = st.form_submit_button("Xem trước", type="primary", icon=":material/visibility:")
+    if submitted:
+        load_draft(position, jd_set, url, pasted)
+
+
+def load_draft(position: str, jd_set: str, url: str, pasted: str) -> None:
+    st.session_state.pop(DRAFT, None)
+    problem = link_problem(url)
+    if not problem and _url_key(clean_url(url)) in existing_urls(JD_DIR):
+        problem = "Link này đã có trong bộ dữ liệu."
+    if problem:
+        st.error(problem, icon=":material/link_off:")
+        return
+    block = InboxBlock(fields={"url": url.strip(), "set": jd_set}, body=pasted.strip(), raw="")
     with st.spinner("Đang lấy nội dung tin..."):
         draft, reason = prepare_block(
             block, fetch=jd_fetch.fetch_jd, trim=trim_paste, known_urls=existing_urls(JD_DIR),
         )
     if draft is None:
-        st.session_state.pop(DRAFT, None)
-        st.error(reason.replace("dòng url: của khối này", "ô \"Nội dung tin\"")
-                 .replace(" rồi chạy lại", " rồi bấm Xem trước lại"))
+        st.error(reason.replace("dòng url: của khối này", "mục \"Trang bị chặn? Dán nội dung tin\"")
+                 .replace(" rồi chạy lại", " rồi bấm Xem trước lại"), icon=":material/error:")
         return
     st.session_state[DRAFT] = draft
     st.session_state[DRAFT_POSITION] = position
-    for attr, key in FIELD_KEYS.items():
-        st.session_state[key] = getattr(draft, attr) if attr != "language" else (
-            draft.language if draft.language in ("vi", "en") else "vi"
-        )
+    st.session_state[FIELD_KEYS["title"]] = draft.title
+    st.session_state[FIELD_KEYS["company"]] = draft.company
+    st.session_state[FIELD_KEYS["source"]] = draft.source
+    st.session_state[FIELD_KEYS["language"]] = draft.language if draft.language in LANGUAGE_LABELS else "vi"
+    st.session_state[CONFIRM_KEY] = False
 
 
-def draft_form(draft: JDDraft, position: str) -> None:
-    st.divider()
-    st.subheader("Xem trước")
-    st.caption(f"Vị trí: **{position}** · Link: {draft.url}")
-    left, right = st.columns(2)
-    left.text_input("Tiêu đề vị trí", key=FIELD_KEYS["title"])
-    right.text_input("Công ty", key=FIELD_KEYS["company"])
-    left.text_input("Nguồn", key=FIELD_KEYS["source"])
-    right.selectbox("Ngôn ngữ của JD", ["vi", "en"], key=FIELD_KEYS["language"])
-    for attr, key in FIELD_KEYS.items():
-        setattr(draft, attr, " ".join(str(st.session_state.get(key, "")).split()))
-    st.text_area("Nguyên văn JD sẽ được lưu (không sửa ở đây)", draft.body, height=320, disabled=True)
+# ---------------------------------------------------------------- thẻ xem trước
 
+def company_count(position: str, company: str) -> int:
+    key = " ".join(company.split()).casefold()
+    item = {entry.position: entry for entry in collection_progress(JD_DIR)}[position]
+    return sum(count for name, count in item.companies.items() if name.casefold() == key)
+
+
+def preview_card(draft: JDDraft, position: str) -> None:
+    filename = planned_filename(draft, position, JD_DIR)
     reject, cautions = check_draft(draft)
-    for warning in draft.warnings + cautions:
-        st.warning(warning)
-    company_key = " ".join(draft.company.split()).casefold()
-    progress = {item.position: item for item in collection_progress(JD_DIR)}[position]
-    used = sum(count for name, count in progress.companies.items() if name.casefold() == company_key)
-    if used >= MAX_JD_PER_COMPANY:
-        st.error(f"Công ty này đã có {used} tin ở vị trí {position}; chọn tin của công ty khác.")
-        return
-    if reject:
-        st.error(reject)
-        return
-    confirmed = st.checkbox("Tôi đã đọc tin này: đúng vị trí, đúng cấp Fresher/Junior, nội dung đầy đủ.")
-    save, discard = st.columns(2)
-    if save.button("Lưu vào data/raw/jd", type="primary", disabled=not confirmed,
-                   use_container_width=True):
-        try:
-            path = save_draft(draft, position, JD_DIR)
-        except NewJdError as exc:
-            st.error(f"Không lưu được: {exc}")
-            return
-        report = Report()
-        check_jd_file(path, position, report)
-        st.session_state[LAST_SAVED] = (path.name, report.errors + report.warnings)
-        st.session_state.pop(DRAFT, None)
-        st.rerun()
-    if discard.button("Bỏ tin này", use_container_width=True):
-        st.session_state.pop(DRAFT, None)
-        st.rerun()
+    problems: list[str] = []
+    with st.container(border=True):
+        html_block(card_header("Xem trước", "doc", pill=filename or "Tập đã đủ",
+                               pill_tone="path" if filename else "interview"))
+        st.caption(f"{POSITION_LABELS[position]} · {draft.url} · lấy ngày {dt.date.today().isoformat()}")
+        if not filename:
+            problems.append("full")
+
+        left, right = st.columns(2)
+        title = left.text_input("Tiêu đề", key=FIELD_KEYS["title"], max_chars=150)
+        company = right.text_input("Công ty", key=FIELD_KEYS["company"])
+        sources = KNOWN_SOURCES + ([draft.source] if draft.source not in KNOWN_SOURCES else [])
+        left.selectbox("Nguồn", sources, key=FIELD_KEYS["source"], accept_new_options=True)
+        right.selectbox("Ngôn ngữ", list(LANGUAGE_LABELS), format_func=LANGUAGE_LABELS.get,
+                        key=FIELD_KEYS["language"])
+
+        if not title.strip():
+            problems.append("Cần tiêu đề vị trí.")
+        if not company.strip():
+            problems.append("Cần tên công ty.")
+        elif company_count(position, company) >= MAX_JD_PER_COMPANY:
+            problems.append(f"Công ty này đã đủ {MAX_JD_PER_COMPANY} tin ở vị trí này.")
+        if reject and "Fresher/Junior" in reject:
+            problems.append(reject)
+
+        draft.title = " ".join(title.split())
+        draft.company = " ".join(company.split())
+        draft.source = " ".join(str(st.session_state.get(FIELD_KEYS["source"]) or "").split())
+        draft.language = st.session_state.get(FIELD_KEYS["language"], "vi")
+        if not draft.source:
+            problems.append("Cần nguồn.")
+
+        lines = sum(1 for line in draft.body.splitlines() if line.strip())
+        st.text_area(f"Nguyên văn JD · {lines} dòng", draft.body, height=280, disabled=True,
+                     help="Dữ liệu gốc, lưu đúng như trên trang. Sai hoặc lẫn tin khác thì bấm Bỏ tin.")
+        for message in problems:
+            if message != "full":
+                st.error(message, icon=":material/error:")
+        for warning in draft.warnings + cautions:
+            st.warning(warning, icon=":material/warning:")
+
+        confirmed = st.checkbox(CONFIRM_LABEL, key=CONFIRM_KEY, help=CRITERIA_HELP)
+        _, discard_col, save_col = st.columns([3, 1, 1])
+        if discard_col.button("Bỏ tin", icon=":material/close:", use_container_width=True):
+            st.session_state.pop(DRAFT, None)
+            st.rerun()
+        if save_col.button("Lưu", type="primary", icon=":material/save:", use_container_width=True,
+                           disabled=bool(problems) or not confirmed):
+            save(draft, position)
 
 
-def import_tab() -> None:
+def save(draft: JDDraft, position: str) -> None:
+    try:
+        path = save_draft(draft, position, JD_DIR)
+    except NewJdError as exc:
+        st.error(f"Không lưu được: {exc}", icon=":material/error:")
+        return
+    report = Report()
+    check_jd_file(path, position, report)
+    st.session_state[LAST_SAVED] = (path.name, report.errors + report.warnings)
+    st.session_state.pop(DRAFT, None)
+    st.session_state[CLEAR_INPUT] = True  # xóa ô link ở lần chạy sau, trước khi vẽ ô
+    st.rerun()
+
+
+# ---------------------------------------------------------------- các thẻ trang
+
+def collect_tab() -> None:
+    if st.session_state.pop(CLEAR_INPUT, False):
+        st.session_state["input_url"] = ""
+        st.session_state["input_paste"] = ""
     saved = st.session_state.pop(LAST_SAVED, None)
     if saved:
         name, problems = saved
-        st.success(f"Đã lưu {name}.")
+        st.success(f"Đã lưu {name}.", icon=":material/check_circle:")
         for line in problems:
-            st.warning(line)
-    with st.form("collector_input", clear_on_submit=False):
-        position = st.selectbox("Vị trí", list(POSITION_LABELS), format_func=POSITION_LABELS.get)
-        url = st.text_input("Link tin tuyển dụng", placeholder="https://itviec.com/it-jobs/...")
-        pasted = st.text_area(
-            "Nội dung tin (chỉ cần khi trang bị chặn, ví dụ VietnamWorks: Ctrl+A, Ctrl+C trên trang tin rồi dán)",
-            height=140,
-        )
-        jd_set = st.selectbox("Đưa vào tập", list(SET_LABELS), format_func=SET_LABELS.get)
-        submitted = st.form_submit_button("Xem trước", type="primary")
-    if submitted:
-        if not url.strip():
-            st.error("Cần dán link tin tuyển dụng.")
-        elif _url_key(url) in existing_urls(JD_DIR):
-            st.info("Link này đã có trong data/raw/jd/.")
-        else:
-            preview(position, url, pasted, jd_set)
+            st.warning(line, icon=":material/warning:")
+    input_card()
     draft = st.session_state.get(DRAFT)
     if draft is not None:
-        draft_form(draft, st.session_state[DRAFT_POSITION])
+        preview_card(draft, st.session_state[DRAFT_POSITION])
 
 
-def existing_tab() -> None:
-    for item in collection_progress(JD_DIR):
-        st.markdown(f"**{item.position}** · {len(item.files)} JD")
-        if not item.files:
+def saved_tab(progress) -> None:
+    rows = [
+        {"Vị trí": POSITION_LABELS[item.position], "File": name,
+         "Tập": "đánh giá" if int(name[-6:-4]) <= 10 else "phát triển",
+         "Tiêu đề": meta.get("title", ""), "Công ty": meta.get("company", ""),
+         "Nguồn": meta.get("source", ""), "Ngôn ngữ": meta.get("language", ""),
+         "Ngày lấy": meta.get("accessed", "")}
+        for item in progress for name, meta in item.files
+    ]
+    with st.container(border=True):
+        html_block(card_header("JD đã lưu", "doc", pill=f"{len(rows)}/{TOTAL_TARGET}"))
+        if rows:
+            st.dataframe(rows, hide_index=True, use_container_width=True)
+            st.caption("Lưu nhầm: xóa file trong data/raw/jd/ trước khi gán nhãn.")
+        else:
             st.caption("Chưa có JD nào.")
-            continue
-        rows = [
-            {"File": name, "Tập": "đánh giá" if int(name[-6:-4]) <= 10 else "phát triển",
-             "Tiêu đề": meta.get("title", ""), "Công ty": meta.get("company", ""),
-             "Nguồn": meta.get("source", ""), "Ngôn ngữ": meta.get("language", ""),
-             "Ngày lấy": meta.get("accessed", "")}
-            for name, meta in item.files
-        ]
-        st.dataframe(rows, hide_index=True, use_container_width=True)
-    st.caption("Lưu nhầm một tin: xóa file đó trong data/raw/jd/ (chỉ ngay sau khi lưu, trước khi gán nhãn).")
 
 
 def main() -> None:
-    st.set_page_config(page_title="Thu thập JD", page_icon=":material/work:", layout="wide")
-    st.title("Thu thập JD cho bộ dữ liệu")
-    st.caption("Công cụ cho sinh viên, chạy trên máy, không thuộc ứng dụng. Bạn chọn tin; công cụ "
-               "chỉ tải đúng link bạn dán, một lần, rồi chờ bạn xem trước và bấm lưu.")
-    sidebar_progress()
-    guide, collect, existing = st.tabs(["1. Hướng dẫn và tiêu chí", "2. Nhập tin", "3. JD đã có"])
-    with guide:
-        guide_tab()
+    st.set_page_config(page_title="Thu thập JD", page_icon=":material/work:")
+    html_block(theme.base_css())
+    progress = collection_progress(JD_DIR)
+    render_sidebar(progress)
+    status_bar(progress)
+    collect, saved = st.tabs([":material/add_link: Nhập tin", ":material/folder_open: Đã lưu"])
     with collect:
-        import_tab()
-    with existing:
-        existing_tab()
+        collect_tab()
+    with saved:
+        saved_tab(progress)
 
 
 main()
