@@ -79,24 +79,46 @@ def test_missing_key_uses_rules_when_jd_extractor_given(no_key):
     assert outcome.fallback_reason == display.NO_KEY_FALLBACK_NOTE
 
 
-def test_missing_key_blocks_real_jd_extraction(no_key, monkeypatch):
+def test_missing_key_extracts_jd_by_rules(no_key, monkeypatch):
     from career_rag.extraction import skill_extractor
 
     def must_not_run(lines):
-        raise AssertionError("không được gọi trích JD khi thiếu khóa")
+        raise AssertionError("không được gọi trích JD bằng mô hình khi thiếu khóa")
 
     monkeypatch.setattr(skill_extractor, "extract_jd_skills", must_not_run)
-    with pytest.raises(errors.MissingAPIKeyError) as info:
-        service.run_analysis(CV_TEXT, JD, "backend", TAXONOMY, related_skills={})
-    assert display.JD_NEEDS_MODEL_NOTE in str(info.value)
+    outcome = service.run_analysis(CV_TEXT, JD, "backend", TAXONOMY, related_skills={})
+    assert outcome.jd_extraction == "rules"
+    assert outcome.classifier == "rule"
+    assert outcome.fallback_reason == display.JD_RULES_NO_KEY_NOTE
+    assert [r.canonical for r in outcome.result.jd.requirements] == ["Python", "FastAPI", "Docker"]
+    labels = {e.canonical: e.evidence for e in outcome.result.evidences}
+    assert labels["FastAPI"] == "evidenced"
 
 
-def test_jd_extraction_error_has_no_fallback(with_key):
+def test_jd_extraction_error_falls_back_to_rules(with_key):
+    calls = []
+
     def broken(lines):
-        raise RuntimeError("429")
+        calls.append(1)
+        raise RuntimeError("429 quota exceeded")
 
-    with pytest.raises(RuntimeError):
-        service.run_analysis(CV_TEXT, JD, "backend", TAXONOMY, related_skills={}, skill_extractor=broken)
+    outcome = service.run_analysis(
+        CV_TEXT, JD, "backend", TAXONOMY, related_skills={}, skill_extractor=broken
+    )
+    assert len(calls) == 1  # lời gọi mô hình hỏng không bị thử lại
+    assert outcome.jd_extraction == "rules"
+    assert outcome.classifier == "rule"
+    assert "RuntimeError" in outcome.fallback_reason
+    assert "429" not in outcome.fallback_reason  # không lộ nội dung lỗi
+    assert display.JD_RULES_LIMIT_NOTE in outcome.fallback_reason
+    assert [r.canonical for r in outcome.result.jd.requirements] == ["Python", "FastAPI", "Docker"]
+
+
+def test_llm_jd_extraction_is_reported(with_key):
+    outcome = service.run_analysis(
+        CV_TEXT, JD, "backend", TAXONOMY, related_skills={}, skill_extractor=FakeExtractor()
+    )
+    assert outcome.jd_extraction == "llm"
 
 
 def test_default_extractor_goes_through_skill_extractor(with_key, monkeypatch):

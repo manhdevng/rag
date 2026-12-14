@@ -98,13 +98,12 @@ def test_analysis_flow_with_rules_fallback_and_learning_path(monkeypatch):
     # Nút xóa dữ liệu phiên nằm ở khung chung app.py (test trong test_ui_chat.py).
 
 
-def test_missing_key_shows_friendly_error(monkeypatch):
+def test_missing_key_analyzes_with_rules(monkeypatch):
     monkeypatch.setattr(config, "GOOGLE_API_KEY", "")
     at = analyzed_app()
-    assert not at.exception
-    assert len(at.error) == 1
-    assert display.JD_NEEDS_MODEL_NOTE in at.error[0].value
-    assert not at.metric
+    assert not at.exception and not at.error
+    assert any(display.JD_RULES_NO_KEY_NOTE == w.value for w in at.warning)
+    assert at.metric  # vẫn có mức phù hợp, tính trên yêu cầu trích bằng luật
 
 
 def test_cv_suggestions_and_interview_tabs(monkeypatch):

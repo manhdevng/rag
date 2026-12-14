@@ -4,7 +4,8 @@
   (không lộ đường dẫn máy chủ). app.py bọc các hàm nạp bằng st.cache_resource.
 - run_analysis(): gọi pipeline.analyze với bộ phân loại minh chứng "llm"; thiếu khóa hoặc lần gọi
   mô hình ở bước phân loại minh chứng lỗi (ví dụ hết hạn mức) thì tự chuyển sang "rules" và ghi
-  rõ lý do. Bước trích yêu cầu JD cần mô hình và KHÔNG có đường lui: lỗi ở bước đó được báo lên.
+  rõ lý do. Bước trích yêu cầu JD cũng có đường lui: thiếu khóa hoặc lời gọi mô hình ở bước đó
+  lỗi thì trích bằng bộ luật (extraction/jd_rules.py) và phân loại minh chứng bằng bộ luật.
 - Vị trí: resolve_position() đổi lựa chọn trên giao diện ("Tự nhận diện", mã vị trí trong danh
   mục, "Vị trí khác…") thành PositionDetection; analyze_for_position() chạy phân tích theo đó.
 - JD mẫu: chỉ liệt kê và đọc JD của tập phát triển (config.DEV_JD_NUMBERS); file JD tập đánh giá
@@ -21,6 +22,7 @@ from pathlib import Path
 from typing import Any
 
 from career_rag import config, errors, pipeline
+from career_rag.extraction import jd_rules
 from career_rag.extraction.jd_requirements import JDSkillExtractor
 from career_rag.extraction.position_detect import (
     METHOD_USER,
@@ -31,7 +33,8 @@ from career_rag.extraction.position_detect import (
 from career_rag.extraction.skill_extractor import JDLine, JDSkillItem
 from career_rag.matching.normalizer import SkillTaxonomy, TaxonomyError
 from career_rag.ui.display import (
-    JD_NEEDS_MODEL_NOTE,
+    JD_RULES_FAILED_NOTE,
+    JD_RULES_NO_KEY_NOTE,
     LLM_FAILED_FALLBACK_NOTE,
     NO_KEY_FALLBACK_NOTE,
     POSITION_AUTO,
@@ -144,13 +147,15 @@ class AnalysisOutcome:
     """Kết quả phân tích kèm thông tin bộ phân loại đã dùng.
 
     `fallback_reason` khác rỗng khi ứng dụng đã chuyển từ "llm" sang "rules"; hiển thị cho
-    người dùng để họ biết đang dùng bộ nào.
+    người dùng để họ biết đang dùng bộ nào. `jd_extraction` là cách đã trích yêu cầu JD:
+    "llm" (mô hình) hoặc "rules" (bộ luật, jd_rules.py).
     """
 
     result: pipeline.AnalysisResult
     requested_classifier: str
     fallback_reason: str = ""
     detection: PositionDetection | None = None
+    jd_extraction: str = jd_rules.METHOD_LLM
 
     @property
     def classifier(self) -> str:
@@ -201,48 +206,59 @@ def run_analysis(
     `custom_position=True`: `position` là tên một vị trí không có trong danh mục (xem
     pipeline.analyze). Mặc định False: hành vi như trước.
 
-    - Không truyền `skill_extractor` (chạy thật): cần khóa API vì bước trích JD gọi mô hình;
-      thiếu khóa thì báo MissingAPIKeyError kèm lời giải thích, trước khi đọc CV hay gọi gì.
+    - Không truyền `skill_extractor` (chạy thật) mà thiếu khóa API: trích JD bằng bộ luật
+      (jd_rules.make_rule_extractor) và phân loại minh chứng bằng bộ luật, không gọi mô hình.
     - Lỗi người dùng (UserFacingError: CV/JD trống, PDF ảnh, ...) luôn được báo lên nguyên vẹn.
     - Lỗi khác xảy ra SAU khi đã trích xong JD (tức ở bước phân loại minh chứng bằng mô hình)
       thì chạy lại bằng "rules" với kết quả trích JD cũ (không gọi mô hình thêm lần nào).
-    - Lỗi ở bước trích JD thì báo lên: không có đường lui rule-based cho bước này.
+    - Lỗi ở bước trích JD bằng mô hình (hết hạn mức, mạng, sai schema) thì chạy lại từ đầu bằng
+      bộ luật cho cả hai bước; lời gọi mô hình hỏng không được thử lại.
     """
     if classifier not in pipeline.CLASSIFIERS:
         raise ValueError(f"classifier '{classifier}' không hợp lệ; chỉ nhận {list(pipeline.CLASSIFIERS)}")
-    if skill_extractor is None:
-        try:
-            errors.check_api_key()
-        except errors.MissingAPIKeyError as exc:
-            raise errors.MissingAPIKeyError(f"{exc} {JD_NEEDS_MODEL_NOTE}") from exc
-        key_available = True
-    else:
-        key_available = has_llm_key()
-
-    extractor = _OnceExtractor(skill_extractor or _default_jd_extractor)
+    key_available = has_llm_key()
+    rule_extractor = jd_rules.make_rule_extractor(taxonomy, position, custom_position)
+    jd_method = jd_rules.METHOD_LLM
     chosen = classifier
     reason = ""
+    if skill_extractor is None and not key_available:
+        extractor = _OnceExtractor(rule_extractor)
+        jd_method, chosen, reason = jd_rules.METHOD_RULES, "rules", JD_RULES_NO_KEY_NOTE
+    else:
+        extractor = _OnceExtractor(skill_extractor or _default_jd_extractor)
     if chosen == "llm" and not key_available:
         chosen, reason = "rules", NO_KEY_FALLBACK_NOTE
 
     related = related_skills if related_skills is not None else load_app_related_skills(taxonomy)
 
-    def run(kind: str) -> pipeline.AnalysisResult:
+    def run(kind: str, jd_extractor: JDSkillExtractor) -> pipeline.AnalysisResult:
         return pipeline.analyze(
             cv_source, jd_text, position, classifier=kind, taxonomy=taxonomy,
-            related_skills=related, skill_extractor=extractor, custom_position=custom_position,
+            related_skills=related, skill_extractor=jd_extractor, custom_position=custom_position,
         )
 
     try:
-        result = run(chosen)
+        result = run(chosen, extractor)
     except errors.UserFacingError:
         raise
     except Exception as exc:  # lỗi gọi mô hình: hết hạn mức, mạng, đầu ra sai schema...
-        if chosen != "llm" or not extractor.succeeded:
-            raise
-        reason = LLM_FAILED_FALLBACK_NOTE.format(kind=type(exc).__name__)
-        result = run("rules")
-    return AnalysisOutcome(result=result, requested_classifier=classifier, fallback_reason=reason)
+        if extractor.succeeded:
+            if chosen != "llm":
+                raise
+            # Lỗi ở bước phân loại minh chứng: giữ kết quả trích JD, chỉ đổi bộ phân loại.
+            reason = LLM_FAILED_FALLBACK_NOTE.format(kind=type(exc).__name__)
+            result = run("rules", extractor)
+        else:
+            if jd_method == jd_rules.METHOD_RULES:
+                raise  # bộ luật không gọi mạng; lỗi ở đây là lỗi code, không che đi
+            # Lỗi ở bước trích JD bằng mô hình: trích lại bằng luật, phân loại bằng luật.
+            jd_method = jd_rules.METHOD_RULES
+            reason = JD_RULES_FAILED_NOTE.format(kind=type(exc).__name__)
+            result = run("rules", rule_extractor)
+    return AnalysisOutcome(
+        result=result, requested_classifier=classifier, fallback_reason=reason,
+        jd_extraction=jd_method,
+    )
 
 
 # ---------------------------------------------------------------- vị trí

@@ -78,9 +78,19 @@ FIT_DISCLAIMER = (
     "JD này. Đây không phải điểm tuyển dụng, không xếp hạng ứng viên và không dự đoán kết quả "
     "ứng tuyển."
 )
-JD_NEEDS_MODEL_NOTE = (
-    "Bước trích yêu cầu kỹ năng từ JD cần mô hình ngôn ngữ; hiện ứng dụng chưa có cách trích "
-    "bằng bộ luật thay thế, nên chưa thể phân tích khi thiếu khóa API."
+JD_RULES_LIMIT_NOTE = (
+    "Bộ luật chỉ nhận ra kỹ năng đã có trong danh mục của ứng dụng; kỹ năng JD nhắc tới mà danh "
+    "mục chưa có sẽ bị bỏ sót, và mức bắt buộc hay ưu tiên chỉ dựa vào tiêu đề mục và các từ như "
+    "\"ưu tiên\", \"lợi thế\"."
+)
+JD_RULES_NO_KEY_NOTE = (
+    "Chưa cấu hình khóa API nên yêu cầu kỹ năng trong JD được trích bằng bộ luật và minh chứng "
+    "trong CV được phân loại bằng bộ luật (rule-based). " + JD_RULES_LIMIT_NOTE
+)
+JD_RULES_FAILED_NOTE = (
+    "Bước trích yêu cầu kỹ năng từ JD bằng mô hình gặp lỗi ({kind}), có thể do hết hạn mức gọi "
+    "mô hình; ứng dụng đã tự chuyển sang bộ luật cho cả bước trích JD và bước phân loại minh "
+    "chứng. " + JD_RULES_LIMIT_NOTE
 )
 NO_KEY_FALLBACK_NOTE = (
     "Chưa cấu hình khóa API nên minh chứng trong CV được phân loại bằng bộ luật (rule-based)."

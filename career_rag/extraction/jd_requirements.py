@@ -11,7 +11,8 @@ Bám data/gold/HUONG_DAN_GAN_NHAN.md mục 3 và 4.1. Các bước:
      cảnh báo; không có cả mục mô tả thì trả rỗng, không gọi mô hình.
 2. Trích kỹ năng bằng MỘT lần gọi mô hình cho cả JD (skill_extractor.extract_jd_skills, có
    cache đĩa). Mô hình trả mỗi kỹ năng kèm số dòng, mức và loại (tool/other). Test truyền
-   `extractor` giả để không gọi mạng.
+   `extractor` giả để không gọi mạng. Khi không gọi được mô hình, ui/service.py truyền bộ trích
+   bằng luật (jd_rules.make_rule_extractor), cùng kiểu đầu ra, đi qua đúng các bước dưới đây.
 3. Kiểm tra từng mục mô hình trả (không tin mặc định):
    - Tên phải xuất hiện trong dòng mô hình ghi (hoặc, nếu không, trong một dòng ứng viên
      khác; khi đó dùng dòng đó). Không thấy ở đâu → bỏ, ghi vào `dropped` (chống bịa).

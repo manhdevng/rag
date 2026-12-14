@@ -440,16 +440,21 @@ service.run_analysis() và pipeline.analyze().
 
 ```mermaid
 flowchart TD
-    A(["Người dùng nhập CV, chọn vị trí, nhập JD, bấm Phân tích"]) --> B{"Có khóa API<br/>của mô hình?"}
-    B -- "Không" --> E1["Báo lỗi: bước trích yêu cầu JD cần mô hình"]
-    B -- "Có" --> C{"JD rỗng hoặc<br/>vị trí không có<br/>trong danh mục?"}
+    A(["Người dùng nhập CV, chọn vị trí, nhập JD, bấm Phân tích"]) --> C{"JD rỗng hoặc<br/>vị trí không có<br/>trong danh mục?"}
     C -- "Có" --> E2["Báo lỗi tiếng Việt"]
     C -- "Không" --> D["Đọc CV trong bộ nhớ:<br/>PDF dạng bytes hoặc văn bản dán"]
     D --> D1{"PDF mở được và<br/>có lớp chữ?"}
     D1 -- "Không" --> E3["Báo lỗi: PDF hỏng, hoặc CV dạng ảnh/scan ngoài phạm vi"]
     D1 -- "Có" --> F["Tách mục JD bằng quy tắc,<br/>chọn dòng yêu cầu, ưu tiên, mô tả"]
-    F --> G["Một lần gọi mô hình:<br/>trích kỹ năng theo dòng JD"]
-    G --> H["Code kiểm tra: tên phải có nguyên văn trong JD,<br/>gắn mức theo luật từ giảm nhẹ, chuẩn hóa theo danh mục"]
+    F --> B{"Có khóa API<br/>của mô hình?"}
+    B -- "Có" --> G["Một lần gọi mô hình:<br/>trích kỹ năng theo dòng JD"]
+    G --> G1{"Lời gọi mô hình<br/>bị lỗi?"}
+    G1 -- "Không" --> H
+    B -- "Không" --> GR["Trích bằng bộ luật: dò tên chuẩn và alias<br/>của danh mục trong từng dòng (jd_rules.py)"]
+    G1 -- "Có" --> GR
+    GR --> HR["Cùng khâu kiểm tra, gắn mức, chuẩn hóa như bên dưới;<br/>phân loại minh chứng bằng bộ luật, ghi rõ trên màn hình"]
+    HR --> K
+    H["Code kiểm tra: tên phải có nguyên văn trong JD,<br/>gắn mức theo luật từ giảm nhẹ, chuẩn hóa theo danh mục"]
     H --> I["Một lần gọi mô hình:<br/>phân loại minh chứng cho mọi yêu cầu"]
     I --> I1{"Lời gọi mô hình<br/>bị lỗi?"}
     I1 -- "Có" --> I2["Chạy lại bằng bộ luật,<br/>dùng lại kết quả trích JD, ghi rõ trên màn hình"]
@@ -463,8 +468,15 @@ flowchart TD
 
 *Hình 2.3. Sơ đồ hoạt động của giai đoạn phân tích CV với JD.*
 
-Hai điểm trong Hình 2.3 cần lưu ý. Thứ nhất, bước trích yêu cầu JD không có đường
-lui bằng luật: thiếu khóa API hoặc lời gọi ở bước này lỗi thì phân tích dừng lại.
+Hai điểm trong Hình 2.3 cần lưu ý. Thứ nhất, bước trích yêu cầu JD có đường lui
+bằng luật (career_rag/extraction/jd_rules.py): thiếu khóa API, hoặc lời gọi mô hình
+ở bước này lỗi, thì ứng dụng dò tên chuẩn và alias của các kỹ năng thuộc vị trí
+trong từng dòng JD đã chọn. Kết quả có cùng dạng với đầu ra của mô hình, nên đi qua
+cùng khâu kiểm tra tên, gắn mức theo luật từ giảm nhẹ, nhận nhóm "chọn một" và chuẩn
+hóa. Khi đó bước phân loại minh chứng cũng dùng bộ luật, vì mô hình không dùng được.
+Bộ trích bằng luật có giới hạn: chỉ nhận ra kỹ năng đã có trong danh mục, nên kỹ
+năng JD nhắc tới mà danh mục chưa có bị bỏ sót; và một mệnh đề có từ giảm nhẹ thì
+mọi kỹ năng trong mệnh đề đều thành ưu tiên. Màn hình ghi rõ hai giới hạn này.
 Thứ hai, bước phân loại minh chứng có đường lui: lỗi xảy ra sau khi đã trích xong
 JD thì ứng dụng chạy lại bằng bộ luật evidence_rules.py, không gọi mô hình thêm, và
 hiện thông báo cho người dùng biết bộ phân loại đang dùng.
@@ -644,7 +656,8 @@ hưởng tới phạm vi của các mô tả ở trên.
 - Kho học liệu đã có 147 bản ghi, nhưng chưa có phép đo truy xuất nào (Hit@5 dự kiến
   ở tuần 6). Bảng kỹ năng gần còn rỗng, nên nhãn partial dựa trên kỹ năng gần hiện
   không bao giờ xuất hiện.
-- Bước trích yêu cầu JD chưa có đường lui bằng luật khi không gọi được mô hình.
+- Bộ trích yêu cầu JD bằng luật (đường lui) chưa được đo so với bộ trích bằng mô
+  hình; khi có nhãn vàng, có thể dùng nó làm mốc so sánh ở chương 3.
 - Ứng dụng chưa được deploy lên Streamlit Community Cloud. Cách đưa kho lên môi
   trường deploy đã được quyết định (kho trên Supabase, ADR 0005) và đã chạy thử trên
   máy với KB_BACKEND=supabase, nhưng chưa chạy trên Streamlit Cloud.
