@@ -24,8 +24,8 @@ phù hợp về mặt kỹ thuật hay không. Thứ hai, sản phẩm được 
 Streamlit Community Cloud với trần RAM khoảng 2,7GB. Mức RAM này không đủ để
 tự host một mô hình ngôn ngữ cỡ vừa trở lên, dù là để suy luận (inference)
 đơn thuần chứ chưa nói đến huấn luyện hay tinh chỉnh; cũng theo đó, hệ thống
-không tự host embedding model hay reranker cỡ lớn, mà gọi các mô hình này qua
-API.
+không tự host embedding model mà gọi mô hình này qua API, và không có bước
+xếp hạng lại (reranker).
 
 Vì mô hình ngôn ngữ được gọi qua API thay vì tự host, một phần dữ liệu người
 dùng (nội dung CV, mô tả công việc) sẽ được gửi ra ngoài tới nhà cung cấp.
@@ -79,40 +79,50 @@ thay vì huấn luyện một mô hình chuyên biệt [3]. Hướng này phù h
 buộc của đồ án vì không cần huấn luyện, và có thể triển khai bằng cách gọi
 mô hình ngôn ngữ đã có qua career_rag/llm.py.
 
-Trong code của đồ án, career_rag/extraction/jd_parser.py vẫn đúng như mô tả
-ở trên: chỉ tách cấu trúc thô của JD thành các mục required, preferred,
-other_sections và untitled, dựa trên nhận diện tiêu đề bằng quy tắc (dòng
-kết thúc bằng dấu ":", markdown heading bắt đầu bằng "#", hoặc dòng toàn chữ
-hoa từ hai từ trở lên) và phân loại tiêu đề bằng một danh sách từ khóa cố
-định (_REQUIRED_KEYWORDS, _PREFERRED_KEYWORDS). Đây là bước tách cấu trúc
-văn bản, không phải trích xuất thực thể kỹ năng, và module không gọi LLM.
-Hạn chế đã biết của jd_parser.py cùng bản chất với hạn chế của hướng
-rule-based nêu trên: một JD không có tiêu đề hoặc gạch đầu dòng rõ ràng sẽ
-rơi toàn bộ vào untitled, và một tiêu đề không khớp danh sách từ khóa
-_REQUIRED_KEYWORDS/_PREFERRED_KEYWORDS sẽ được giữ nguyên tên trong
-other_sections thay vì được phân loại đúng.
+Trong code của đồ án, career_rag/extraction/jd_parser.py áp dụng hướng
+rule-based cho bước tách cấu trúc JD. Module này tách JD thành các mục
+required, preferred, other_sections và untitled. Một dòng được nhận là tiêu
+đề khi kết thúc bằng dấu ":", là markdown heading bắt đầu bằng "#", hoặc là
+dòng toàn chữ hoa từ hai từ trở lên. Ngoài ra, một dòng ngắn đứng riêng,
+không có gạch đầu dòng, không kết thúc bằng dấu câu, và chỉ gồm cụm tiêu đề
+đã biết ("Yêu cầu", "Ưu tiên", "Mô tả công việc", "Quyền lợi"...) cộng vài
+từ đệm cũng được nhận là tiêu đề dù không có dấu ":". Dòng nội dung có từ
+khóa nhưng có thêm từ khác, ví dụ "Ưu tiên ứng viên biết Docker", không bị
+nhận là tiêu đề. Tiêu đề được phân loại bằng danh sách từ khóa cố định
+(_REQUIRED_KEYWORDS, _PREFERRED_KEYWORDS). Đây là bước tách cấu trúc văn
+bản, không phải trích xuất thực thể kỹ năng, và module không gọi LLM. Hạn
+chế đã biết của jd_parser.py cùng bản chất với hạn chế của hướng rule-based
+nêu trên: một JD không có tiêu đề rõ ràng sẽ rơi toàn bộ vào untitled, và
+một tiêu đề không khớp danh sách từ khóa sẽ được giữ nguyên tên trong
+other_sections thay vì được phân loại đúng. Khâu sau
+(career_rag/extraction/jd_requirements.py) giảm một phần hạn chế này: JD
+không có tiêu đề nào thì mọi dòng được coi là mục yêu cầu, kèm cảnh báo; mục
+có tiêu đề lạ chỉ được đọc nếu tiêu đề khớp danh sách từ khóa của mục mô tả
+công việc, còn không thì bị bỏ qua.
 
 Việc trích xuất kỹ năng theo đúng nghĩa (nhận diện tên kỹ năng trong văn
-bản) được đồ án triển khai riêng ở career_rag/extraction/skill_extractor.py,
-theo hướng thứ ba đã nêu — dùng mô hình ngôn ngữ tổng quát qua prompt, không
-huấn luyện thêm [3]. Hàm extract_skills(text) trong module này gọi tới
-extract_skills_structured(text) ở career_rag/llm.py, dùng cơ chế Structured
-Output của LangChain (model.with_structured_output(SkillList), với
-SkillList là một schema Pydantic chỉ gồm một trường skills: list[str]) để ép
-mô hình trả về đúng JSON theo schema đã khai báo, thay vì trả văn bản tự do
-rồi phải tự viết logic phân tích cú pháp (parse) kết quả. Lựa chọn kỹ thuật
-này nhằm hai mục đích đã ghi trong code: tránh trường hợp mô hình trả JSON
-sai định dạng, và giảm rủi ro mô hình trả lời thêm nội dung ngoài schema đã
-khai báo. roadmap.sh liệt kê Structured Output/Function Calling như một kỹ
-thuật tiêu chuẩn khi tích hợp mô hình ngôn ngữ vào một pipeline xử lý có cấu
-trúc đầu ra xác định [1].
+bản) được đồ án triển khai ở career_rag/extraction/skill_extractor.py, theo
+hướng thứ ba đã nêu: dùng mô hình ngôn ngữ tổng quát qua prompt, không huấn
+luyện thêm [3]. Luồng ứng dụng gọi hàm extract_jd_skills() của module này
+thông qua career_rag/extraction/jd_requirements.py. Hàm nhận các dòng JD đã
+đánh số và gắn tên mục, rồi gọi mô hình một lần cho cả JD qua
+llm.invoke_structured(). Hàm này dùng cơ chế Structured Output của LangChain
+(model.with_structured_output(schema)) với schema Pydantic JDSkillList; mỗi
+phần tử gồm tên kỹ năng, số dòng, mức (required/preferred) và loại
+(tool/other). Cách làm này ép mô hình trả về đúng JSON theo schema đã khai
+báo, thay vì trả văn bản tự do rồi phải tự viết logic phân tích cú pháp
+(parse) kết quả. roadmap.sh liệt kê Structured Output/Function Calling như
+một kỹ thuật tiêu chuẩn khi tích hợp mô hình ngôn ngữ vào một pipeline xử lý
+có cấu trúc đầu ra xác định [1]. Hàm extract_skills() bản đầu, trả về danh
+sách tên kỹ năng thô theo schema SkillList, vẫn còn trong module để tương
+thích nhưng luồng ứng dụng không còn gọi tới.
 
-Phạm vi của extract_skills() chỉ dừng ở việc trích ra danh sách tên kỹ năng
-thô được nhắc tới trong một đoạn văn bản cho trước, giữ nguyên thứ tự mô
-hình trả về. Hàm này chưa chuẩn hóa hay gộp các cách gọi khác nhau của cùng
-một kỹ năng (ví dụ "JS" và "JavaScript"), và chưa thực hiện so khớp giữa kỹ
-năng trích từ CV với kỹ năng trích từ JD; theo đúng chú thích trong code,
-hai việc đó thuộc về career_rag/matching/, module hiện vẫn chưa được viết.
+Kết quả mô hình trả về chỉ là đề xuất. jd_requirements.py kiểm tra tên kỹ
+năng có xuất hiện nguyên văn trong dòng JD hay không, quyết định mức bằng
+luật từ giảm nhẹ khi mâu thuẫn với mô hình, rồi chuẩn hóa tên về danh mục kỹ
+năng bằng career_rag/matching/normalizer.py. Việc so khớp với CV do các bộ
+phân loại minh chứng trong career_rag/matching/ đảm nhận. Chi tiết các bước
+này được mô tả ở mục 2.5.2 và mục 2.5.4.
 
 ## 2.3. Kiến trúc so khớp CV–JD dựa trên embedding và RAG trong tài liệu
 
@@ -126,12 +136,15 @@ sinh phần giải thích hoặc kết quả so khớp cuối cùng [2]. Lộ tr
 kỹ sư AI cũng mô tả khái quát kiến trúc chuẩn gồm vector database để lưu
 embedding và bước truy xuất làm nền cho sinh văn bản có dẫn nguồn [1].
 
-Mô tả trên phản ánh hướng tiếp cận được ghi nhận trong tài liệu, dùng để đối
-chiếu khi thiết kế career_rag/matching/ và career_rag/rag/ ở các tuần sau.
-Tại thời điểm viết, hai package này trong code của đồ án chỉ có file
-__init__.py rỗng, chưa có logic truy xuất, xếp hạng lại hay sinh văn bản nào
-được cài đặt. Phần mô tả trong mục này không phải là mô tả hệ thống đã làm,
-mà là cơ sở lý thuyết tham khảo cho thiết kế chưa triển khai.
+Mô tả trên phản ánh hướng tiếp cận được ghi nhận trong tài liệu, không phải
+mô tả hệ thống của đồ án. Hệ thống đã triển khai khác hướng này ở hai điểm.
+Thứ nhất, career_rag/matching/ không so khớp CV–JD bằng embedding: kỹ năng
+được chuẩn hóa bằng tra bảng danh mục, rồi minh chứng trong CV được phân
+loại bằng luật hoặc bằng mô hình ngôn ngữ. Thứ hai, embedding và truy xuất
+trong career_rag/rag/ chỉ dùng cho kho học liệu: học liệu được nhúng qua API
+và lưu trong ChromaDB, rồi truy xuất theo độ tương đồng cosine có lọc theo
+siêu dữ liệu. Code hiện không có bước xếp hạng lại. Thiết kế cụ thể của hai
+package được trình bày ở mục 2.5.2.
 
 ## 2.4. Khung đánh giá hệ thống RAG
 
@@ -152,80 +165,445 @@ Precision/Recall/F1, chưa có số liệu RAGAS, và chưa có kết quả so s
 có/không RAG nào để trích dẫn ở đây. Mọi số liệu cụ thể cho các phép đo này
 sẽ được bổ sung sau khi đo xong, tại chương 3.
 
-## 2.5. Thiết kế hệ thống thật đã triển khai tới hiện tại
+## 2.5. Thiết kế hệ thống đã triển khai tới hiện tại
 
-Phần này mô tả đúng những gì đã có trong career_rag/ tại thời điểm viết, dựa
-trên việc đọc trực tiếp mã nguồn, không theo thiết kế dự kiến.
+Mục này mô tả thiết kế của ứng dụng theo mã nguồn trong career_rag/, app.py và
+scripts/ tại thời điểm viết (12/12/2026). Nội dung dựa trên việc đọc trực tiếp mã
+nguồn, không dựa trên thiết kế dự kiến. Chỗ nào code chưa làm thì được ghi rõ là
+chưa làm hoặc dự kiến. Sơ đồ Use Case và sơ đồ hoạt động dùng ký pháp UML [8].
 
-**Lớp cấu hình (career_rag/config.py).** Module đọc biến môi trường từ file
-.env bằng python-dotenv. Biến LLM_PROVIDER (mặc định "google") chọn nhà cung
-cấp mô hình sinh nội dung giữa "google" và "openai". Embedding được chốt
-luôn dùng Google API (EMBEDDING_PROVIDER = "google", model
-"models/gemini-embedding-001") bất kể LLM_PROVIDER đang là gì, do code ghi
-nhận model embedding cũ "models/text-embedding-004" đã ngừng được Google hỗ
-trợ. Model chat mặc định cho mỗi nhà cung cấp là "gemini-2.5-flash" (Google)
-và "gpt-4o-mini" (OpenAI). Module định nghĩa các đường dẫn thư mục dữ liệu
-theo đúng quy ước (DATA_DIR, RAW_CV_DIR, RAW_JD_DIR, PROCESSED_DIR,
-GOLD_DIR, CHROMA_DIR) và thư mục cache riêng cho lời gọi mô hình
-(LLM_CACHE_DIR). Hai hàm require_api_key() và require_embedding_key() kiểm
-tra khóa API cần thiết đã có trong .env chưa, báo lỗi rõ ràng bằng tiếng
-Việt nếu thiếu hoặc nếu LLM_PROVIDER không hợp lệ.
+Cần phân biệt hai trạng thái. Về mã nguồn, cả bốn nhóm extraction, matching, rag,
+generation và lớp giao diện đã có code và có test tự động trong thư mục tests/. Về dữ liệu,
+tại thời điểm viết mới có danh mục kỹ năng bản đầu (data/processed/skill_taxonomy.csv).
+Thư mục học liệu data/raw/learning/ chưa có, kho vector chưa được nạp, thư mục
+data/raw/jd/ chưa có JD nào, và bảng kỹ năng gần data/gold/skills/related_skills.csv
+mới có dòng tiêu đề. Vì vậy nhánh có RAG mới được kiểm tra bằng test với kho giả,
+chưa chạy trên học liệu thật. Mục này không đưa số liệu đánh giá nào, vì chưa có
+phép đo chính thức (xem mục 2.4).
 
-**Lớp gọi mô hình (career_rag/llm.py).** Theo đúng chú thích đầu file, đây
-là điểm gọi duy nhất tới SDK của nhà cung cấp mô hình trong toàn bộ dự án;
-các module khác không được gọi trực tiếp SDK của Google hay OpenAI.
-get_chat_model() trả về đối tượng chat model của LangChain
-(ChatGoogleGenerativeAI hoặc ChatOpenAI) tùy theo LLM_PROVIDER.
-get_embedding_model() luôn trả về GoogleGenerativeAIEmbeddings, không phụ
-thuộc LLM_PROVIDER. Hàm chat() gọi mô hình một lần cho một prompt, có cơ
-chế cache: khóa cache là hash SHA-256 của chuỗi gồm nhà cung cấp, tên model
-và nội dung prompt; kết quả được lưu thành file JSON trong LLM_CACHE_DIR và
-đọc lại nếu trùng khóa, tránh gọi lại API cho cùng một đầu vào. Hàm
-embed_texts() áp dụng cơ chế cache tương tự cho từng văn bản trong một danh
-sách, chỉ gửi API các văn bản chưa có trong cache, nhằm tiết kiệm hạn mức
-miễn phí.
+### 2.5.1. Tác nhân và chức năng
 
-Module llm.py còn định nghĩa lớp SkillList (kế thừa BaseModel của Pydantic),
-chỉ gồm một trường skills: list[str], dùng làm schema cho Structured Output,
-và hàm extract_skills_structured(text) gọi model.with_structured_output
-(SkillList) để ép mô hình trả JSON đúng theo schema này. Hàm có cùng cơ chế
-cache theo hash của (provider, model, text) như chat(), nhưng ghi vào một
-namespace cache riêng là "skills", tách biệt với namespace "chat" đã có, nên
-hai loại kết quả không ghi đè lẫn nhau dù cùng cơ chế hash. Khác với
-cv_extractor.py và jd_parser.py (thuần rule-based, không gọi mạng),
-extract_skills_structured() có gọi mạng tới nhà cung cấp mô hình khi chạy
-thật và cần khóa API hợp lệ trong .env.
+Ứng dụng có một tác nhân duy nhất là người dùng cá nhân: người đưa CV của chính
+mình vào để đối chiếu với một mô tả công việc mình quan tâm. Ứng dụng không có tác
+nhân nhà tuyển dụng, không có chức năng xếp hạng nhiều ứng viên, không có đăng
+nhập hay phân quyền. Mỗi phiên làm việc chỉ xử lý một CV và một JD. Màn hình kết
+quả ghi rõ mức phù hợp "chỉ để bạn tự tham khảo", không phải điểm tuyển dụng và
+không dự đoán kết quả ứng tuyển (hằng FIT_DISCLAIMER trong career_rag/ui/display.py).
 
-**Lớp trích xuất (career_rag/extraction/).** Gồm ba file: cv_extractor.py,
-jd_parser.py và skill_extractor.py. cv_extractor.py dùng PyMuPDF (import dưới
-tên fitz) để trích văn bản thô theo từng trang từ file CV dạng PDF.
-Hàm extract_pages_from_pdf() nhận đầu vào là đường dẫn file hoặc nội dung
-PDF dạng bytes (phục vụ trường hợp Streamlit nhận file upload trong bộ nhớ,
-không cần ghi ra đĩa), trả về danh sách văn bản theo từng trang.
-extract_text_from_pdf() nối các trang có nội dung bằng dấu xuống dòng kép.
-Theo đúng chú thích đầu file, module chỉ xử lý PDF có lớp văn bản sẵn có,
-không thực hiện OCR và không xử lý CV dạng ảnh/scan, đúng với giới hạn đã
-nêu trong phạm vi đồ án. jd_parser.py tách cấu trúc thô của JD bằng quy tắc,
-như đã mô tả ở mục 2.2: nhận diện tiêu đề theo heuristic, phân loại tiêu đề
-vào required/preferred bằng danh sách từ khóa cố định, phần còn lại giữ
-trong other_sections hoặc untitled. Module không gọi LLM và không chuẩn hóa
-hay so khớp kỹ năng. skill_extractor.py cung cấp hàm extract_skills(text):
-trả về danh sách rỗng ngay, không gọi mạng, nếu text rỗng hoặc toàn khoảng
-trắng; ngược lại gọi extract_skills_structured() ở llm.py như mô tả trên và
-trả về list(result.skills) — danh sách tên kỹ năng thô, giữ nguyên thứ tự
-mô hình trả về, chưa chuẩn hóa và chưa so khớp với CV hay JD nào khác.
-career_rag/extraction/__init__.py đã export thêm extract_skills cùng các
-hàm/kiểu đã có từ trước (extract_pages_from_pdf, extract_text_from_pdf,
-JDSections, parse_job_description).
+Hình 2.1 trình bày sơ đồ Use Case của ứng dụng; quan hệ «include» chỉ bước luôn
+được thực hiện bên trong một chức năng, quan hệ «extend» chỉ bước tùy chọn.
 
-**Các module chưa triển khai.** career_rag/matching/, career_rag/rag/ và
-career_rag/generation/ hiện chỉ có file __init__.py, không chứa logic xử lý
-nào. Ứng dụng Streamlit (app.py) ở thời điểm viết mới chỉ hiển thị tiêu đề
-trang, hiển thị nhà cung cấp mô hình đang cấu hình, và một dòng chú thích
-rằng các tính năng chính sẽ được thêm dần ở các tuần sau; chưa có giao diện
-nào gọi tới extraction/, matching/, rag/ hay generation/. Mô tả này phản ánh
-đúng trạng thái Cổng 1 và Giai đoạn 2 đã hoàn thành, không bao gồm phần thiết
-kế dự kiến cho các tuần tiếp theo.
+```mermaid
+flowchart LR
+    ND["«actor»<br/>Người dùng cá nhân"]
+
+    subgraph HT["Ứng dụng hỗ trợ ứng tuyển và phát triển nghề nghiệp"]
+        UC1(["Nhập CV: tải PDF có lớp chữ hoặc dán văn bản"])
+        UC2(["Chọn vị trí ứng tuyển"])
+        UC3(["Nhập JD: dán văn bản"])
+        UC3a(["Chọn JD mẫu của tập phát triển"])
+        UC4(["Phân tích CV với JD"])
+        UC4a(["Trích yêu cầu kỹ năng từ JD"])
+        UC4b(["Phân loại minh chứng trong CV"])
+        UC5(["Xem mức phù hợp và bảng khoảng cách kỹ năng"])
+        UC6(["Xác nhận kỹ năng đã có nhưng CV chưa ghi"])
+        UC7(["Lập lộ trình học"])
+        UC7a(["Truy xuất học liệu và dẫn nguồn (RAG)"])
+        UC8(["Nhận gợi ý sửa CV"])
+        UC9(["Phỏng vấn mô phỏng bằng văn bản"])
+        UC9a(["Gắn học liệu tham khảo cho câu hỏi"])
+        UC10(["Xóa dữ liệu phiên"])
+    end
+
+    ND --- UC1
+    ND --- UC2
+    ND --- UC3
+    ND --- UC4
+    ND --- UC5
+    ND --- UC6
+    ND --- UC7
+    ND --- UC8
+    ND --- UC9
+    ND --- UC10
+
+    UC3a -.->|"«extend»"| UC3
+    UC4 -.->|"«include»"| UC4a
+    UC4 -.->|"«include»"| UC4b
+    UC7a -.->|"«extend»"| UC7
+    UC9a -.->|"«extend»"| UC9
+```
+
+*Hình 2.1. Sơ đồ Use Case của ứng dụng (một tác nhân là người dùng cá nhân).*
+
+Các chức năng trong Hình 2.1 khớp với bốn bước trên giao diện một trang của
+app.py: (1) nhập CV, chọn vị trí, nhập JD rồi bấm "Phân tích"; (2) xem mức phù hợp
+và bảng kỹ năng theo ba nhãn minh chứng; (3) tích chọn kỹ năng đã có; (4) ba thẻ
+"Lộ trình học", "Gợi ý sửa CV" và "Phỏng vấn mô phỏng". Ô chọn JD mẫu chỉ hiện khi
+thư mục data/raw/jd/ có JD của tập phát triển (số thứ tự 11–20); JD tập đánh giá
+(01–10) bị bỏ qua theo tên tệp và không bao giờ được mở (career_rag/ui/service.py).
+
+Hai việc không thuộc sơ đồ vì không do người dùng thực hiện trên giao diện. Thứ nhất,
+dựng danh mục kỹ năng (scripts/build_skill_taxonomy.py) và nạp kho học liệu
+(scripts/ingest_learning.py) là bước chuẩn bị chạy ngoài ứng dụng. Thứ hai, chức
+năng "gợi ý hướng phát triển nghề nghiệp" (mốc 1–2 năm tiếp theo ghi trong ADR 0001
+mục 2) có trong danh sách LÀM nhưng code hiện chưa có module nào thực hiện; đây là
+phần chưa làm (dự kiến ở mục 2.5.6).
+
+### 2.5.2. Kiến trúc tổng thể
+
+Mã nguồn chia thành lớp giao diện, một khâu điều phối và bốn nhóm xử lý. Mọi lời
+gọi mô hình ngôn ngữ và embedding đi qua một module duy nhất là career_rag/llm.py.
+Hình 2.2 cho thấy các thành phần và chiều phụ thuộc giữa chúng.
+
+```mermaid
+flowchart TB
+    subgraph GD["Lớp giao diện"]
+        APP["app.py<br/>Streamlit, một trang, trạng thái phiên"]
+        UIS["ui/service.py<br/>nạp tài nguyên, phân tích có đường lui"]
+        UID["ui/display.py<br/>hàm hiển thị thuần"]
+    end
+
+    PIPE["pipeline.py<br/>điều phối phần phân tích CV–JD"]
+
+    subgraph EX["extraction"]
+        CVX["cv_extractor.py<br/>đọc PDF bằng PyMuPDF"]
+        JDP["jd_parser.py<br/>tách mục JD bằng quy tắc"]
+        SKX["skill_extractor.py<br/>trích kỹ năng JD bằng mô hình"]
+        JDR["jd_requirements.py<br/>kiểm tra, gắn mức, chuẩn hóa"]
+    end
+
+    subgraph MA["matching"]
+        NOR["normalizer.py<br/>tra danh mục kỹ năng"]
+        EVL["evidence_llm.py<br/>minh chứng bằng mô hình"]
+        EVR["evidence_rules.py<br/>minh chứng bằng luật"]
+        GAP["gap.py<br/>mức phù hợp, bảng khoảng cách"]
+    end
+
+    subgraph RG["rag"]
+        STO["store.py<br/>kho ChromaDB"]
+        RET["retriever.py<br/>truy xuất có lọc siêu dữ liệu"]
+        CIT["citations.py<br/>tách và so khớp URL"]
+    end
+
+    subgraph GE["generation"]
+        LP["learning_path.py<br/>lộ trình học"]
+        CVS["cv_suggestions.py<br/>gợi ý sửa CV"]
+        MI["mock_interview.py<br/>phỏng vấn mô phỏng"]
+    end
+
+    LLM["llm.py<br/>điểm gọi mô hình duy nhất, cache"]
+    API[("API nhà cung cấp<br/>google hoặc openai")]
+    DATA[("Dữ liệu: skill_taxonomy.csv,<br/>related_skills.csv, kho Chroma")]
+
+    APP --> UIS
+    APP --> UID
+    APP --> GE
+    UIS --> PIPE
+    PIPE --> CVX
+    PIPE --> JDR
+    JDR --> JDP
+    JDR --> SKX
+    JDR --> NOR
+    PIPE --> EVL
+    PIPE --> EVR
+    PIPE --> GAP
+    LP --> RET
+    MI --> RET
+    LP --> CIT
+    CVS --> CIT
+    MI --> CIT
+    RET --> STO
+    STO --> LLM
+    SKX --> LLM
+    EVL --> LLM
+    GE --> LLM
+    RET --> LLM
+    LLM --> API
+    NOR --> DATA
+    STO --> DATA
+```
+
+*Hình 2.2. Kiến trúc tổng thể theo module của mã nguồn hiện tại.*
+
+**Lớp giao diện.** app.py chỉ vẽ giao diện và giữ trạng thái trong
+st.session_state. career_rag/ui/service.py nạp danh mục kỹ năng, bảng kỹ năng gần
+và kho học liệu, đồng thời chạy phần phân tích có đường lui (mô tả ở mục 2.5.3).
+career_rag/ui/display.py gồm các hàm thuần biến kết quả thành chuỗi Markdown hoặc
+bảng; module này không tạo link nào, mọi link hiển thị lấy từ danh sách nguồn do
+nhóm generation trả về. Hai module trong career_rag/ui/ không import streamlit nên
+kiểm thử được bằng pytest.
+
+**Khâu điều phối (career_rag/pipeline.py).** Hàm analyze() chỉ làm phần phân tích:
+đọc CV, trích yêu cầu JD, phân loại minh chứng, lập bảng khoảng cách. Ba chức năng
+sinh nội dung không nằm trong analyze(); giao diện gọi riêng từng chức năng khi
+người dùng bấm nút, nên người dùng chỉ tốn lượt gọi mô hình cho chức năng mình cần.
+
+**Lớp cấu hình và gọi mô hình.** career_rag/config.py đọc .env. LLM_PROVIDER chọn
+"google" (mặc định, model gemini-2.5-flash) hoặc "openai" (model gpt-4o-mini).
+Embedding luôn dùng Google (models/gemini-embedding-001) bất kể LLM_PROVIDER. Nhiệt
+độ sinh đọc từ LLM_TEMPERATURE, mặc định 0. career_rag/llm.py cung cấp hàm
+invoke_structured() dùng chung cho mọi tác vụ cần đầu ra có cấu trúc: hàm gọi
+with_structured_output() của LangChain với một schema Pydantic, như đã nêu ở mục
+2.2 [1]. Khóa cache gồm nhà cung cấp, tên model, nhiệt độ, tên schema và prompt.
+Mỗi prompt sinh nội dung mang một chuỗi phiên bản (ví dụ "evidence-v3",
+"learning-path-v2"), nên đổi prompt thì cache cũ không còn được dùng.
+
+**Nhóm extraction.** cv_extractor.py đọc văn bản theo trang từ PDF bằng PyMuPDF,
+nhận cả đường dẫn và nội dung dạng bytes; module không làm OCR. jd_parser.py tách
+JD thành mục yêu cầu, ưu tiên, các mục có tiêu đề khác và phần không tiêu đề bằng
+quy tắc. jd_requirements.py là khâu biến JD thành danh sách yêu cầu kỹ năng chuẩn:
+chọn dòng từ mục yêu cầu, mục ưu tiên và mục mô tả công việc (mục quyền lợi bị bỏ),
+gọi skill_extractor.extract_jd_skills() một lần cho cả JD, kiểm tra kết quả, gắn
+mức bắt buộc hoặc ưu tiên theo luật từ giảm nhẹ ("ưu tiên", "lợi thế", "a plus"…),
+chuẩn hóa về tên chuẩn và nhận diện nhóm "chọn một" dạng "A, B hoặc C" trong cùng
+một dòng. Hàm extract_skills() cũ (trích danh sách kỹ năng thô, mô tả ở mục 2.2)
+vẫn còn trong code nhưng luồng của ứng dụng không gọi tới.
+
+**Nhóm matching.** normalizer.py tra danh mục kỹ năng theo khóa so khớp tất định
+(chuẩn hóa Unicode, không phân biệt hoa thường, giữ nguyên các ký tự "#", "+", "."
+để "C#", "C++" và "C" không bị gộp); cách viết chưa có trong danh mục trả về rỗng,
+không đoán gần đúng. Có hai bộ phân loại minh chứng cùng một giao diện
+EvidenceClassifier, mỗi yêu cầu nhận một trong ba nhãn: evidenced (có minh chứng),
+partial (mới liệt kê hoặc chỉ có kỹ năng gần), missing (chưa thấy trong CV).
+evidence_llm.py gọi mô hình một lần cho cả cặp CV–JD; evidence_rules.py dùng luật
+trên các mục của CV (cv_sections.py) và không gọi mạng. gap.py tính mức phù hợp:
+
+    mức phù hợp = Σ (trọng số mức × điểm minh chứng) / Σ trọng số mức
+
+với trọng số 2 cho yêu cầu bắt buộc, 1 cho yêu cầu ưu tiên, và điểm minh chứng
+1; 0,5; 0 cho ba nhãn evidenced, partial, missing. Mỗi nhóm "chọn một" tính là một
+đơn vị, lấy thành viên có minh chứng tốt nhất. Theo chú thích trong code, các trọng
+số này là lựa chọn đơn giản, không được hiệu chỉnh trên dữ liệu. Mỗi dòng của bảng
+khoảng cách ghi số điểm nó đóng góp, nên người dùng thấy được từng kỹ năng ảnh
+hưởng tới mức phù hợp ra sao.
+
+**Nhóm rag.** learning_io.py đọc và kiểm tra tệp học liệu data/raw/learning/<mã vị
+trí>.csv theo các cột của ADR 0001 mục 3.4, chuẩn hóa cột kỹ năng về tên chuẩn.
+store.py lưu học liệu vào ChromaDB tại data/kb/chroma: vector được tính qua
+llm.embed_texts() rồi đưa vào kho, collection được mở với embedding_function=None
+để không dùng hàm nhúng mặc định của Chroma, telemetry được tắt. Mỗi kỹ năng của
+một học liệu được ghi thành một khóa boolean "skill:<tên chuẩn>" trong siêu dữ liệu.
+retriever.py truy xuất theo độ tương đồng cosine và lọc ngay trong truy vấn Chroma
+theo vị trí, kỹ năng, mức độ và ngôn ngữ; kết quả không trùng URL, không có tài liệu
+khớp thì trả danh sách rỗng. Hàm retrieve_context() có cờ use_rag; khi tắt, không
+truy xuất gì và đầu ra ghi rõ không có nguồn. citations.py tách URL trong văn bản
+và so với tập URL được phép.
+
+**Nhóm generation.** Ba module learning_path.py, cv_suggestions.py và
+mock_interview.py cùng một cách chia việc: code quyết định khung (kỹ năng nào được
+xét, thứ tự, nguồn nào được phép), mô hình chỉ viết câu chữ, sau đó code hậu kiểm
+đầu ra. Chi tiết ở mục 2.5.4.
+
+### 2.5.3. Sơ đồ hoạt động của luồng chính
+
+Luồng chính gồm hai giai đoạn. Giai đoạn phân tích chạy khi người dùng bấm
+"Phân tích". Giai đoạn sinh nội dung chạy riêng cho từng thẻ khi người dùng yêu
+cầu. Hình 2.3 trình bày giai đoạn phân tích theo đúng thứ tự kiểm tra trong
+service.run_analysis() và pipeline.analyze().
+
+```mermaid
+flowchart TD
+    A(["Người dùng nhập CV, chọn vị trí, nhập JD, bấm Phân tích"]) --> B{"Có khóa API<br/>của mô hình?"}
+    B -- "Không" --> E1["Báo lỗi: bước trích yêu cầu JD cần mô hình"]
+    B -- "Có" --> C{"JD rỗng hoặc<br/>vị trí không có<br/>trong danh mục?"}
+    C -- "Có" --> E2["Báo lỗi tiếng Việt"]
+    C -- "Không" --> D["Đọc CV trong bộ nhớ:<br/>PDF dạng bytes hoặc văn bản dán"]
+    D --> D1{"PDF mở được và<br/>có lớp chữ?"}
+    D1 -- "Không" --> E3["Báo lỗi: PDF hỏng, hoặc CV dạng ảnh/scan ngoài phạm vi"]
+    D1 -- "Có" --> F["Tách mục JD bằng quy tắc,<br/>chọn dòng yêu cầu, ưu tiên, mô tả"]
+    F --> G["Một lần gọi mô hình:<br/>trích kỹ năng theo dòng JD"]
+    G --> H["Code kiểm tra: tên phải có nguyên văn trong JD,<br/>gắn mức theo luật từ giảm nhẹ, chuẩn hóa theo danh mục"]
+    H --> I["Một lần gọi mô hình:<br/>phân loại minh chứng cho mọi yêu cầu"]
+    I --> I1{"Lời gọi mô hình<br/>bị lỗi?"}
+    I1 -- "Có" --> I2["Chạy lại bằng bộ luật,<br/>dùng lại kết quả trích JD, ghi rõ trên màn hình"]
+    I1 -- "Không" --> J["Code kiểm tra quote có thật trong CV;<br/>không có thì hạ nhãn xuống missing"]
+    I2 --> K
+    J --> K["Lập bảng khoảng cách và tính mức phù hợp"]
+    K --> L["Hiển thị mức phù hợp kèm lời nhắc chỉ để tự tham khảo,<br/>bảng kỹ năng theo ba nhãn, các cảnh báo"]
+    L --> M["Người dùng tích kỹ năng đã có nhưng CV chưa thể hiện"]
+    M --> N(["Chuyển sang giai đoạn sinh nội dung"])
+```
+
+*Hình 2.3. Sơ đồ hoạt động của giai đoạn phân tích CV với JD.*
+
+Hai điểm trong Hình 2.3 cần lưu ý. Thứ nhất, bước trích yêu cầu JD không có đường
+lui bằng luật: thiếu khóa API hoặc lời gọi ở bước này lỗi thì phân tích dừng lại.
+Thứ hai, bước phân loại minh chứng có đường lui: lỗi xảy ra sau khi đã trích xong
+JD thì ứng dụng chạy lại bằng bộ luật evidence_rules.py, không gọi mô hình thêm, và
+hiện thông báo cho người dùng biết bộ phân loại đang dùng.
+
+Hình 2.4 trình bày giai đoạn sinh nội dung. Ba thẻ độc lập với nhau; người dùng có
+thể dùng thẻ nào trước cũng được.
+
+```mermaid
+flowchart TD
+    S(["Có bảng khoảng cách và danh sách kỹ năng đã xác nhận"]) --> T{"Người dùng chọn thẻ"}
+
+    T -- "Lộ trình học" --> P1{"Bật RAG?"}
+    P1 -- "Có" --> P2{"Có khóa embedding và<br/>kho học liệu đã nạp?"}
+    P2 -- "Không" --> PE["Báo lỗi: kho chưa sẵn sàng"]
+    P2 -- "Có" --> P3["Code chọn kỹ năng missing/partial, bỏ kỹ năng<br/>và nhóm chọn một đã được xác nhận,<br/>xếp thứ tự, kéo kỹ năng tiên quyết lên trước"]
+    P1 -- "Không" --> P3n["Code chọn và xếp kỹ năng như trên,<br/>không truy xuất"]
+    P3 --> P4["Truy xuất tối đa 3 học liệu mỗi kỹ năng,<br/>lọc theo vị trí và kỹ năng, gán mã TL1, TL2..."]
+    P4 --> P5["Một lần gọi mô hình: prompt có mã, tên, tóm tắt,<br/>không có link và không có nội dung CV"]
+    P3n --> P5n["Một lần gọi mô hình với cùng quy tắc prompt,<br/>không có học liệu"]
+    P5 --> P6["Code hậu kiểm: loại mã ngoài ngữ cảnh hoặc của kỹ năng khác,<br/>xóa URL mô hình tự viết, loại kỹ năng mô hình tự thêm"]
+    P6 --> P7["Hiển thị lộ trình, gắn tên và link từ kho,<br/>ghi chú kỹ năng bị bỏ vì đã xác nhận"]
+    P5n --> P7n["Hiển thị lộ trình kèm ghi chú không có nguồn được kiểm chứng<br/>và kỹ năng bị bỏ vì đã xác nhận"]
+
+    T -- "Gợi ý sửa CV" --> C1["Lược thông tin liên hệ khỏi CV<br/>(cv_redaction.py)"]
+    C1 --> C2["Code sinh lời nhắc bổ sung minh chứng<br/>cho kỹ năng còn thiếu"]
+    C2 --> C3["Một lần gọi mô hình: chỉ nêu kỹ năng CV có nhắc<br/>và kỹ năng đã xác nhận"]
+    C3 --> C4["Code hậu kiểm từng chỉnh sửa;<br/>vi phạm thì loại và đếm"]
+    C4 --> C5["Hiển thị câu gốc, câu đề xuất, lý do,<br/>số gợi ý bị loại, lời nhắc"]
+
+    T -- "Phỏng vấn mô phỏng" --> Q1["Người dùng chọn số câu hỏi"]
+    Q1 --> Q2["Code chọn kỹ năng để hỏi; kỹ năng đã xác nhận xếp như partial,<br/>hỏi dạng proof; JD có kỹ năng yếu hoặc thiếu<br/>thì luôn có ít nhất một câu về chúng"]
+    Q2 --> Q3["Một lần gọi mô hình viết câu hỏi;<br/>gắn tối đa 2 học liệu mỗi câu nếu kho sẵn sàng"]
+    Q3 --> Q4["Người dùng trả lời câu hiện tại"]
+    Q4 --> Q5{"Câu trả lời rỗng?"}
+    Q5 -- "Có" --> Q4
+    Q5 -- "Không" --> Q6["Một lần gọi mô hình nhận xét định tính;<br/>code xóa điểm số, kết luận tuyển dụng, link"]
+    Q6 --> Q7{"Còn câu hỏi?"}
+    Q7 -- "Còn" --> Q4
+    Q7 -- "Hết" --> Q8["Hiển thị học liệu tham khảo của phiên"]
+```
+
+*Hình 2.4. Sơ đồ hoạt động của giai đoạn sinh nội dung theo ba thẻ.*
+
+Danh sách kỹ năng người dùng xác nhận ở bước 3 được truyền vào cả ba thẻ qua tham
+số confirmed_skills. Cả ba chức năng chuẩn hóa danh sách này bằng cùng một hàm
+normalizer.normalize_confirmed_skills(), nên "đã xác nhận" được hiểu giống nhau ở
+mọi nơi. Mỗi chức năng dùng danh sách theo cách riêng:
+
+- **Lộ trình học** (learning_path.select_targets()): kỹ năng đã xác nhận được coi
+  như đã có và bị bỏ khỏi lộ trình, kể cả khi đó là kỹ năng tiên quyết của một kỹ
+  năng khác. Nhóm "chọn một" có thành viên đã xác nhận được coi là đã đáp ứng, nên
+  cả nhóm bị bỏ. Lộ trình ghi rõ các kỹ năng bị bỏ vì xác nhận (trường
+  skipped_confirmed). Mẫu prompt không đổi.
+- **Phỏng vấn mô phỏng** (mock_interview.plan_targets()): kỹ năng đã xác nhận mà
+  CV chưa có minh chứng không còn bị coi là chưa có. Khi xếp thứ tự, kỹ năng này
+  được xếp như partial. Câu hỏi thuộc dạng mới proof: yêu cầu người dùng kể một tình
+  huống cụ thể đã dùng kỹ năng để chứng minh điều mình xác nhận; mô hình không được
+  tự nêu dự án hay kết quả thay người dùng. Nhãn minh chứng của CV vẫn được giữ
+  nguyên để hiển thị.
+- **Gợi ý sửa CV** (suggest_cv_edits()): chỉ kỹ năng đã xác nhận mới được phép xuất
+  hiện trong câu đề xuất khi câu gốc không có kỹ năng đó (mục 2.5.4).
+
+Khi người dùng đổi danh sách xác nhận sau khi đã tạo kết quả, giao diện nhắc tạo lại
+kết quả theo danh sách mới.
+
+### 2.5.4. Cơ chế chống bịa thông tin và dẫn nguồn
+
+Nguyên tắc chung trong code là không tin đầu ra của mô hình theo mặc định. Mọi lời
+gọi sinh nội dung đều dùng đầu ra có cấu trúc, rồi code đối chiếu đầu ra với dữ
+liệu gốc (JD, CV, câu trả lời của người dùng, kết quả truy xuất) trước khi hiển thị.
+Bảng 2.1 tóm tắt phần việc của mô hình và phần kiểm tra của code ở từng bước.
+
+*Bảng 2.1. Phần việc của mô hình và phần kiểm tra của code ở từng bước.*
+
+| Bước | Mô hình làm | Code kiểm tra | Xử lý khi vi phạm |
+|---|---|---|---|
+| Trích yêu cầu JD (jd_requirements.py) | Liệt kê kỹ năng theo dòng, đề xuất mức và loại | Tên phải có nguyên văn trong JD; ở mục mô tả công việc chỉ nhận công cụ nêu đích danh; mức quyết định theo luật từ giảm nhẹ khi mâu thuẫn | Tên không có trong JD bị bỏ và nêu trong cảnh báo; kỹ năng không chuẩn hóa được chỉ hiển thị, không tính điểm |
+| Phân loại minh chứng (evidence_llm.py) | Gán nhãn và trích một đoạn CV làm căn cứ | Đoạn trích phải có thật trong văn bản CV đã lược thông tin liên hệ (chính văn bản đã gửi mô hình); kỹ năng gần phải có trong bảng related_skills | Hạ thẳng xuống missing, ghi lý do; yêu cầu mô hình bỏ sót cũng thành missing |
+| Lộ trình học (learning_path.py) | Viết lý do, việc cần làm, thời lượng ước tính; chỉ trả mã học liệu | Thứ tự bước do code quyết định; mã phải có trong ngữ cảnh và thuộc đúng kỹ năng của bước; prompt không chứa link | Mã sai bị loại và đếm (dropped_citations, cross_skill_citations); URL mô hình tự viết bị xóa và đếm; kỹ năng mô hình tự thêm bị loại |
+| Gợi ý sửa CV (cv_suggestions.py) | Chọn câu gốc, viết câu đề xuất và lý do | Câu gốc phải có trong CV; câu đề xuất không được thêm kỹ năng chưa xác nhận, con số, tên riêng, link hay động từ mạnh hơn câu gốc | Chỉnh sửa vi phạm bị loại, ghi mã lý do; kỹ năng missing không được đưa vào prompt |
+| Câu hỏi phỏng vấn (mock_interview.py) | Viết câu chữ cho từng câu hỏi | Kỹ năng và dạng câu hỏi do code chọn; kỹ năng chưa có và chưa được xác nhận chỉ hỏi kiến thức nền; kỹ năng đã xác nhận hỏi dạng proof, không được nêu dự án hay kết quả thay người dùng | Kỹ năng mô hình thêm bị bỏ; kỹ năng mô hình bỏ sót được thay bằng câu hỏi mẫu do code sinh |
+| Nhận xét câu trả lời (mock_interview.py) | Nhận xét định tính theo ba tiêu chí, điểm mạnh, gợi ý, khung trả lời | Điểm mạnh phải trích nguyên văn từ câu trả lời; khung trả lời không được có con số không có trong câu trả lời | Câu có dạng điểm số hoặc kết luận tuyển dụng và link bị xóa và đếm; điểm mạnh không có trích dẫn bị bỏ |
+
+Về dẫn nguồn, code áp dụng hai quy tắc. Thứ nhất, link trong lộ trình học và trong
+phần học liệu tham khảo của phỏng vấn chỉ có thể đến từ kho học liệu: mô hình không
+nhìn thấy link nào, code gắn tên, nhà phát hành và URL từ kết quả truy xuất. Khi kho
+không có học liệu phù hợp, ứng dụng ghi rõ "chưa có học liệu được kiểm chứng" thay vì
+tự tạo nguồn. Thứ hai, gợi ý sửa CV chỉ viết lại nội dung đã có, nên căn cứ của gợi
+ý là chính CV và JD người dùng đưa vào; mỗi chỉnh sửa kèm câu gốc trích từ CV và
+không gắn link ngoài. Quy tắc thứ hai được ghi ở ADR 0001 mục 4 và còn chờ trao đổi
+với giáo viên hướng dẫn.
+
+Các bộ kiểm tra trên là luật tất định nên có giới hạn, đã được ghi trong chú thích
+code. Ví dụ, bộ kiểm tra gợi ý sửa CV không phát hiện được con số viết bằng chữ, tên
+riêng viết thường hay phóng đại vai trò bằng từ ngoài danh sách cố định. Vì bộ lọc
+và bộ đo chỉ số 7 dùng chung luật, ADR 0001 mục 4 quy định báo tỉ lệ vi phạm trước
+khi lọc và kiểm tay các trường hợp luật không bắt được.
+
+### 2.5.5. Luồng dữ liệu và xử lý dữ liệu cá nhân
+
+Dữ liệu cá nhân trong ứng dụng gồm nội dung CV và câu trả lời phỏng vấn. Hình 2.5
+cho thấy dữ liệu này đi qua những đâu và được lưu ở đâu.
+
+```mermaid
+flowchart LR
+    U["Người dùng"] -->|"CV: PDF bytes hoặc văn bản;<br/>JD; câu trả lời phỏng vấn"| SS["st.session_state<br/>của phiên"]
+    SS --> P["pipeline và generation<br/>xử lý trong bộ nhớ"]
+    P -->|"CV đã lược thông tin liên hệ:<br/>phân loại minh chứng, gợi ý sửa CV"| L
+    P -->|"CV đầy đủ: bộ luật dự phòng<br/>chạy cục bộ, không gửi đi"| RULE["evidence_rules.py"]
+    P -->|"câu hỏi và câu trả lời: nhận xét phỏng vấn"| L
+    P -->|"JD; tên kỹ năng và nhãn: trích JD,<br/>lộ trình, câu hỏi phỏng vấn"| L
+    L -->|"gọi qua API"| API[("Nhà cung cấp mô hình")]
+    L -->|"lời gọi có dữ liệu cá nhân"| MEM["Cache trong bộ nhớ tiến trình<br/>tối đa 256 mục"]
+    L -->|"lời gọi không có dữ liệu cá nhân"| DISK[(".cache/llm/ trên đĩa")]
+    KB[("Kho Chroma: học liệu,<br/>không có dữ liệu người dùng")] --> P
+    U -->|"Xóa dữ liệu phiên"| CLR["Xóa session_state<br/>và cache trong bộ nhớ"]
+```
+
+*Hình 2.5. Luồng dữ liệu và nơi lưu dữ liệu cá nhân trong ứng dụng.*
+
+Cơ chế tương ứng trong code như sau.
+
+- **CV chỉ nằm trong phiên.** app.py lấy nội dung tệp tải lên dạng bytes và truyền
+  thẳng vào pipeline; cv_extractor.py đọc PDF từ bytes trong bộ nhớ. Mã nguồn của ứng
+  dụng không ghi CV ra đĩa và không dùng st.cache_data cho CV; st.cache_resource chỉ
+  dùng cho tài nguyên chung là danh mục kỹ năng, bảng kỹ năng gần và kho học liệu.
+- **Hai tầng cache trong llm.py.** Lời gọi có nội dung cá nhân được đánh dấu
+  personal=True (phân loại minh chứng, gợi ý sửa CV, nhận xét câu trả lời). Với cấu
+  hình mặc định của ứng dụng (LLM_DISK_CACHE_PERSONAL tắt), các lời gọi này chỉ được
+  cache trong bộ nhớ tiến trình, giới hạn 256 mục, mất khi tiến trình khởi động lại.
+  Lời gọi không chứa dữ liệu cá nhân (trích kỹ năng JD, lộ trình học, sinh câu hỏi
+  phỏng vấn, embedding) được cache trên đĩa. Script đo bật LLM_DISK_CACHE_PERSONAL=1
+  để chạy lại cho cùng số liệu; theo chú thích trong config.py, chế độ này chỉ dùng
+  với CV persona tự soạn.
+- **Giảm dữ liệu gửi đi ở một số prompt.** Prompt lộ trình học và prompt sinh câu hỏi
+  phỏng vấn chỉ chứa tên kỹ năng, mức yêu cầu và nhãn minh chứng, không chứa nội dung
+  CV. Hai prompt có văn bản CV là phân loại minh chứng và gợi ý sửa CV đều lược
+  thông tin liên hệ trước khi gửi, bằng cùng một hàm
+  career_rag/extraction/cv_redaction.redact_contact_lines(). Hàm này bỏ khối đầu CV
+  trước tiêu đề mục đầu tiên (khi CV có tiêu đề mục), khối dưới tiêu đề kiểu
+  "Thông tin cá nhân" hay "Liên hệ", mọi dòng có email hoặc số điện thoại, và mọi
+  dòng bắt đầu bằng nhãn liên hệ ("Email:", "SĐT:", "Địa chỉ:"…). Kết quả chỉ ghi số
+  dòng đã lược, không giữ nội dung. Câu trích của mô hình được kiểm trên chính văn
+  bản đã lược. Bộ luật dự phòng evidence_rules.py vẫn đọc CV đầy đủ, nhưng chạy cục
+  bộ và không gửi CV đi. Hàm lược dựa trên quy tắc, nên thông tin liên hệ viết theo
+  dạng ngoài quy tắc vẫn có thể lọt vào prompt.
+- **Xóa dữ liệu phiên.** Nút "Xóa dữ liệu phiên" xóa toàn bộ st.session_state và gọi
+  llm.clear_memory_cache().
+- **Không lộ dữ liệu qua thông báo lỗi.** Lỗi người dùng hiển thị bằng tiếng Việt;
+  lỗi khác chỉ hiện tên loại lỗi (errors.to_user_message()). Log chỉ ghi tên loại
+  lỗi. Tệp .streamlit/config.toml tắt hiển thị chi tiết lỗi và giới hạn tệp tải lên
+  ở 5MB.
+
+Ứng dụng có hiển thị thông báo quyền riêng tư nói rõ nội dung CV và JD được gửi tới
+nhà cung cấp mô hình qua API. Việc nhà cung cấp dùng dữ liệu gửi qua API như thế
+nào phụ thuộc điều khoản và tier sử dụng, như đã nêu ở mục 2.1 [6], [7]; code của
+ứng dụng không kiểm soát được phần này.
+
+### 2.5.6. Những phần chưa làm hoặc còn dự kiến
+
+Các điểm dưới đây là trạng thái thật của code và dữ liệu tại thời điểm viết, ảnh
+hưởng tới phạm vi của các mô tả ở trên.
+
+- Chức năng gợi ý hướng phát triển nghề nghiệp theo mốc 1–2 năm (ADR 0001 mục 2)
+  chưa có module thực hiện. Dự kiến, chưa chốt: làm một bản gọn ở tuần 8, đọc các
+  mốc từ tệp dữ liệu theo ADR 0001 mục 2, đếm số kỹ năng đã đáp ứng trên tổng số kỹ
+  năng của mốc (X/Y), và dùng lại build_learning_path() để lập lộ trình tới mốc đó.
+- Tìm kiếm web để lấy học liệu cho vị trí ngoài kho (ADR 0001 mục 6) chưa làm.
+- Học liệu chưa được thu thập và kho Chroma chưa được nạp, nên nhánh có RAG chưa
+  chạy trên dữ liệu thật. Bảng kỹ năng gần còn rỗng, nên nhãn partial dựa trên kỹ
+  năng gần hiện không bao giờ xuất hiện.
+- Bước trích yêu cầu JD chưa có đường lui bằng luật khi không gọi được mô hình.
+- Ứng dụng chưa được deploy lên Streamlit Community Cloud; kho Chroma nằm trong
+  .gitignore nên cách đưa kho lên môi trường deploy chưa được quyết định.
+- Các hàm đo ở evaluation/ (chỉ số 3, 4, 6 và chỉ số tự động cho lộ trình học) đã
+  có, nhưng chưa có lần đo chính thức nào; RAGAS chưa được tích hợp.
 
 ## 2.6. Danh mục tài liệu tham khảo của chương
 
@@ -250,3 +628,6 @@ https://ai.google.dev/gemini/terms
 
 [7] Google, "Gemini API — Data logging and sharing policy,"
 https://ai.google.dev/gemini-api/docs/logs-policy
+
+[8] Object Management Group, "OMG Unified Modeling Language (OMG UML),
+Version 2.5.1," 2017, https://www.omg.org/spec/UML/2.5.1/
