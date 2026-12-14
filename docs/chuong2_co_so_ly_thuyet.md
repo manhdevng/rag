@@ -142,7 +142,8 @@ Thứ nhất, career_rag/matching/ không so khớp CV–JD bằng embedding: k�
 được chuẩn hóa bằng tra bảng danh mục, rồi minh chứng trong CV được phân
 loại bằng luật hoặc bằng mô hình ngôn ngữ. Thứ hai, embedding và truy xuất
 trong career_rag/rag/ chỉ dùng cho kho học liệu: học liệu được nhúng qua API
-và lưu trong ChromaDB, rồi truy xuất theo độ tương đồng cosine có lọc theo
+và lưu trong ChromaDB (khi chạy trên máy) hoặc Postgres có pgvector trên Supabase
+(khi deploy), rồi truy xuất theo độ tương đồng cosine có lọc theo
 siêu dữ liệu. Code hiện không có bước xếp hạng lại. Thiết kế cụ thể của hai
 package được trình bày ở mục 2.5.2.
 
@@ -168,18 +169,19 @@ sẽ được bổ sung sau khi đo xong, tại chương 3.
 ## 2.5. Thiết kế hệ thống đã triển khai tới hiện tại
 
 Mục này mô tả thiết kế của ứng dụng theo mã nguồn trong career_rag/, app.py và
-scripts/ tại thời điểm viết (12/12/2026). Nội dung dựa trên việc đọc trực tiếp mã
+scripts/ tại thời điểm viết (cập nhật 14/12/2026). Nội dung dựa trên việc đọc trực tiếp mã
 nguồn, không dựa trên thiết kế dự kiến. Chỗ nào code chưa làm thì được ghi rõ là
 chưa làm hoặc dự kiến. Sơ đồ Use Case và sơ đồ hoạt động dùng ký pháp UML [8].
 
 Cần phân biệt hai trạng thái. Về mã nguồn, cả bốn nhóm extraction, matching, rag,
 generation và lớp giao diện đã có code và có test tự động trong thư mục tests/. Về dữ liệu,
-tại thời điểm viết mới có danh mục kỹ năng bản đầu (data/processed/skill_taxonomy.csv).
-Thư mục học liệu data/raw/learning/ chưa có, kho vector chưa được nạp, thư mục
-data/raw/jd/ chưa có JD nào, và bảng kỹ năng gần data/gold/skills/related_skills.csv
-mới có dòng tiêu đề. Vì vậy nhánh có RAG mới được kiểm tra bằng test với kho giả,
-chưa chạy trên học liệu thật. Mục này không đưa số liệu đánh giá nào, vì chưa có
-phép đo chính thức (xem mục 2.4).
+tại thời điểm viết đã có danh mục kỹ năng bản đầu (data/processed/skill_taxonomy.csv)
+và 147 học liệu trong ba tệp data/raw/learning/ (backend, data_analyst, digital_mkt).
+Kho học liệu đã được nạp đủ 147 bản ghi, cả trên ChromaDB ở máy lẫn trên Supabase
+(mục 2.5.2), nên nhánh có RAG đã chạy thử trên học liệu thật. Thư mục data/raw/jd/
+vẫn chưa có JD nào, và bảng kỹ năng gần data/gold/skills/related_skills.csv mới có
+dòng tiêu đề. Mục này không đưa số liệu đánh giá nào, vì chưa có phép đo chính thức
+(xem mục 2.4).
 
 ### 2.5.1. Tác nhân và chức năng
 
@@ -212,7 +214,7 @@ flowchart LR
         UC8(["Nhận gợi ý sửa CV"])
         UC9(["Phỏng vấn mô phỏng bằng văn bản"])
         UC9a(["Gắn học liệu tham khảo cho câu hỏi"])
-        UC10(["Xóa dữ liệu phiên"])
+        UC10(["Bắt đầu cuộc trò chuyện mới<br/>(xóa dữ liệu phiên)"])
     end
 
     ND --- UC1
@@ -235,8 +237,10 @@ flowchart LR
 
 *Hình 2.1. Sơ đồ Use Case của ứng dụng (một tác nhân là người dùng cá nhân).*
 
-Các chức năng trong Hình 2.1 khớp với bốn bước trên giao diện một trang của
-app.py: (1) nhập CV, chọn vị trí, nhập JD rồi bấm "Phân tích"; (2) xem mức phù hợp
+Ứng dụng có hai trang gọi cùng các hàm xử lý, chỉ khác cách trình bày. Trang
+"Trò chuyện" (views/chat.py, trang mặc định) dẫn người dùng qua các chức năng
+trong một khung hội thoại. Trang "Từng bước" (views/form.py) giữ giao diện biểu mẫu,
+và các chức năng trong Hình 2.1 khớp với bốn bước của trang này: (1) nhập CV, chọn vị trí, nhập JD rồi bấm "Phân tích"; (2) xem mức phù hợp
 và bảng kỹ năng theo ba nhãn minh chứng; (3) tích chọn kỹ năng đã có; (4) ba thẻ
 "Lộ trình học", "Gợi ý sửa CV" và "Phỏng vấn mô phỏng". Ô chọn JD mẫu chỉ hiện khi
 thư mục data/raw/jd/ có JD của tập phát triển (số thứ tự 11–20); JD tập đánh giá
@@ -258,7 +262,7 @@ Hình 2.2 cho thấy các thành phần và chiều phụ thuộc giữa chúng.
 ```mermaid
 flowchart TB
     subgraph GD["Lớp giao diện"]
-        APP["app.py<br/>Streamlit, một trang, trạng thái phiên"]
+        APP["app.py, views/<br/>Streamlit, hai trang, trạng thái phiên"]
         UIS["ui/service.py<br/>nạp tài nguyên, phân tích có đường lui"]
         UID["ui/display.py<br/>hàm hiển thị thuần"]
     end
@@ -280,7 +284,8 @@ flowchart TB
     end
 
     subgraph RG["rag"]
-        STO["store.py<br/>kho ChromaDB"]
+        STO["store.py<br/>mở kho theo KB_BACKEND"]
+        SUP["supabase_store.py<br/>Postgres + pgvector qua REST"]
         RET["retriever.py<br/>truy xuất có lọc siêu dữ liệu"]
         CIT["citations.py<br/>tách và so khớp URL"]
     end
@@ -294,6 +299,7 @@ flowchart TB
     LLM["llm.py<br/>điểm gọi mô hình duy nhất, cache"]
     API[("API nhà cung cấp<br/>google hoặc openai")]
     DATA[("Dữ liệu: skill_taxonomy.csv,<br/>related_skills.csv, kho Chroma")]
+    SB[("Supabase: bảng learning_resources,<br/>chỉ học liệu công khai")]
 
     APP --> UIS
     APP --> UID
@@ -321,11 +327,14 @@ flowchart TB
     LLM --> API
     NOR --> DATA
     STO --> DATA
+    STO --> SUP
+    SUP --> SB
 ```
 
 *Hình 2.2. Kiến trúc tổng thể theo module của mã nguồn hiện tại.*
 
-**Lớp giao diện.** app.py chỉ vẽ giao diện và giữ trạng thái trong
+**Lớp giao diện.** app.py dựng khung chung (giao diện, cổng mật khẩu chung, thanh
+bên) và hai trang trong thư mục views/; giao diện chỉ vẽ và giữ trạng thái trong
 st.session_state. career_rag/ui/service.py nạp danh mục kỹ năng, bảng kỹ năng gần
 và kho học liệu, đồng thời chạy phần phân tích có đường lui (mô tả ở mục 2.5.3).
 career_rag/ui/display.py gồm các hàm thuần biến kết quả thành chuỗi Markdown hoặc
@@ -388,6 +397,34 @@ theo vị trí, kỹ năng, mức độ và ngôn ngữ; kết quả không trù
 khớp thì trả danh sách rỗng. Hàm retrieve_context() có cờ use_rag; khi tắt, không
 truy xuất gì và đầu ra ghi rõ không có nguồn. citations.py tách URL trong văn bản
 và so với tập URL được phép.
+
+Kho học liệu có hai nơi đặt, chọn bằng biến KB_BACKEND (ADR 0005). Giá trị "chroma"
+dùng ChromaDB như trên, cho chạy trên máy và cho test. Giá trị "supabase" dùng bảng
+learning_resources trên Postgres của Supabase, với cột vector(3072) của pgvector, và
+một hàm SQL match_learning_resources tìm theo khoảng cách cosine sau khi lọc theo vị
+trí, mức độ, ngôn ngữ và kỹ năng. Lý do có lựa chọn thứ hai là thư mục data/kb/chroma
+nằm trong .gitignore và ổ đĩa của Streamlit Community Cloud bị xóa mỗi lần ứng dụng
+khởi động lại, nên bản deploy không giữ được kho Chroma. supabase_store.py gọi REST
+API của Supabase bằng httpx, không thêm thư viện mới, và cung cấp đúng các phương
+thức collection mà store.py và retriever.py đang dùng; bộ lọc kiểu Chroma được dịch
+sang điều kiện của REST API. Nhờ vậy phần còn lại của code không phụ thuộc nơi đặt
+kho. Vì vector có 3072 chiều, vượt giới hạn 2000 chiều của chỉ mục HNSW trong
+pgvector, hàm tìm kiếm quét tuần tự; với khoảng 150 bản ghi, cách này đủ nhanh.
+Phân quyền dùng Row Level Security: ứng dụng chỉ dùng khóa publishable nên chỉ đọc
+được, còn khóa secret để ghi chỉ dùng trong script nạp kho chạy trên máy và không đặt
+trong cấu hình của bản deploy. Bảng chỉ chứa học liệu công khai; CV và mọi dữ liệu
+người dùng không được ghi lên Supabase. Khi so trên cùng các truy vấn có lọc, năm kết
+quả đầu của hai nơi đặt kho trùng nhau, điểm tương đồng lệch nhau không quá khoảng
+10⁻⁶.
+
+Để giảm độ trễ khi kho nằm xa (máy chủ Supabase đặt ở Mumbai), retriever.py có hai
+điều chỉnh. Thứ nhất, vòng lặp truy xuất dừng ngay khi kho trả về ít bản ghi hơn số
+đã xin, tức là không còn gì để lấy thêm. Thứ hai, hàm map_parallel() cho phép truy
+xuất cho nhiều kỹ năng cùng lúc (tối đa 6 luồng) mà vẫn giữ thứ tự kết quả; lộ trình
+học và phần gắn học liệu cho câu hỏi phỏng vấn dùng hàm này. Số bản ghi của kho được
+nhớ trong 5 phút để không phải hỏi lại mỗi lần. Theo ghi chép trong ADR 0005, phần
+truy xuất cho 8 kỹ năng (k = 3) giảm từ khoảng 43 giây xuống khoảng 3 giây; đây là số đo thủ
+công trên máy phát triển, không phải phép đo chính thức.
 
 **Nhóm generation.** Ba module learning_path.py, cv_suggestions.py và
 mock_interview.py cùng một cách chia việc: code quyết định khung (kỹ năng nào được
@@ -542,8 +579,8 @@ flowchart LR
     L -->|"gọi qua API"| API[("Nhà cung cấp mô hình")]
     L -->|"lời gọi có dữ liệu cá nhân"| MEM["Cache trong bộ nhớ tiến trình<br/>tối đa 256 mục"]
     L -->|"lời gọi không có dữ liệu cá nhân"| DISK[(".cache/llm/ trên đĩa")]
-    KB[("Kho Chroma: học liệu,<br/>không có dữ liệu người dùng")] --> P
-    U -->|"Xóa dữ liệu phiên"| CLR["Xóa session_state<br/>và cache trong bộ nhớ"]
+    KB[("Kho học liệu (Chroma hoặc Supabase):<br/>không có dữ liệu người dùng")] --> P
+    U -->|"Cuộc trò chuyện mới"| CLR["Xóa session_state<br/>và cache trong bộ nhớ"]
 ```
 
 *Hình 2.5. Luồng dữ liệu và nơi lưu dữ liệu cá nhân trong ứng dụng.*
@@ -574,8 +611,12 @@ Cơ chế tương ứng trong code như sau.
   bản đã lược. Bộ luật dự phòng evidence_rules.py vẫn đọc CV đầy đủ, nhưng chạy cục
   bộ và không gửi CV đi. Hàm lược dựa trên quy tắc, nên thông tin liên hệ viết theo
   dạng ngoài quy tắc vẫn có thể lọt vào prompt.
-- **Xóa dữ liệu phiên.** Nút "Xóa dữ liệu phiên" xóa toàn bộ st.session_state và gọi
-  llm.clear_memory_cache().
+- **Xóa dữ liệu phiên.** Nút "Cuộc trò chuyện mới" ở thanh bên gọi
+  ui/common.clear_session(): hàm này xóa toàn bộ st.session_state (CV, JD, kết quả,
+  cuộc trò chuyện) và gọi llm.clear_memory_cache().
+- **Kho học liệu không chứa dữ liệu người dùng.** Khi KB_BACKEND là "supabase", ứng
+  dụng chỉ gửi lên Supabase vector của truy vấn và điều kiện lọc (vị trí, kỹ năng,
+  mức độ, ngôn ngữ); truy vấn được dựng từ tên kỹ năng, không chứa nội dung CV.
 - **Không lộ dữ liệu qua thông báo lỗi.** Lỗi người dùng hiển thị bằng tiếng Việt;
   lỗi khác chỉ hiện tên loại lỗi (errors.to_user_message()). Log chỉ ghi tên loại
   lỗi. Tệp .streamlit/config.toml tắt hiển thị chi tiết lỗi và giới hạn tệp tải lên
@@ -595,13 +636,18 @@ hưởng tới phạm vi của các mô tả ở trên.
   chưa có module thực hiện. Dự kiến, chưa chốt: làm một bản gọn ở tuần 8, đọc các
   mốc từ tệp dữ liệu theo ADR 0001 mục 2, đếm số kỹ năng đã đáp ứng trên tổng số kỹ
   năng của mốc (X/Y), và dùng lại build_learning_path() để lập lộ trình tới mốc đó.
-- Tìm kiếm web để lấy học liệu cho vị trí ngoài kho (ADR 0001 mục 6) chưa làm.
-- Học liệu chưa được thu thập và kho Chroma chưa được nạp, nên nhánh có RAG chưa
-  chạy trên dữ liệu thật. Bảng kỹ năng gần còn rỗng, nên nhãn partial dựa trên kỹ
-  năng gần hiện không bao giờ xuất hiện.
+- Tìm kiếm web để lấy học liệu khi kho không có (ADR 0001 mục 6) đã có code
+  (career_rag/rag/web_search.py), nhưng mặc định tắt; kết quả web luôn được ghi là
+  "chưa qua duyệt". Kỹ năng không tìm được học liệu trong kho được ghi lại
+  (career_rag/rag/kb_gaps.py) để sinh viên tự duyệt và bổ sung kho. Phần này chưa
+  được mô tả chi tiết trong chương.
+- Kho học liệu đã có 147 bản ghi, nhưng chưa có phép đo truy xuất nào (Hit@5 dự kiến
+  ở tuần 6). Bảng kỹ năng gần còn rỗng, nên nhãn partial dựa trên kỹ năng gần hiện
+  không bao giờ xuất hiện.
 - Bước trích yêu cầu JD chưa có đường lui bằng luật khi không gọi được mô hình.
-- Ứng dụng chưa được deploy lên Streamlit Community Cloud; kho Chroma nằm trong
-  .gitignore nên cách đưa kho lên môi trường deploy chưa được quyết định.
+- Ứng dụng chưa được deploy lên Streamlit Community Cloud. Cách đưa kho lên môi
+  trường deploy đã được quyết định (kho trên Supabase, ADR 0005) và đã chạy thử trên
+  máy với KB_BACKEND=supabase, nhưng chưa chạy trên Streamlit Cloud.
 - Các hàm đo ở evaluation/ (chỉ số 3, 4, 6 và chỉ số tự động cho lộ trình học) đã
   có, nhưng chưa có lần đo chính thức nào; RAGAS chưa được tích hợp.
 
