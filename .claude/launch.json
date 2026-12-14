@@ -4,8 +4,23 @@
     {
       "name": "streamlit-app",
       "runtimeExecutable": "/Users/ngocmanh/Downloads/kltn-rag-career/.venv/bin/streamlit",
-      "runtimeArgs": ["run", "app.py", "--server.headless=true"],
+      "runtimeArgs": [
+        "run",
+        "app.py",
+        "--server.headless=true"
+      ],
       "port": 8501
+    },
+    {
+      "name": "streamlit-supabase",
+      "runtimeExecutable": "/Users/ngocmanh/Downloads/kltn-rag-career/.venv/bin/streamlit",
+      "runtimeArgs": [
+        "run",
+        "app.py",
+        "--server.headless=true",
+        "--server.port=8502"
+      ],
+      "port": 8502
     }
   ]
 }
