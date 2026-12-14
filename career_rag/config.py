@@ -77,6 +77,16 @@ RAW_LEARNING_DIR = DATA_DIR / "raw" / "learning"
 LEARNING_SUPPLEMENT_PREFIX = "bo_sung_"
 # Tên collection Chroma chứa học liệu; đổi EMBEDDING_MODEL thì phải nạp lại kho.
 CHROMA_COLLECTION = "learning_resources"
+# Nơi đặt kho học liệu (ADR 0005): "chroma" (thư mục CHROMA_DIR trên máy) hoặc "supabase"
+# (Postgres + pgvector, dùng khi deploy để kho không mất mỗi lần Streamlit Cloud khởi động lại).
+KB_BACKEND = os.getenv("KB_BACKEND", "chroma").strip().lower()
+KB_BACKENDS = ("chroma", "supabase")
+SUPABASE_URL = os.getenv("SUPABASE_URL", "").strip()
+# Khóa publishable: app chỉ ĐỌC kho (RLS chặn ghi). Khóa secret: chỉ script nạp kho dùng.
+SUPABASE_KEY = os.getenv("SUPABASE_KEY", "").strip()
+SUPABASE_SECRET_KEY = os.getenv("SUPABASE_SECRET_KEY", "").strip()
+SUPABASE_TABLE = "learning_resources"
+SUPABASE_MATCH_FUNCTION = "match_learning_resources"
 # Số tài liệu truy xuất mặc định (khớp Hit@5, MRR@5 của ADR 0001 mục 4).
 RETRIEVAL_TOP_K = 5
 # Số học liệu truy xuất cho MỖI kỹ năng khi lập lộ trình (career_rag/generation/learning_path.py).

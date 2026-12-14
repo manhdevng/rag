@@ -114,6 +114,12 @@ def open_collection(client=None, create: bool = False, name: str | None = None):
     Collection được nạp bằng embedding model khác cấu hình hiện tại cũng báo lỗi, vì vector
     hai model không so được với nhau.
     """
+    if client is None and config.KB_BACKEND == "supabase":
+        return _open_supabase(create)
+    if config.KB_BACKEND not in config.KB_BACKENDS:
+        raise KnowledgeBaseError(
+            f"KB_BACKEND không hợp lệ: '{config.KB_BACKEND}'; chỉ nhận {list(config.KB_BACKENDS)}."
+        )
     client = client if client is not None else open_client()
     name = name or config.CHROMA_COLLECTION
     if create:
@@ -135,6 +141,23 @@ def open_collection(client=None, create: bool = False, name: str | None = None):
         raise KnowledgeBaseError(
             f"Kho '{name}' được nạp bằng {stored_model}, khác cấu hình hiện tại "
             f"{config.EMBEDDING_MODEL}; xóa {config.CHROMA_DIR} rồi nạp lại."
+        )
+    return collection
+
+
+def _open_supabase(write: bool):
+    """Kho trên Supabase (ADR 0005); lỗi cấu hình, mạng hay khác embedding model → KnowledgeBaseError."""
+    from career_rag.rag.supabase_store import SupabaseKBError, open_supabase_collection
+
+    try:
+        collection = open_supabase_collection(write=write)
+        others = collection.other_models(config.EMBEDDING_MODEL)
+    except SupabaseKBError as exc:
+        raise KnowledgeBaseError(str(exc)) from exc
+    if others:
+        raise KnowledgeBaseError(
+            f"Kho Supabase có tài liệu nhúng bằng {others}, khác cấu hình hiện tại "
+            f"{config.EMBEDDING_MODEL}; xóa các dòng đó rồi nạp lại."
         )
     return collection
 

@@ -20,6 +20,8 @@ Không viết "hệ thống đa tác tử" vào báo cáo.
 ## Stack
 
 Python 3.11, Streamlit, LangChain, ChromaDB, PyMuPDF.
+Kho học liệu khi deploy đặt trên Supabase (Postgres + pgvector), chọn bằng KB_BACKEND (ADR 0005);
+Supabase chỉ chứa học liệu công khai, không bao giờ chứa CV hay dữ liệu người dùng.
 Mô hình ngôn ngữ gọi qua API; đổi nhà cung cấp bằng biến LLM_PROVIDER trong .env
 (google hoặc openai). Gói chính là career_rag/ với bốn nhóm:
 extraction, matching, rag, generation.

@@ -1,6 +1,7 @@
-"""Nạp học liệu data/raw/learning/*.csv vào kho Chroma tại config.CHROMA_DIR.
+"""Nạp học liệu data/raw/learning/*.csv vào kho Chroma (config.CHROMA_DIR) hoặc Supabase.
 
     python scripts/ingest_learning.py
+    python scripts/ingest_learning.py --backend supabase   # cần SUPABASE_URL, SUPABASE_SECRET_KEY
     python scripts/ingest_learning.py --learning-dir data/raw/learning --no-taxonomy
 
 Hai loại file: <mã vị trí>.csv (mã lấy từ tên file) và file bổ sung bo_sung_*.csv có thêm cột
@@ -24,12 +25,16 @@ if __package__ in (None, ""):
 from career_rag import config  # noqa: E402
 from career_rag.matching.normalizer import load_taxonomy  # noqa: E402
 from career_rag.rag.learning_io import LearningDataError, load_learning_dir  # noqa: E402
-from career_rag.rag.store import ingest_resources, open_client, open_collection  # noqa: E402
+from career_rag.rag.store import (  # noqa: E402
+    KnowledgeBaseError, ingest_resources, open_client, open_collection,
+)
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Nạp học liệu vào kho Chroma.")
+    parser = argparse.ArgumentParser(description="Nạp học liệu vào kho (Chroma hoặc Supabase).")
     parser.add_argument("--learning-dir", type=Path, default=config.RAW_LEARNING_DIR)
+    parser.add_argument("--backend", choices=config.KB_BACKENDS, default=config.KB_BACKEND,
+                        help="Nơi đặt kho (mặc định theo KB_BACKEND trong .env).")
     parser.add_argument("--chroma-dir", type=Path, default=config.CHROMA_DIR)
     parser.add_argument("--no-taxonomy", action="store_true",
                         help="Không chuẩn hóa skills về danh mục (chỉ để thử).")
@@ -50,12 +55,21 @@ def main(argv: list[str] | None = None) -> int:
 
     for warning in loaded.warnings:
         print(f"CẢNH BÁO: {warning}")
-    collection = open_collection(open_client(args.chroma_dir), create=True)
-    report = ingest_resources(loaded.resources, collection)
+    try:
+        if args.backend == "supabase":
+            config.KB_BACKEND = "supabase"
+            collection = open_collection(create=True)
+        else:
+            collection = open_collection(open_client(args.chroma_dir), create=True)
+        report = ingest_resources(loaded.resources, collection)
+    except KnowledgeBaseError as exc:
+        print(f"LỖI: {exc}")
+        return 1
     print(f"Đã nạp {report.upserted} học liệu cho vị trí: {', '.join(report.positions)}.")
     if report.removed:
         print(f"Đã xóa {len(report.removed)} học liệu không còn trong CSV.")
-    print(f"Kho hiện có {collection.count()} tài liệu tại {args.chroma_dir}.")
+    where = "Supabase" if args.backend == "supabase" else args.chroma_dir
+    print(f"Kho hiện có {collection.count()} tài liệu tại {where}.")
     return 0
 
 

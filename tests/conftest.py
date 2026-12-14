@@ -36,3 +36,12 @@ def _kb_gaps_isolated(monkeypatch, tmp_path):
 def _app_password_off(monkeypatch):
     """Cổng mật khẩu tắt trong test (dù .env máy cá nhân có đặt APP_PASSWORD); test riêng bật lại."""
     monkeypatch.setattr(config, "APP_PASSWORD", "")
+
+
+@pytest.fixture(autouse=True)
+def _kb_backend_local(monkeypatch):
+    """Test luôn dùng kho Chroma tạm (dù .env máy cá nhân đặt KB_BACKEND=supabase), không gọi mạng."""
+    monkeypatch.setattr(config, "KB_BACKEND", "chroma")
+    monkeypatch.setattr(config, "SUPABASE_URL", "")
+    monkeypatch.setattr(config, "SUPABASE_KEY", "")
+    monkeypatch.setattr(config, "SUPABASE_SECRET_KEY", "")
