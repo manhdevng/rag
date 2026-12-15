@@ -12,6 +12,7 @@ from streamlit.testing.v1 import AppTest
 from career_rag import config
 from career_rag.extraction import jd_fetch
 from career_rag.extraction.jd_fetch import FetchedJD
+from evaluation import gold_schema
 from scripts import import_jd_inbox as inbox_tool
 from scripts.new_jd import NewJdError
 
@@ -27,9 +28,18 @@ def fake_fetch(url: str) -> FetchedJD:
 
 
 @pytest.fixture
-def jd_dir(tmp_path, monkeypatch):
+def positions_file(tmp_path, monkeypatch):
+    path = tmp_path / "positions.csv"
+    path.write_text(gold_schema.POSITIONS_PATH.read_text(encoding="utf-8"), encoding="utf-8")
+    monkeypatch.setattr(gold_schema, "POSITIONS_PATH", path)
+    return path
+
+
+@pytest.fixture
+def jd_dir(tmp_path, monkeypatch, positions_file):
     directory = tmp_path / "jd"
     monkeypatch.setattr(config, "RAW_JD_DIR", directory)
+    monkeypatch.setattr(inbox_tool, "INBOX_DIR", tmp_path / "inbox")
     monkeypatch.setattr(jd_fetch, "fetch_jd", fake_fetch)
     return directory
 
@@ -121,3 +131,107 @@ def test_page_blocks_empty_company(jd_dir):
     assert any("Cần tên công ty" in e.value for e in at.error)
     at.checkbox(key="confirm_draft").check().run()
     assert save_button(at).disabled
+
+
+def test_position_code_and_add(positions_file):
+    assert gold_schema.make_position_code("Kế toán tổng hợp") == "ke_toan_tong_hop"
+    assert gold_schema.make_position_code("Đồ họa 2D / UI") == "do_hoa_2d_ui"
+    assert gold_schema.make_position_code("3D Artist") == "p_3d_artist"
+    assert gold_schema.add_position("Kế toán tổng hợp") == "ke_toan_tong_hop"
+    assert gold_schema.position_codes()[-1] == "ke_toan_tong_hop"
+    with pytest.raises(gold_schema.PositionError):
+        gold_schema.add_position("ke toan  TONG hop")  # trùng mã
+    with pytest.raises(gold_schema.PositionError):
+        gold_schema.add_position("   ")
+
+
+def test_new_position_saves_and_counts(tmp_path, positions_file):
+    gold_schema.add_position("Kế toán tổng hợp")
+    jd_dir = tmp_path / "jd"
+    path = inbox_tool.save_draft(draft(), "ke_toan_tong_hop", jd_dir)
+    assert path.name == "ke_toan_tong_hop_01.txt"
+    progress = {item.position: item for item in inbox_tool.collection_progress(jd_dir)}
+    assert progress["ke_toan_tong_hop"].eval_count == 1
+    from scripts.check_raw_data import JD_NAME_RE
+    assert JD_NAME_RE.match("p_3d_artist_12.txt")["position"] == "p_3d_artist"
+
+
+def test_page_adds_position(jd_dir, positions_file):
+    at = AppTest.from_file(APP, default_timeout=30)
+    at.run()
+    at.text_input(key="new_position_label").input("Kế toán tổng hợp").run()
+    next(b for b in at.button if b.label == "Thêm vị trí").click().run()
+    assert not at.exception
+    assert at.selectbox(key="input_position").value == "ke_toan_tong_hop"
+    assert "ke_toan_tong_hop,Kế toán tổng hợp" in positions_file.read_text(encoding="utf-8")
+    submit_link(at, "https://itviec.com/it-jobs/9")
+    at.checkbox(key="confirm_draft").check().run()
+    save_button(at).click().run()
+    assert (jd_dir / "ke_toan_tong_hop_01.txt").exists()
+
+
+def test_mask_contacts_and_social_links():
+    text, hidden = inbox_tool.mask_contacts("Gửi CV về hr.huucau@example.com hoặc gọi 0900 000 111.")
+    assert hidden == 2 and "example.com" not in text and "000 111" not in text
+    block = inbox_tool.InboxBlock(fields={"url": "https://www.facebook.com/groups/123/posts/456"},
+                                  body="", raw="")
+
+    def no_fetch(url):
+        raise AssertionError("không được tải link mạng xã hội")
+
+    draft, reason = inbox_tool.prepare_block(block, fetch=no_fetch, trim=None, known_urls=set())
+    assert draft is None and "dán" in reason
+    block = inbox_tool.InboxBlock(fields={"url": "https://www.facebook.com/groups/123/posts/456"},
+                                  body="Tuyển Python Fresher. Liên hệ 0900000222", raw="")
+    sent = []
+
+    def fake_trim(text):
+        sent.append(text)
+        return text, "Python Fresher", "Công ty Hư Cấu"
+
+    draft, _ = inbox_tool.prepare_block(block, fetch=no_fetch, trim=fake_trim, known_urls=set())
+    assert "0900000222" not in sent[0]  # che trước khi gửi cho mô hình
+    assert draft.source == "Nhóm Facebook" and "[đã che]" in draft.body
+    assert any("đã che 1" in w for w in draft.warnings)
+
+
+def write_suggestions(inbox_dir: Path, lines: list[str]) -> None:
+    inbox_dir.mkdir(parents=True, exist_ok=True)
+    (inbox_dir / "goi_y.jsonl").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def test_load_suggestions_filters(tmp_path):
+    inbox_dir = tmp_path / "inbox"
+    write_suggestions(inbox_dir, [
+        '{"url": "https://itviec.com/it-jobs/python-fresher-1?utm_source=mail", "title": "Python Fresher", "company": "Công ty A"}',
+        '{"url": "https://itviec.com/it-jobs/python-fresher-1", "title": "Trùng"}',
+        '{"url": "https://itviec.com/", "title": "Trang chủ"}',
+        '{"url": "https://itviec.com/it-jobs/senior-backend-2", "title": "Senior Backend"}',
+        '{"url": "https://itviec.com/it-jobs/da-luu-3", "title": "Đã lưu"}',
+        '{"url": "https://www.topcv.vn/viec-lam/data-analyst-4", "title": "Data Analyst Intern"}',
+        "dòng hỏng",
+    ])
+    known = {"https://itviec.com/it-jobs/da-luu-3"}
+    items = inbox_tool.load_suggestions(inbox_dir, known)
+    assert [i.url for i in items] == ["https://itviec.com/it-jobs/python-fresher-1",
+                                      "https://www.topcv.vn/viec-lam/data-analyst-4"]
+    assert items[1].source == "TopCV"
+    inbox_tool.skip_suggestion(items[0].url, inbox_dir)
+    assert len(inbox_tool.load_suggestions(inbox_dir, known)) == 1
+
+
+def test_page_picks_and_skips_suggestions(jd_dir, tmp_path):
+    write_suggestions(tmp_path / "inbox", [
+        '{"url": "https://itviec.com/it-jobs/5", "title": "Python Fresher 5", "company": "Công ty Hư Cấu", "source": "ITviec"}',
+        '{"url": "https://itviec.com/it-jobs/6", "title": "Python Fresher 6", "company": "Công ty Khác", "source": "ITviec"}',
+    ])
+    at = AppTest.from_file(APP, default_timeout=30)
+    at.run()
+    assert not at.exception
+    assert sum(b.label == "Chọn" for b in at.button) == 2
+    next(b for b in at.button if b.label == "Bỏ qua").click().run()
+    assert sum(b.label == "Chọn" for b in at.button) == 1
+    next(b for b in at.button if b.label == "Chọn").click().run()
+    assert not at.exception
+    assert at.text_input(key="draft_title").value == "Python Fresher 6"
+    assert at.text_input(key="input_url").value == "https://itviec.com/it-jobs/6"

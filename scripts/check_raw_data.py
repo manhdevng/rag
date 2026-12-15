@@ -51,7 +51,7 @@ HEADER_SEPARATOR = "---"
 # Trang có ít hơn ngần này ký tự (không tính khoảng trắng) thì coi như ảnh scan.
 MIN_TEXT_CHARS_PER_PAGE = 50
 
-JD_NAME_RE = re.compile(r"^(?P<position>[a-z_]+)_(?P<number>\d{2})\.txt$")
+JD_NAME_RE = re.compile(r"^(?P<position>[a-z][a-z0-9_]*)_(?P<number>\d{2})\.txt$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}")
 # Số điện thoại Việt Nam: bắt đầu bằng +84 hoặc 0, 9–10 chữ số tiếp theo, cho phép

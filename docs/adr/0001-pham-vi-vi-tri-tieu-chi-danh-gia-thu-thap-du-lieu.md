@@ -205,6 +205,31 @@ nhưng phải tách bạch hai việc:
 - Chỉ thêm vị trí sau khi bộ dữ liệu và nhãn vàng của ba vị trí chính đã xong (hết Tuần 4),
   để không lấy mất thời gian của phần được chấm điểm.
 
+- **Sửa đổi 14/12/2026 (sinh viên quyết định; cần báo GVHD), thêm hai nguồn tìm tin:**
+  - *Email Job Alert:* sinh viên đăng ký nhận tin trên ITviec/TopCV/VietnamWorks. Khi sinh viên
+    yêu cầu, trợ lý lập trình đọc các email đó trong hộp thư của sinh viên và ghi danh sách link
+    vào `data/jd_inbox/goi_y.jsonl` (trong .gitignore). Trang thu thập hiện danh sách này; sinh
+    viên tự bấm Chọn hoặc Bỏ qua từng tin. Không có bước nào tự mở trang danh sách hay tự chọn tin.
+  - *Nhóm việc làm trên mạng xã hội:* không tải link (phải đăng nhập, điều khoản cấm thu thập
+    tự động). Sinh viên dán nội dung bài và link bài chỉ để ghi nguồn ("Nhóm Facebook", "Nhóm Zalo").
+  - Mọi nguồn: số điện thoại và email trong nội dung được tự thay bằng "[đã che]" trước khi lưu,
+    để `data/raw/jd/` không chứa thông tin liên hệ cá nhân.
+
+- **Sửa đổi 14/12/2026 (sinh viên quyết định; CHƯA được GVHD duyệt, phải xin duyệt trước khi
+  dùng số liệu của vị trí mới trong Chương 3), mở rộng bộ đánh giá:**
+  - Danh sách vị trí được đánh giá không còn cố định ở ba vị trí của mục 2. Danh sách nằm ở
+    `evaluation/positions.csv` (cột `code`, `label`); sinh viên thêm vị trí trên trang thu thập
+    JD (`scripts/jd_collector_app.py`). Mã vị trí tự tạo từ tên (bỏ dấu, chữ thường, nối bằng `_`).
+  - Mỗi vị trí thêm vào bộ đánh giá có cùng quy mô với ba vị trí cũ: 20 JD (01–10 đánh giá,
+    11–20 phát triển), 3 CV persona (`fresh`, `exp1`, `switch`), nhãn vàng cho JD tập đánh giá,
+    CV và các cặp so khớp, 10 truy vấn truy xuất. Tiêu chí chọn tin ở mục 3.1 áp dụng như cũ.
+  - Vị trí mới còn cần danh mục kỹ năng (`skill_taxonomy.csv`) và học liệu
+    (`data/raw/learning/<mã vị trí>.csv`); khi chưa có, sản phẩm xử lý JD của vị trí đó như
+    "vị trí khác" (danh mục rỗng, học liệu từ tìm kiếm web).
+  - Mâu thuẫn cần GVHD quyết: đề cương giới hạn thử nghiệm ở 2–3 vị trí, tối đa hai lĩnh vực
+    (mục 1). Nếu GVHD không đồng ý, Chương 3 chỉ báo số liệu của ba vị trí ở mục 2, các vị trí
+    còn lại chuyển thành vị trí demo như đoạn trên.
+
 ## 7. Hệ quả
 
 - `career_rag/matching/` có thể bắt đầu ngay khi có `skill_taxonomy.csv` và vài JD mẫu.

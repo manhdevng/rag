@@ -30,7 +30,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from career_rag.config import RAW_JD_DIR  # noqa: E402
-from evaluation.gold_schema import EVAL_JD_NUMBERS, POSITIONS  # noqa: E402
+from evaluation.gold_schema import EVAL_JD_NUMBERS, POSITIONS, position_codes  # noqa: E402
 from scripts.check_raw_data import (  # noqa: E402
     HEADER_SEPARATOR,
     JD_NAME_RE,
@@ -55,6 +55,9 @@ SOURCE_BY_DOMAIN = {
     "linkedin.com": "LinkedIn Jobs",
     "careerviet.vn": "CareerViet",
     "glints.com": "Glints",
+    # Bài tuyển dụng trong nhóm: không tải tự động, sinh viên dán nội dung bài (ADR 0001 mục 3.1).
+    "facebook.com": "Nhóm Facebook",
+    "fb.com": "Nhóm Facebook",
 }
 
 VIETNAMESE_CHARS_RE = re.compile(
@@ -152,8 +155,9 @@ def create_jd(
     today: dt.date | None = None,
 ) -> Path:
     """Ghi một file JD mới và trả về đường dẫn. Không ghi đè file đã có."""
-    if position not in POSITIONS:
-        raise NewJdError(f"vị trí phải thuộc {list(POSITIONS)}")
+    codes = position_codes()  # đọc lại file: trang thu thập có thể vừa thêm vị trí
+    if position not in codes:
+        raise NewJdError(f"vị trí phải thuộc {list(codes)}")
     body = body.strip()
     if not body:
         raise NewJdError("nội dung JD trống (clipboard hoặc file rỗng)")

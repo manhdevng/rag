@@ -30,6 +30,7 @@ nhau FETCH_DELAY_SECONDS giây.
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import sys
 import time
@@ -44,8 +45,8 @@ if __package__ in (None, ""):
 from career_rag import config, errors  # noqa: E402
 from career_rag.extraction import jd_fetch  # noqa: E402
 from career_rag.extraction.jd_fetch import FetchedJD  # noqa: E402
-from evaluation.gold_schema import EVAL_JD_NUMBERS, POSITIONS  # noqa: E402
-from scripts.check_raw_data import Report, check_jd_file, parse_jd_text  # noqa: E402
+from evaluation.gold_schema import EVAL_JD_NUMBERS, POSITIONS, position_codes  # noqa: E402
+from scripts.check_raw_data import EMAIL_RE, PHONE_RE, Report, check_jd_file, parse_jd_text  # noqa: E402
 from scripts.new_jd import (  # noqa: E402
     DEV_NUMBERS,
     EVAL_NUMBERS,
@@ -77,6 +78,14 @@ SENIOR_YEARS = 3
 # Tham số theo dõi quảng cáo, nguồn truy cập: bỏ khỏi link trước khi lưu (không đổi trang được tải).
 TRACKING_PARAMS = frozenset({"gclid", "gbraid", "wbraid", "fbclid", "source", "lab_feature"})
 TRACKING_PREFIXES = ("utm_", "gad_")
+# Mạng xã hội: phải đăng nhập mới xem được, nên KHÔNG tải link, chỉ dùng nội dung sinh viên dán.
+SOCIAL_HOSTS = ("facebook.com", "fb.com", "zalo.me")
+SOCIAL_NEEDS_PASTE = ("bài trong nhóm/mạng xã hội không tải tự động: copy nội dung bài và dán vào "
+                      "phần nội dung, link chỉ để ghi nguồn")
+MASK = "[đã che]"
+SUGGESTIONS_FILENAME = "goi_y.jsonl"
+SKIPPED_FILENAME = "bo_qua.txt"
+
 PASTE_HINT = (
     "Mở tin trên trình duyệt, Ctrl+A rồi Ctrl+C, dán xuống dưới dòng url: của khối này rồi chạy lại."
 )
@@ -216,15 +225,19 @@ def prepare_block(
     warnings: list[str] = []
     title = block.fields.get("title", "")
     company = block.fields.get("company", "")
-    if block.body:
-        body = block.body
+    if not block.body and is_social(url):
+        return None, SOCIAL_NEEDS_PASTE
+    # Che liên hệ TRƯỚC khi gửi nội dung dán cho mô hình tách JD.
+    pasted, hidden = mask_contacts(block.body)
+    if pasted:
+        body = pasted
         if trim is not None:
             try:
-                body, found_title, found_company = trim(block.body)
+                body, found_title, found_company = trim(pasted)
                 title, company = title or found_title, company or found_company
             except errors.UserFacingError as exc:
                 warnings.append(f"giữ nguyên nội dung dán vì không tách được JD ({exc})")
-                body = block.body
+                body = pasted
     else:
         try:
             fetched = fetch(url)
@@ -234,6 +247,11 @@ def prepare_block(
         body = fetched.text
         title, company = title or fetched.title, company or fetched.company
 
+    body, hidden_after = mask_contacts(body)
+    hidden += hidden_after
+    if hidden:
+        warnings.append(f"đã che {hidden} số điện thoại/email trong nội dung (dữ liệu gốc không giữ "
+                        "thông tin liên hệ cá nhân)")
     draft = JDDraft(
         url=url, title=" ".join(title.split()), company=" ".join(company.split()),
         # Trang không có trong danh sách đã biết thì ghi tên miền làm nguồn.
@@ -242,6 +260,71 @@ def prepare_block(
         body=body.strip(), jd_set=block.fields.get("set", "").strip().lower(), warnings=warnings,
     )
     return draft, ""
+
+
+@dataclass(frozen=True)
+class Suggestion:
+    """Một tin gợi ý lấy từ email Job Alert của sinh viên (data/jd_inbox/goi_y.jsonl)."""
+
+    url: str
+    title: str = ""
+    company: str = ""
+    source: str = ""
+    received: str = ""
+
+
+def load_suggestions(inbox_dir: Path | None = None, known_urls: set[str] | None = None) -> list[Suggestion]:
+    """Đọc goi_y.jsonl (mỗi dòng một JSON: url, title, company, source, received). Bỏ dòng hỏng,
+    link không phải trang của một tin, link đã lưu hoặc đã bỏ qua, link trùng và tiêu đề Senior."""
+    inbox_dir = inbox_dir or INBOX_DIR
+    path = inbox_dir / SUGGESTIONS_FILENAME
+    if not path.is_file():
+        return []
+    skipped = set()
+    skipped_path = inbox_dir / SKIPPED_FILENAME
+    if skipped_path.is_file():
+        skipped = {line.strip() for line in skipped_path.read_text(encoding="utf-8").splitlines() if line.strip()}
+    seen = set(known_urls or ()) | skipped
+    results: list[Suggestion] = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        try:
+            record = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(record, dict):
+            continue
+        url = clean_url(str(record.get("url", "")).strip())
+        key = _url_key(url)
+        title = " ".join(str(record.get("title", "")).split())
+        if link_problem(url) or key in seen or _SENIOR_TITLE_RE.search(title):
+            continue
+        seen.add(key)
+        results.append(Suggestion(
+            url=url, title=title, company=" ".join(str(record.get("company", "")).split()),
+            source=str(record.get("source", "")).strip() or guess_source(url) or "",
+            received=str(record.get("received", "")).strip(),
+        ))
+    return results
+
+
+def skip_suggestion(url: str, inbox_dir: Path | None = None) -> None:
+    """Ghi link vào bo_qua.txt để không gợi ý lại."""
+    inbox_dir = inbox_dir or INBOX_DIR
+    inbox_dir.mkdir(parents=True, exist_ok=True)
+    with (inbox_dir / SKIPPED_FILENAME).open("a", encoding="utf-8") as handle:
+        handle.write(_url_key(clean_url(url)) + "\n")
+
+
+def is_social(url: str) -> bool:
+    host = (urlparse(url).hostname or "").lower()
+    return any(host == domain or host.endswith("." + domain) for domain in SOCIAL_HOSTS)
+
+
+def mask_contacts(text: str) -> tuple[str, int]:
+    """Thay email và số điện thoại bằng "[đã che]"; trả (văn bản, số chỗ đã che)."""
+    text, emails = EMAIL_RE.subn(MASK, text)
+    text, phones = PHONE_RE.subn(MASK, text)
+    return text, emails + phones
 
 
 def check_draft(draft: JDDraft) -> tuple[str, list[str]]:
@@ -345,7 +428,7 @@ class PositionProgress:
 def collection_progress(jd_dir: Path = config.RAW_JD_DIR) -> list[PositionProgress]:
     """Số JD tập đánh giá/phát triển, tỉ lệ ngôn ngữ, số tin mỗi công ty, theo từng vị trí."""
     results: list[PositionProgress] = []
-    for position in POSITIONS:
+    for position in position_codes():
         eval_count = dev_count = 0
         languages: dict[str, int] = {}
         companies: dict[str, int] = {}
