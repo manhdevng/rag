@@ -235,3 +235,5 @@ def test_page_picks_and_skips_suggestions(jd_dir, tmp_path):
     assert not at.exception
     assert at.text_input(key="draft_title").value == "Python Fresher 6"
     assert at.text_input(key="input_url").value == "https://itviec.com/it-jobs/6"
+    # Đang xem trước thì ẩn danh sách gợi ý, để thẻ xem trước nằm ngay dưới thẻ nhập
+    assert not any(b.label == "Chọn" for b in at.button)

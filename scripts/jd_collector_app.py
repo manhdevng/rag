@@ -240,6 +240,7 @@ def suggestions_card() -> None:
         return
     with st.container(border=True):
         html_block(card_header("Tin gợi ý từ email", "mail", pill=f"{len(items)} tin"))
+        st.caption("Đặt Vị trí và Tập ở thẻ Tin tuyển dụng phía trên trước, rồi bấm Chọn để xem trước tin.")
         for item in items[:SUGGESTION_LIMIT]:
             key = hashlib.md5(item.url.encode("utf-8")).hexdigest()[:10]
             text, pick, skip = st.columns([5, 1.2, 1.2], vertical_alignment="center")
@@ -345,7 +346,8 @@ def collect_tab(labels: dict[str, str]) -> None:
         st.success(f"Đã lưu {name}.", icon=":material/check_circle:")
         for line in problems:
             st.warning(line, icon=":material/warning:")
-    suggestions_card()
+    # Thẻ nhập ở trên cùng: tin gợi ý lấy Vị trí và Tập từ thẻ này. Xem trước hiện ngay dưới thẻ
+    # nhập; danh sách gợi ý ẩn khi đang xem trước để thẻ xem trước không bị đẩy xuống cuối trang.
     input_card(labels)
     picked = st.session_state.pop(PICKED, None)
     if picked:
@@ -353,6 +355,8 @@ def collect_tab(labels: dict[str, str]) -> None:
     draft = st.session_state.get(DRAFT)
     if draft is not None:
         preview_card(draft, st.session_state[DRAFT_POSITION])
+    else:
+        suggestions_card()
 
 
 def saved_tab(progress, labels: dict[str, str]) -> None:
