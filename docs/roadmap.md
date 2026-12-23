@@ -1,6 +1,6 @@
 # Lộ trình dự án và phân công subagent
 
-- Cập nhật: 08/12/2026 (cuối tuần 2/12)
+- Cập nhật: 23/12/2026 (cuối tuần 4/12)
 - Mốc tính tuần: tuần 1 bắt đầu 26/11/2026 (ngày commit đầu tiên); tuần 12 kết thúc 17/02/2027.
   Nếu đề cương ghi ngày bắt đầu khác thì dịch cả cột thời gian.
 - Căn cứ: CLAUDE.md, ADR 0001 (mục 4 tiêu chí đánh giá, mục 5 lịch tuần 1–4),
@@ -170,3 +170,27 @@ bao-ve hoặc giam-dinh trả lời DỪNG thì ngưng cả chuỗi và báo sin
   - Không thêm chỉ số riêng và không đưa vào rubric 8; link học liệu tính chung vào chỉ số 6;
     chương 3 minh họa định tính trên 9 persona.
   - Dự phòng: hết tuần 9 chưa xong thì hỏi GVHD, cắt, sửa mục 1.2.2 và ghi vào hạn chế.
+- 16/12/2026: Vị trí `backend` mở rộng sang nhiều ngôn ngữ (ADR 0001 mục 2, sửa đổi 16/12/2026;
+  sinh viên quyết định, **chưa được GVHD duyệt, cần báo GVHD**):
+  - Lý do: tin Backend Python cấp Fresher/Junior quá ít để đủ 20 JD trong tuần 3.
+  - Lấy tin backend dùng Python, Java, Node.js, PHP, C#/.NET, Go, và Fullstack thiên backend; bỏ
+    Frontend, Mobile, Embedded, AI/ML, Fullstack nửa frontend. Cấp bậc không đổi. Cố gắng để mỗi
+    ngôn ngữ không quá khoảng một nửa trong 20 JD backend.
+  - Việc kéo theo: danh mục v2 thêm ngôn ngữ và framework từ JD phát triển 11–20; học liệu backend
+    (tuần 4) bổ sung cho ngôn ngữ phổ biến nhất; sửa chữ "Backend Developer Python" ở mục 1.2
+    chương 1 (viet-luan); GVHD không đồng ý thì quay về Python, JD không dùng Python chỉ làm demo.
+- 23/12/2026: Danh mục kỹ năng v2, phần backend (AI nháp từ JD phát triển backend 11–20, sinh viên
+  duyệt theo gợi ý; căn cứ từng dòng ở `data/gold/skills/de_xuat_v2_backend.csv`):
+  - Thêm 20 kỹ năng (Java, Spring Framework, Spring Boot, Hibernate, PHP, Laravel, C#, ASP.NET Core /
+    .NET, Node.js, Oracle Database, SQL Server, Tối ưu truy vấn SQL, Thiết kế cơ sở dữ liệu,
+    Event-driven architecture, Lập trình với công cụ AI và 4 kỹ năng mềm); gắn SQL thêm cho backend;
+    thêm cách viết cho 7 kỹ năng cũ. Danh mục có 117 kỹ năng: backend 66, data_analyst 38, digital_mkt 30.
+  - Backend vượt mức 40–60 (ADR mục 3.3) vì phủ nhiều ngôn ngữ thay cho chỉ Python.
+  - Kỹ năng mềm gắn cả ba vị trí; digital_mkt chưa có JD phát triển để đối chiếu.
+  - Giữ quyết định 11/12 không đưa Kafka, Kubernetes, gRPC vào danh mục, dù mỗi kỹ năng có ở 2 JD
+    phát triển. Go không có trong JD phát triển nên không thêm.
+  - Nhận diện vị trí bằng luật (đường lui) chỉ so kỹ năng riêng của từng vị trí, vì kỹ năng dùng
+    chung nhiều lên làm tin Data Analyst không còn nhận ra được.
+  - Còn lại: phần data_analyst và digital_mkt của v2 khi đủ JD phát triển; học liệu cho kỹ năng mới;
+    chốt cách xử lý kỹ năng chỉ có trong JD đánh giá (HUONG_DAN nguyên tắc 4 nói thêm vào danh mục,
+    quyết định 11/12 nói không bổ sung theo JD đánh giá).

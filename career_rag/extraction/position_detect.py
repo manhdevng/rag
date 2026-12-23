@@ -13,8 +13,9 @@ Cách làm:
    ngắn; cuối cùng là DEFAULT_CUSTOM_TITLE.
 3. Không gọi được mô hình (thiếu khóa, hết hạn mức, lỗi mạng): đường lui bằng luật, đếm số kỹ
    năng của từng vị trí (tên chuẩn và alias) xuất hiện trong JD. Vị trí dẫn đầu phải có ít nhất
-   config.POSITION_RULE_MIN_SKILLS kỹ năng và gấp config.POSITION_RULE_MIN_RATIO lần vị trí thứ
-   hai; không thì là vị trí khác. Kết quả ghi rõ là nhận diện bằng luật.
+   config.POSITION_RULE_MIN_SKILLS kỹ năng; riêng kỹ năng chỉ gắn một vị trí thì phải có ít nhất
+   config.POSITION_RULE_MIN_EXCLUSIVE và gấp config.POSITION_RULE_MIN_RATIO lần vị trí thứ hai
+   (kỹ năng dùng chung như SQL, kỹ năng mềm không phân biệt được vị trí); không thì là vị trí khác. Kết quả ghi rõ là nhận diện bằng luật.
 
 Kết quả chỉ là đề xuất: giao diện hiện vị trí đã nhận diện và cho người dùng đổi.
 """
@@ -137,17 +138,24 @@ def detect_by_rules(jd_text: str, taxonomy: SkillTaxonomy) -> str | None:
     """Mã vị trí theo số kỹ năng của danh mục xuất hiện trong JD; None nếu không rõ (xem docstring)."""
     text = normalize_text(jd_text or "")
     counts: dict[str, int] = {code: 0 for code in taxonomy.positions}
+    exclusive: dict[str, int] = {code: 0 for code in taxonomy.positions}  # kỹ năng chỉ gắn một vị trí
     for entry in taxonomy.entries.values():
         terms = [entry.canonical, *entry.aliases]
         if any(term.strip() and term_pattern(term).search(text) for term in terms):
             for code in entry.positions:
                 counts[code] += 1
-    ranked = sorted(counts.items(), key=lambda pair: (-pair[1], pair[0]))
+                if len(entry.positions) == 1:
+                    exclusive[code] += 1
+    ranked = sorted(exclusive.items(), key=lambda pair: (-pair[1], pair[0]))
     if not ranked:
         return None
     best_code, best = ranked[0]
     second = ranked[1][1] if len(ranked) > 1 else 0
-    if best >= config.POSITION_RULE_MIN_SKILLS and best >= config.POSITION_RULE_MIN_RATIO * second:
+    if (
+        counts[best_code] >= config.POSITION_RULE_MIN_SKILLS
+        and best >= config.POSITION_RULE_MIN_EXCLUSIVE
+        and best >= config.POSITION_RULE_MIN_RATIO * second
+    ):
         return best_code
     return None
 

@@ -136,7 +136,11 @@ POSITION_DETECT_MAX_JD_CHARS = 6000
 POSITION_DETECT_SKILLS_PER_POSITION = 12
 # Đường lui bằng luật khi không gọi được mô hình: vị trí dẫn đầu phải có ít nhất ngần này kỹ
 # năng của danh mục xuất hiện trong JD, và gấp ít nhất POSITION_RULE_MIN_RATIO lần vị trí thứ hai.
+# Phép so "gấp" chỉ tính kỹ năng riêng (gắn đúng một vị trí), và vị trí dẫn đầu phải có ít nhất
+# POSITION_RULE_MIN_EXCLUSIVE kỹ năng riêng: kỹ năng dùng chung (SQL, Tiếng Anh, kỹ năng mềm)
+# không giúp phân biệt vị trí.
 POSITION_RULE_MIN_SKILLS = 3
+POSITION_RULE_MIN_EXCLUSIVE = 2
 POSITION_RULE_MIN_RATIO = 2.0
 
 # Cảnh báo JD có quá ít kỹ năng (career_rag/pipeline.py): số yêu cầu kỹ năng tách được (sau

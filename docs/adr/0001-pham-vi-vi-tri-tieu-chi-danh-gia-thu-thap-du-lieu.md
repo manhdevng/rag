@@ -16,7 +16,7 @@ Một người thực hiện trong 12 tuần, nên mọi khối lượng dữ li
 
 | Mã | Vị trí | Lĩnh vực | Mốc 1–2 năm tiếp theo (dùng cho gợi ý nghề nghiệp) |
 |---|---|---|---|
-| `backend` | Backend Developer (Python), Fresher/Junior | CNTT | Middle Backend; nhánh rẽ DevOps/Cloud |
+| `backend` | Backend Developer, Fresher/Junior (nhiều ngôn ngữ, sửa đổi 16/12/2026; trước đó chỉ Python) | CNTT | Middle Backend; nhánh rẽ DevOps/Cloud |
 | `data_analyst` | Data Analyst, Fresher/Junior | CNTT | Senior Data Analyst; nhánh rẽ Data Engineer |
 | `digital_mkt` | Digital Marketing Executive | Kinh doanh/Marketing | Performance Marketing Specialist; nhánh rẽ Marketing Analyst |
 
@@ -37,6 +37,26 @@ Phương án đã cân nhắc và không chọn:
 - Ba vị trí đều CNTT: gán nhãn dễ nhất nhưng không minh họa được tính đa ngành.
 - Tài chính/nhân sự: JD tiếng Việt nhiều nhưng sinh viên khó tự gán nhãn chính xác.
 
+- **Sửa đổi 16/12/2026 (sinh viên quyết định; CHƯA được GVHD duyệt, phải báo GVHD), vị trí
+  `backend` không còn giới hạn ở Python:**
+  - Lý do: khi thu thập JD tuần 3, tin Backend Python cấp Fresher/Junior trên các trang tuyển dụng
+    quá ít, khó đủ 20 tin; phần lớn tin backend fresher dùng Java, Node.js, PHP, C#/.NET, Go.
+  - Tiêu chí chọn tin backend: lấy tin backend dùng Python, Java (Spring), Node.js (Express/NestJS),
+    PHP (Laravel), C# (.NET) hoặc Go; lấy tin Fullstack khi phần backend là chính. Bỏ tin Frontend,
+    Mobile, Embedded/C++, AI/ML Engineer, tin Fullstack có phần frontend chiếm khoảng một nửa yêu
+    cầu, và tin trộn nhiều ngôn ngữ không có ngôn ngữ chính. Cấp bậc như mục 3.1 (Intern/Fresher/
+    Junior, dưới 3 năm kinh nghiệm).
+  - Đa dạng: cố gắng để mỗi ngôn ngữ không quá khoảng một nửa trong 20 JD backend; báo cáo
+    Chương 3 ghi tỷ lệ ngôn ngữ thực tế của tập JD.
+  - Hệ quả: danh mục kỹ năng v2 thêm ngôn ngữ và framework backend thực sự xuất hiện trong JD
+    phát triển 11–20 (không dựa trên JD đánh giá 01–10); số kỹ năng backend có thể vượt mức 40–60
+    ở mục 3.3, khi đó ghi chú lý do. Học liệu backend (mục 3.4) bổ sung cho các ngôn ngữ và
+    framework phổ biến nhất trong JD; kỹ năng chưa có học liệu xử lý như hiện tại (ghi "chưa có
+    học liệu" hoặc tìm kiếm web, luôn kèm nguồn). Ba CV persona backend do sinh viên chọn ngôn ngữ.
+    Không phải sửa code: mã và nhãn vị trí vốn không gắn với Python.
+  - Nếu GVHD không đồng ý: quay về Backend Python, các JD backend không dùng Python chuyển sang
+    dùng làm dữ liệu demo, không tính vào số liệu Chương 3.
+
 ## 3. Thu thập dữ liệu
 
 Nguyên tắc chung: thu thập thủ công, mỗi mục đều lưu tên nguồn, URL và ngày truy cập;
@@ -49,6 +69,7 @@ Nguyên tắc chung: thu thập thủ công, mỗi mục đều lưu tên nguồ
   Mở từng tin, sao chép thủ công nội dung, không dùng script tải trang.
 - Đa dạng: trộn tiếng Việt và tiếng Anh; nhiều quy mô công ty; không lấy quá 2 JD của
   cùng một công ty; chỉ lấy tin Fresher/Junior (Digital Marketing: tối đa 2 năm kinh nghiệm).
+  Tiêu chí riêng cho tin backend (nhiều ngôn ngữ): xem mục 2, sửa đổi 16/12/2026.
 - Định dạng: mỗi JD một file `.txt`, tên `<mã vị trí>_<số thứ tự 2 chữ số>.txt`
   (ví dụ `backend_01.txt`), đầu file là phần siêu dữ liệu, sau dòng `---` là nguyên văn JD:
 

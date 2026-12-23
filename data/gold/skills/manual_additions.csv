@@ -13,3 +13,13 @@ BigQuery,,data_analyst,cong_cu,,https://docs.cloud.google.com/bigquery/docs,GOI 
 TikTok Ads,,digital_mkt,cong_cu,,https://ads.tiktok.com/resources/,GOI Y AI - can tu mo link kiem
 Canva,,digital_mkt,cong_cu,,https://www.canva.com/help/,GOI Y AI - can tu mo link kiem
 Google Search Console,,digital_mkt,cong_cu,,https://support.google.com/webmasters/,GOI Y AI - can tu mo link kiem
+Laravel,PHP Laravel,backend,framework,PHP,https://laravel.com/docs,"sinh vien duyet 23/12/2026 (danh muc v2, tu JD 11-20)"
+Node.js,NodeJS;Node JS,backend,framework,JavaScript,https://nodejs.org/en/about,"sinh vien duyet 23/12/2026 (danh muc v2, tu JD 11-20)"
+SQL,,backend,ngon_ngu_lap_trinh,,https://www.postgresql.org/docs/current/sql.html,"sinh vien duyet 23/12/2026 (danh muc v2, tu JD 11-20)"
+Tối ưu truy vấn SQL,tối ưu truy vấn;tối ưu câu lệnh SQL;query optimization;SQL optimization,backend,ky_thuat,SQL,https://www.postgresql.org/docs/current/performance-tips.html,"sinh vien duyet 23/12/2026 (danh muc v2, tu JD 11-20)"
+Event-driven architecture,event-driven;kiến trúc hướng sự kiện,backend,kien_thuc,,https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/event-driven,"sinh vien duyet 23/12/2026 (danh muc v2, tu JD 11-20)"
+Làm việc nhóm,teamwork;kỹ năng làm việc nhóm;team work;work in teams,backend;data_analyst;digital_mkt,ky_nang_mem,,https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/60c78287-22eb-4103-9c8c-28deaa460da0&language=en,"sinh vien duyet 23/12/2026 (danh muc v2, tu JD 11-20)"
+Giải quyết vấn đề,kỹ năng giải quyết vấn đề;problem-solving;problem solving,backend;data_analyst;digital_mkt,ky_nang_mem,,https://www.onetonline.org/find/descriptor/result/2.B.2.i,"sinh vien duyet 23/12/2026 (danh muc v2, tu JD 11-20)"
+Giao tiếp,kỹ năng giao tiếp;communication;communication skills,backend;data_analyst;digital_mkt,ky_nang_mem,,https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/15d76317-c71a-4fa2-aadc-2ecc34e627b7&language=en,"sinh vien duyet 23/12/2026 (danh muc v2, tu JD 11-20)"
+Quản lý thời gian,time management,backend;data_analyst;digital_mkt,ky_nang_mem,,https://www.onetonline.org/find/descriptor/result/2.B.5.a,"sinh vien duyet 23/12/2026 (danh muc v2, tu JD 11-20)"
+Thiết kế cơ sở dữ liệu,thiết kế database;database design;thiết kế CSDL,backend,ky_thuat,Cơ sở dữ liệu quan hệ,https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/6c08403c-a5bb-4868-b8c2-b7d039c0e511&language=en,"sinh vien duyet 23/12/2026 (danh muc v2, tu JD 11-20)"

@@ -9,6 +9,7 @@ và không sửa.
 | `candidates_review.csv` | script ghi cột máy sinh; sinh viên chỉ điền `keep`, `note` | ứng viên từ ESCO, O*NET, roadmap.sh |
 | `manual_overrides.csv` | sinh viên | sửa `canonical`, `aliases`, `category`, `prerequisites` của một ứng viên |
 | `manual_additions.csv` | sinh viên | kỹ năng thêm tay, bắt buộc có `source_url` |
+| `de_xuat_v2_backend.csv` | AI nháp; sinh viên duyệt (cột `duyet`) | đề xuất kỹ năng backend từ JD phát triển 11–20, kèm trích dẫn JD; chỉ để lưu căn cứ, không script nào đọc |
 | `related_skills.csv` | sinh viên | cặp kỹ năng gần, thay thế được cho nhau (`skill_a`, `skill_b`, `note`) |
 
 ## Các bước

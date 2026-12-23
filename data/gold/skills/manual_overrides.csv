@@ -1,25 +1,25 @@
 canonical_proposed,canonical,aliases,category,prerequisites,note
-Database Indexes,Database index,,,-,GOI Y AI
+Database Indexes,Database index,indexing;chỉ mục,,-,"GOI Y AI; alias: sinh vien duyet 23/12/2026 (danh muc v2, tu JD 11-20)"
 Git,,,,-,GOI Y AI
 Integration Testing,Integration test,,,-,GOI Y AI
-Microservices,,,,-,GOI Y AI
+Microservices,,Microservice,,-,"GOI Y AI; alias: sinh vien duyet 23/12/2026 (danh muc v2, tu JD 11-20)"
 Open API Specs,OpenAPI / Swagger,,,-,GOI Y AI
 PostgreSQL,,,,Cơ sở dữ liệu quan hệ,GOI Y AI
 Transactions,,,,-,GOI Y AI
 Unit Testing,Unit test,,,-,GOI Y AI
-WebSockets,,,,-,GOI Y AI
+WebSockets,,Websocket,,-,"GOI Y AI; alias: sinh vien duyet 23/12/2026 (danh muc v2, tu JD 11-20)"
 Correlation Analysis,Phân tích tương quan,,,Thống kê,GOI Y AI
 Hypothesis Testing,Kiểm định giả thuyết,,,Thống kê,GOI Y AI
 Regression,Hồi quy,,,Thống kê,GOI Y AI
 Apache Kafka,Kafka,,,,GOI Y AI
-CI / CD,CI/CD,,,,GOI Y AI
+CI / CD,CI/CD,CICD,,,"GOI Y AI; alias: sinh vien duyet 23/12/2026 (danh muc v2, tu JD 11-20)"
 Code Reviews,Code review,,,,GOI Y AI
 English Language,Tiếng Anh,,,,GOI Y AI
 Migrations,Database migration,,,,GOI Y AI
 NoSQL Databases,NoSQL,,,,GOI Y AI
 ORMs,ORM,,,,GOI Y AI
 Relational Databases,Cơ sở dữ liệu quan hệ,,,,GOI Y AI
-REST,REST API,,,,GOI Y AI
+REST,REST API,RESTful API;RESTful APIs;REST APIs,,,"GOI Y AI; alias: sinh vien duyet 23/12/2026 (danh muc v2, tu JD 11-20)"
 UNIX Shell,Linux / Shell,,cong_cu,,GOI Y AI
 Apache Spark,Spark,,,,GOI Y AI
 create data models,Mô hình hóa dữ liệu,,,,GOI Y AI
@@ -46,3 +46,15 @@ plan digital marketing,Lập kế hoạch digital marketing,,,,GOI Y AI
 supervise brand management,Quản lý thương hiệu,,,,GOI Y AI
 CSS,,,kien_thuc,,GOI Y AI
 HTML,,,kien_thuc,,GOI Y AI
+Java,,,ngon_ngu_lap_trinh,-,"sinh vien duyet 23/12/2026 (danh muc v2, tu JD 11-20)"
+Spring Framework,,Spring;Spring Core;Spring-core,framework,Java,"sinh vien duyet 23/12/2026 (danh muc v2, tu JD 11-20)"
+Spring Boot,,SpringBoot;Java Spring Boot,framework,Java,"sinh vien duyet 23/12/2026 (danh muc v2, tu JD 11-20)"
+PHP,,,ngon_ngu_lap_trinh,-,"sinh vien duyet 23/12/2026 (danh muc v2, tu JD 11-20)"
+C#,,C Sharp;CSharp,ngon_ngu_lap_trinh,-,"sinh vien duyet 23/12/2026 (danh muc v2, tu JD 11-20)"
+ASP.NET,ASP.NET Core / .NET,.NET Core;ASP.NET;.NET Framework;dotnet,framework,C#,"sinh vien duyet 23/12/2026 (danh muc v2, tu JD 11-20)"
+Oracle Database,,Oracle;Oracle DB,cong_cu,Cơ sở dữ liệu quan hệ,"sinh vien duyet 23/12/2026 (danh muc v2, tu JD 11-20)"
+AI Assisted Coding,Lập trình với công cụ AI,AI tools;công cụ AI,ky_thuat,-,"sinh vien duyet 23/12/2026 (danh muc v2, tu JD 11-20)"
+Microsoft SQL Server,SQL Server,MSSQL;MS SQL;Microsoft SQL Server,cong_cu,Cơ sở dữ liệu quan hệ,"sinh vien duyet 23/12/2026 (danh muc v2, tu JD 11-20)"
+Hibernate ORM,Hibernate,,framework,Java;ORM,"sinh vien duyet 23/12/2026 (danh muc v2, tu JD 11-20)"
+Debugging,,debug,,,"sinh vien duyet 23/12/2026 (danh muc v2, tu JD 11-20)"
+Web Security,,OWASP,,,"sinh vien duyet 23/12/2026 (danh muc v2, tu JD 11-20)"

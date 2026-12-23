@@ -116,7 +116,26 @@ def test_missing_key_falls_back_to_rules_without_calling_model(monkeypatch):
 def test_rules_need_clear_lead():
     assert pd.detect_by_rules("Python, FastAPI, Docker", TAXONOMY) == "vi_tri_a"
     assert pd.detect_by_rules("Python, FastAPI, Excel, PowerBI", TAXONOMY) is None  # 2 vs 2
-    assert pd.detect_by_rules("Excel, PowerBI, SQL", TAXONOMY) == "vi_tri_b"  # 3 vs 1 (SQL chung)
+    assert pd.detect_by_rules("Excel, PowerBI, SQL", TAXONOMY) == "vi_tri_b"  # 3 kỹ năng, 2 riêng vs 0
+
+
+def test_shared_skills_do_not_decide_position():
+    rows = [
+        {"canonical": "Python", "aliases": "", "position": "vi_tri_a"},
+        {"canonical": "Docker", "aliases": "", "position": "vi_tri_a"},
+        {"canonical": "Excel", "aliases": "", "position": "vi_tri_b"},
+        {"canonical": "Power BI", "aliases": "", "position": "vi_tri_b"},
+        {"canonical": "SQL", "aliases": "", "position": "vi_tri_a;vi_tri_b"},
+        {"canonical": "Giao tiếp", "aliases": "", "position": "vi_tri_a;vi_tri_b"},
+        {"canonical": "Làm việc nhóm", "aliases": "", "position": "vi_tri_a;vi_tri_b"},
+    ]
+    taxonomy = SkillTaxonomy.from_rows(rows)
+    shared = "SQL, giao tiếp, làm việc nhóm"
+    # Kỹ năng chung không làm lu mờ vị trí rõ ràng (đếm gộp sẽ là 5 vs 3, không đủ gấp đôi).
+    assert pd.detect_by_rules(f"Excel, Power BI, {shared}", taxonomy) == "vi_tri_b"
+    # Chỉ có kỹ năng chung, hoặc thêm đúng một kỹ năng riêng, thì chưa đủ rõ.
+    assert pd.detect_by_rules(shared, taxonomy) is None
+    assert pd.detect_by_rules(f"Excel, {shared}", taxonomy) is None
 
 
 def test_empty_jd_rejected():

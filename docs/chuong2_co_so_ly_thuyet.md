@@ -716,8 +716,9 @@ career_rag/extraction/position_detect.py. Mô hình nhận đoạn đầu JD và
 vị trí, mỗi mã kèm vài kỹ năng tiêu biểu đọc từ danh mục; danh sách vị trí không viết
 cứng trong code. Code chỉ nhận mã khi mã có trong danh mục và mô hình báo khớp rõ.
 Không gọi được mô hình thì có đường lui bằng luật: đếm số kỹ năng của từng vị trí xuất
-hiện trong JD; vị trí dẫn đầu phải có ít nhất 3 kỹ năng và gấp ít nhất 2 lần vị trí
-thứ hai. Không đạt các điều kiện trên thì JD được xử lý theo chế độ "vị trí khác":
+hiện trong JD; vị trí dẫn đầu phải có ít nhất 3 kỹ năng. Riêng kỹ năng chỉ gắn với
+một vị trí, vị trí này phải có ít nhất 2 và gấp ít nhất 2 lần vị trí thứ hai, vì kỹ
+năng dùng chung (SQL, kỹ năng mềm) không giúp phân biệt vị trí. Không đạt các điều kiện trên thì JD được xử lý theo chế độ "vị trí khác":
 kỹ năng chuẩn hóa được trên danh mục thì dùng tên chuẩn, còn lại giữ tên như JD viết
 và chỉ hiển thị kèm cảnh báo. Truy xuất học liệu cho vị trí khác không lọc theo vị
 trí, chỉ chạy cho kỹ năng có tên chuẩn. Chế độ này không thuộc phạm vi đánh giá định
