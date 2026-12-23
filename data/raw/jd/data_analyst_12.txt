@@ -1,0 +1,41 @@
+position: data_analyst
+title: DATA ANALYST
+company: MH Solution
+source: Glints
+url: https://glints.com/vn/en/opportunities/jobs/data-analyst/f84f6e99-c607-4f6e-a25c-1e40e937b692
+accessed: 2026-12-16
+language: vi
+---
+1. MÔ TẢ CÔNG VIỆC
+- Thu thập, tổng hợp và phân tích dữ liệu lớn từ nhiều nguồn nội bộ và bên ngoài nhằm phục vụ mục tiêu kinh doanh.
+- Phân tích hành vi khách hàng, xu hướng sản phẩm/dịch vụ, các chỉ số KPI và hiệu quả hoạt động; đưa ra insight và đề xuất giải pháp cải thiện.
+- Xây dựng, vận hành và tối ưu Dashboard, báo cáo định kỳ và báo cáo phát sinh bằng các công cụ trực quan hóa dữ liệu.
+- Phát triển, vận hành và tối ưu Data Pipeline, các quy trình ETL nhằm thu thập, xử lý và đồng bộ dữ liệu từ nhiều nguồn; ưu tiên ứng dụng Apache Airflow.
+- Tham gia xây dựng, nâng cấp hệ thống Data Warehouse, quản lý Data Dictionary và các chỉ số đo lường dữ liệu (Data Metric).
+- Nghiên cứu, xây dựng và ứng dụng các mô hình dự báo, AI/ML nhằm hỗ trợ tự động hóa phân tích và nâng cao hiệu quả hoạt động.
+- Phối hợp với các bộ phận Marketing, Sales, BA và Kỹ thuật để tiếp nhận yêu cầu, phân tích bài toán và triển khai các giải pháp dữ liệu.
+- Trao đổi trực tiếp với khách hàng, trình bày kết quả phân tích, đề xuất giải pháp và phối hợp bàn giao sản phẩm.
+2. YÊU CẦU ỨNG VIÊN
+- Tốt nghiệp Đại học chuyên ngành Công nghệ thông tin, Toán học, Thống kê, Khoa học dữ liệu, Kinh tế, Tài chính hoặc các ngành liên quan.
+- Có tối thiểu 2 - 3 năm kinh nghiệm ở vị trí Data Analyst, Data Engineer hoặc các vị trí liên quan.
+- Thành thạo SQL, Python hoặc R; có khả năng xử lý dữ liệu, tối ưu truy vấn và phân tích dữ liệu.
+- Có kinh nghiệm xây dựng Dashboard, báo cáo và trực quan hóa dữ liệu bằng Power BI, Tableau hoặc Looker; ưu tiên ứng viên có kinh nghiệm sử dụng Apache Superset.
+- Hiểu biết về các hệ quản trị cơ sở dữ liệu như MySQL, PostgreSQL, SQL Server, ClickHouse và các nền tảng dữ liệu lớn như BigQuery, Snowflake.
+- Có kinh nghiệm xây dựng, vận hành Data Pipeline và quy trình ETL; ưu tiên ứng viên có kinh nghiệm sử dụng Apache Airflow.
+- Có kiến thức về Data Warehouse, Data Modeling, Data Dictionary và quản lý chất lượng dữ liệu.
+- Có khả năng xây dựng mô hình dự báo hoặc ứng dụng AI/ML vào phân tích dữ liệu là một lợi thế.
+- Ưu tiên ứng viên từng trực tiếp triển khai dự án phân tích dữ liệu từ khâu tiếp nhận yêu cầu, phân tích, xây dựng giải pháp đến bàn giao và nghiệm thu.
+- Tinh thần trách nhiệm cao, chủ động học hỏi công nghệ mới, sẵn sàng đi công tác khi có yêu cầu.
+3. QUYỀN LỢI
+- Thu nhập: 15.000.000 – 25.000.000
+- Được hưởng mức lương cạnh tranh theo năng lực làm việc.
+- Nghỉ phép 12 ngày/năm.
+- Thưởng dự án: Chế độ thưởng theo từng dự án cụ thể, đảm bảo thu nhập đột phá theo năng lực và khối lượng công việc.
+- Được review lương định kỳ.
+- Được cung cấp đồ ngủ trưa nhân viên (thảm, gối, chăn).
+- Các chế độ BHXH, BHYT, BHTN đầy đủ khi ký HĐLĐ chính thức.
+- Cơ hội tham gia gắn kết với tập thể với các hoạt động team building thú vị.
+- Làm việc trong môi trường thân thiện, khuyến khích nhân viên phát triển tiềm năng.
+
+Kỹ năng:
+SQL, Microsoft Excel, Python, Data Analysis

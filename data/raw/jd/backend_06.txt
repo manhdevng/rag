@@ -1,0 +1,42 @@
+position: backend
+title: Junior Backend Developer
+company: CÔNG TY CỔ PHẦN SABOGAME
+source: TopCV
+url: https://www.topcv.vn/viec-lam/junior-backend-developer/2359934.html
+accessed: 2026-12-16
+language: vi
+---
+Mô tả công việc
+Tham gia phát triển và bảo trì các hệ thống Backend phục vụ sản phẩm game.
+Phát triển các RESTful API phục vụ giao tiếp giữa Game Client, Game Server và Backend Service.
+Xây dựng và xử lý các chức năng liên quan đến tài khoản người chơi, nhân vật, vật phẩm, dữ liệu game và các hệ thống quản lý.
+Làm việc với Database để truy vấn, cập nhật và quản lý dữ liệu.
+Tham gia tích hợp các dịch vụ bên thứ ba như đăng nhập, xác thực tài khoản, thanh toán và các dịch vụ liên quan.
+Xử lý và kiểm tra dữ liệu đầu vào, đảm bảo tính chính xác và toàn vẹn dữ liệu.
+Tham gia debug, sửa lỗi và cải thiện hiệu năng các chức năng Backend.
+Viết code theo cấu trúc và quy chuẩn có sẵn của dự án.
+Phối hợp với Unity Developer, Game Server Developer và các thành viên khác để triển khai tính năng.
+Thực hiện các công việc khác theo phân công của Technical Leader.
+Yêu cầu ứng viên
+Có >01 năm kinh nghiệm với vị trí tương đương.
+Có kiến thức cơ bản về ít nhất một ngôn ngữ lập trình Backend như C#, Java, Go, Node.js hoặc Python.
+Có kiến thức cơ bản về lập trình hướng đối tượng (OOP), cấu trúc dữ liệu và thuật toán.
+Hiểu các khái niệm cơ bản về Backend, Client-Server và HTTP/HTTPS.
+Biết sử dụng ít nhất một hệ quản trị cơ sở dữ liệu như PostgreSQL, MySQL hoặc SQL Server.
+Có khả năng sử dụng Postman hoặc công cụ tương đương để kiểm tra API.
+Hiểu cơ bản về TCP/IP, DNS, Port và cách các máy tính giao tiếp qua mạng.
+Có hiểu biết về Authentication và Authorization.
+Có kiến thức cơ bản về xử lý lỗi, logging và exception handling.
+Có ý thức về bảo mật dữ liệu và kiểm tra dữ liệu đầu vào.
+Tinh thần trách nhiệm cao, chăm chỉ, tập trung trong công việc, chịu áp lực cao.
+Làm việc độc lập, làm việc nhóm tốt. Cởi mở, sẵn sàng học tập, chia sẻ công nghệ mới.
+Kiến thức ngành
+Game, IT - Phần mềm
+Quyền lợi ứng viên
+Môi trường làm việc năng động, hòa đồng, phát huy khả năng sáng tạo và lợi thế của bản thân.
+Có cơ hội mở rộng mối quan hệ và hoàn thiện mình trong công việc.
+Thưởng tháng, thưởng năm, thưởng dịp Lễ Tết,...
+Hưởng các quyền lợi dành cho người lao động theo quy định của Nhà nước.
+Được cung cấp đầy đủ trang thiết bị làm việc.
+Tham gia các câu lạc bộ thể thao do công ty tổ chức.
+Được review lương hằng quý/năm dựa trên năng lực.

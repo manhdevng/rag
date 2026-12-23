@@ -1,0 +1,58 @@
+position: data_analyst
+title: Data Analyst
+company: Công Ty TNHH Thời Trang Minh A.m
+source: vn.joboko.com
+url: https://vn.joboko.com/viec-lam-data-analyst-xvi6595568
+accessed: 2026-12-16
+language: vi
+---
+Mô tả công việc
+Mô tả Công việc
+1. Mục tiêu công việc:
+Đảm bảo hiệu quả quá trình setup/ cài đặt quy trình, dữ liệu lên hệ thống phần mềm Lark-suit. Thu thập, phân tích dữ liệu và trực quan hóa thành biểu đồ trên hệ thống nhằm giúp các Phòng ban/ Ban lãnh đạo đưa ra quyết định đúng đắn, kịp thời
+2. Trách nhiệm và nhiệm vụ chính:
+Quản lý và cung cấp dữ liệu:
+Thu thập và xử lý dữ liệu thô từ các nguồn khác nhau (hệ thống bán hàng, v.v.) để tạo ra cơ sở dữ liệu thống nhất, khoa học.
+Cung cấp các bộ dữ liệu đã xử lý cho các bộ phận liên quan (Marketing, Bán hàng, Kế toán, Nhân sự, kế toán v.v...) nhằm hỗ trợ việc ra quyết định và tối ưu hóa hoạt động.
+Đảm bảo tính chính xác và toàn vẹn của dữ liệu trong quá trình xử lý và lưu trữ.
+Thực hiện các báo cáo định kỳ về hiệu suất và các chỉ số quan trọng.
+1.1. Cài đặt quy trình, dữ liệu và quản lý hệ thống dữ liệu dùng chung trên Larksuite:
+Xử lý dữ liệu công việc, chuyển đổi dữ liệu từ các nguồn khác nhau để tích hợp vào các phần mềm dùng chung của công ty.
+Tham gia vào quá trình cài đặt quy trình, dữ liệu lên phần mềm; Tối ưu và duy trì các hệ thống phần mềm quản lý dữ liệu.
+Phối hợp với các bộ phận để đảm bảo dữ liệu được cài đặt và vận hành hiệu quả trên hệ thống Lark-suit.
+1.2. Nghiên cứu và phát triển phần mềm nâng cao hiệu suất:
+Tự động hóa các báo cáo định kỳ để nâng cao năng suất lao động
+Đề xuất các giải pháp công nghệ giúp tự động hóa và tối ưu hóa quy trình làm việc thông qua dữ liệu.
+Liên tục cập nhật và cải tiến hệ thống quản lý dữ liệu và phần mềm dựa trên phản hồi từ các bộ phận.
+1.3. Khác
+Tổng hợp, phân tích, báo cáo chuyên sâu về hàng hóa, điểm bán và đưa ra tư vấn phù hợp dựa trên dữ liệu
+Thực hiện các báo cáo, các yêu cầu khác nếu có
+3. Thời gian làm việc
+Giờ làm: 8h - 17h30 (nghỉ trưa: 12h - 13h30)
+Ngày nghỉ: nghỉ 4 chủ nhật
+Yêu cầu
+Yêu Cầu Công Việc
+Tốt nghiệp đại học chuyên ngành CNTT hoặc chuyên ngành khác có liên quan
+Ít nhất 1-3 năm kinh nghiệm ở vị trí Data Analyst, chuyển đổi số hoặc vị trí tương đương
+Ưu tiên ứng viên có kinh nghiệm làm việc với các công cụ như Python
+Kiến thức: Bán lẻ/Thương mại điện tử
+Ưu tiên ứng viên đã có kinh nghiệm hoặc hiểu biết về Larksuite
+Có chứng chỉ Phân tích dữ liệu là lợi thế;
+Có kinh nghiệm sử dụng công cụ trực quan hóa dữ liệu, cơ sở dữ liệu, phân tích dữ liệu như SQL,..
+Khả năng phân tích số liệu và đưa ra các đề xuất hợp lý từ kết quả phân tích.
+Kỹ năng giao tiếp và trình bày tốt, có khả năng giải thích kết quả phân tích cho các đối tượng không chuyên về dữ liệu.
+Tư duy logic, chi tiết, khả năng làm việc độc lập và làm việc nhóm tốt.
+Quyền lợi
+Chế độ bảo hiểm
+Du Lịch
+Phụ cấp
+Chế độ thưởng
+Chăm sóc sức khỏe
+Đào tạo
+Tăng lương
+Công tác phí
+Nghỉ phép năm
+Thông tin chung
+- Thu nhập: 12 - 16 Triệu VND
+Nơi làm việc
+- Khu đô thị Hinode, Kim Chung, Royal Park, Kim Chung, Hoài Đức, Hà Nội.

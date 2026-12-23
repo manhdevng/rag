@@ -1,0 +1,68 @@
+position: backend
+title: Java Developer (Từ 1 - 2 Năm Kinh Nghiệm)
+company: CÔNG TY CỔ PHẦN ĐẦU TƯ CÔNG NGHỆ VÀ THƯƠNG MẠI SOFTDREAMS
+source: TopCV
+url: https://www.topcv.vn/viec-lam/java-developer-tu-1-2-nam-kinh-nghiem/1954519.html
+accessed: 2026-12-16
+language: vi
+---
+Java Developer (Từ 1 - 2 Năm Kinh Nghiệm)
+Địa điểm
+Hà Nội
+Kinh nghiệm
+1 năm
+Hạn ứng tuyển
+31/12/2026
+Tổng quan
+Yêu cầu:
+1 năm kinh nghiệm chuyên môn
+Đại Học trở lên
+Quyền lợi:
+Bảo hiểm xã hội
+Thưởng hiệu quả làm việc
+Thưởng tháng 13
+Chuyên môn:
+Backend Developer
+IT - Phần mềm
+Mô tả công việc
+Tham gia phát triển và bảo trì các hệ thống phần mềm sử dụng Java (Spring framework).
+Phối hợp với các thành viên trong nhóm để phân tích yêu cầu, thiết kế, viết tài liệu kỹ thuật và triển khai tính năng.
+Làm việc với cơ sở dữ liệu như MySQL, SQL Server.
+Hỗ trợ xử lý lỗi, tối ưu hiệu năng và nâng cao trải nghiệm người dùng.
+Có cơ hội làm việc trong các dự án thực tế với lượng người dùng lớn hơn 200.000 khách hàng doanh nghiệp( EasyBooks, EasyPos,...).
+Yêu cầu ứng viên
+Có kinh nghiệm từ 1 – 2 năm làm việc với Java (Chấp nhận cả thời gian thực tập/ kinh nghiệm làm thực tế).
+Nắm vững Java Core, hiểu rõ Lập trình hướng đối tượng (OOP).
+Đã từng làm việc với 1 trong các hệ quản trị cơ sở dữ liệu: SQL Server hoặc MySQL.
+Có hiểu biết căn bản về HTML, CSS, Javascript.
+Ưu tiên có kinh nghiệm hoặc từng học/làm với:Framework Spring (Spring Boot), Angular, CSS framework Bootstrap
+Tinh thần học hỏi tốt, cầu tiến, ham công nghệ mới.
+Kỹ năng làm việc nhóm và giao tiếp cơ bản.
+Kiến thức ngành
+IT - Phần mềm
+Kỹ năng cần có
+Java, Fullstack
+Quyền lợi ứng viên
+Lương upto 20 triệu/tháng+ trợ cấp+ thưởng dự án
+Chế độ lương thưởng hấp dẫn với lương tháng 13,14 thưởng lễ tết, sinh nhật
+Đánh giá hiệu suất: 2 lần/năm
+Văn hóa trao đổi thẳng thắn, hỗ trợ tận tình; Sếp trẻ tâm lý, đồng nghiệp thân thiện
+Khuyến khích sự chủ động và tích cực học hỏi
+Cơ hội thăng tiến và thu nhập phù hợp tùy vào chuyên môn hoặc khả năng quản lý.
+Được học hỏi: SDS tạo điều kiện cho mọi người rèn luyện ở mọi lúc mọi nơi, đồng hành và thúc đẩy phát triển cá nhân từ đồng nghiệp và quản lý giàu kinh nghiệm
+Du lịch hằng năm với địa điểm hấp dẫn, thường xuyên tổ chức các hoạt động team building gắn kết cộng đồng, các hoạt động vui chơi giải trí cho nhân viên.
+Tham gia chương trình hàng tháng, các buổi liên hoan, sinh nhật hàng tháng, tiệc noel, tất niên,...
+Được tham gia BHXH, BHYT, BHTN, chế độ nghỉ có lương full phép theo luật hiện hành.
+Quyền lợi bổ sung
+Phúc lợi
+Bảo hiểm xã hội, Thưởng hiệu quả làm việc, Thưởng tháng 13, Du lịch hàng năm, Team building
+Phụ cấp
+Ăn trưa
+Hỗ trợ
+Được cấp Máy tính, Tai nghe
+Địa điểm và thời gian
+Địa điểm làm việc
+Hà Nội: Nhà khách ATS, số 8A Phạm Hùng, Phường Yên Hòa (Phường Yên Hòa thuộc quận Cầu Giấy cũ)
+Thời gian làm việc
+Thứ 2 - Thứ 6 (từ 08:00 đến 17:30)
+Thứ 7 cách tuần

@@ -1,0 +1,46 @@
+position: backend
+title: Fresher Backend (.Net/C#)
+company: CÔNG TY CỔ PHẦN DIGITAL TECHNOLOGY SOLUTIONS
+source: TopCV
+url: https://www.topcv.vn/viec-lam/fresher-backend-net-c/2359499.html
+accessed: 2026-12-16
+language: vi
+---
+Mô tả công việc
+Tham gia nghiên cứu, phát triển sản phẩm phần mềm trong lĩnh vực Ngân hàng và Tài chính: Core Banking; Digital Banking; E-Banking; E-wallet…
+Tìm hiểu tài liệu: Nghiệp vụ, yêu cầu và thiết kế của dự án tham gia;
+Code các chức năng, module được phân công;
+Phối hợp với team Test để kiểm tra lỗi, fix bug và hoàn thiện chức năng, sản phẩm;
+Hỗ trợ khách hàng sau triển khai: Tiếp nhận yêu cầu, kiểm tra lỗi, sửa lỗi dữ liệu, sửa lỗi phát sinh trong quá trình khách hàng vận hành và sử dụng sản phẩm;
+Các công việc khác theo phân công để đảm bảo cùng team hoàn thành dự án, công việc được giao
+Yêu cầu ứng viên
+• Có ít nhất 1 năm kinh nghiệm làm việc trên nền .NET Core/.NET Framework (C#, ASP.NET).
+• Hiểu biết các mô hình lập trình OOP, MVC, Web API.
+• Có kinh nghiệm lập trình Database với Entity Framework, SQL Server
+• Nắm vững JavaScript, có hiểu biết về 1 số thư viện hoặc framework JS
+• Sử dụng tốt các công cụ quản lý source như SVN, GIT.
+• Có kỹ năng phân tích và giải quyết vấn đề, khả năng học hỏi nhanh công nghệ mới.
+• Có tư duy logic, tư duy lập trình hướng đối tượng tốt.
+• Tiếng Anh giao tiếp thành thạo (chat/voice), sẵn sàng tham gia công tác tại Thái Lan, Lào, Myanmar, Campuchia hoặc theo dự án tham gia;
+Quyền lợi ứng viên
+Mức lương cạnh tranh và hấp dẫn, tùy thuộc vào kinh nghiệm và năng lực.
+Môi trường làm việc chuyên nghiệp, năng động và thân thiện.
+Được đào tạo và phát triển chuyên môn thường xuyên.
+Cơ hội thăng tiến và phát triển nghề nghiệp rõ ràng.
+Các chế độ phúc lợi đầy đủ theo luật lao động (BHXH, BHYT, BHTN).
+Tham gia các hoạt động team building, nghỉ mát hàng năm.
+Định hướng công việc, xét điều chỉnh lương 2 lần/ năm với nhiều cơ hội phát triển nghề nghiệp;
+Cơ hội tham gia công tác tại Thái Lan, Lào, Myanmar, Cambodia theo dự án, thị trường tham gia;
+Môi trường trẻ trung, năng động và nhiều chế độ hấp dẫn khác….
+Quyền lợi bổ sung
+Phúc lợi
+Bảo hiểm xã hội, Bảo hiểm sức khỏe, Khám sức khỏe định kỳ, Team building, Du lịch hàng năm, Thưởng tháng 13, Thưởng hiệu quả làm việc, Phụ cấp thâm niên
+Phụ cấp
+Ăn trưa, Xăng xe, Cước điện thoại
+Hỗ trợ
+Được cấp Máy tính
+Địa điểm và thời gian
+Địa điểm làm việc
+Hà Nội: Tòa nhà Imperia Garden Nguyễn Tuân, Phường Thanh Xuân (Phường Thanh Xuân thuộc quận Thanh Xuân cũ)
+Thời gian làm việc
+Thứ 2 - Thứ 6 (từ 08:30 đến 18:00)

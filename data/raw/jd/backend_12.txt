@@ -1,0 +1,50 @@
+position: backend
+title: Backend Developer
+company: CÔNG TY CỔ PHẦN DỊCH VỤ TRỰC TUYẾN CỘNG ĐỒNG VIỆT (PAYOO)
+source: vn.joboko.com
+url: https://vn.joboko.com/viec-lam-backend-developer-net-xvi6556144
+accessed: 2026-12-16
+language: vi
+---
+Mô tả công việc
+Tham gia phát triển, nâng cấp và bảo trì các hệ thống Backend sử dụng .NET/.NET Core theo yêu cầu của dự án.
+Thiết kế, xây dựng và phát triển các RESTful API đảm bảo hiệu năng, tính ổn định và khả năng mở rộng.
+Tham gia phân tích yêu cầu nghiệp vụ, đề xuất giải pháp kỹ thuật và phối hợp với BA, QA, Frontend/UI-UX để triển khai chức năng.
+Viết mã nguồn, áp dụng các nguyên tắc Clean Code và đảm bảo khả năng bảo trì của hệ thống.
+Thực hiện review code, refactor và tối ưu hiệu năng của các module, truy vấn cơ sở dữ liệu và API.
+Chủ động phân tích, debug và xử lý các lỗi phát sinh trên môi trường Development, Testing và Production.
+Tham gia thiết kế cơ sở dữ liệu, xây dựng và tối ưu các câu lệnh SQL, Stored Procedure khi cần thiết.
+Tham gia triển khai, theo dõi và vận hành hệ thống; phối hợp xử lý sự cố nhằm đảm bảo tính ổn định của dịch vụ.
+Viết và cập nhật tài liệu kỹ thuật, tài liệu API phục vụ cho quá trình phát triển và bảo trì hệ thống.
+Hỗ trợ hướng dẫn, chia sẻ kiến thức cho các thành viên mới hoặc thực tập sinh khi được phân công.
+Tuân thủ quy trình phát triển phần mềm, quy trình quản lý source code, release và các tiêu chuẩn kỹ thuật của công ty.
+Yêu cầu
+Tốt nghiệp Đại học chuyên ngành Công nghệ Thông tin, Kỹ thuật Phần mềm hoặc các ngành liên quan.
+Có từ 1-2 năm kinh nghiệm phát triển ứng dụng Backend với C#, .NET Core / ASP.NET Core.
+Thành thạo thiết kế và phát triển RESTful API, am hiểu các nguyên tắc xây dựng API bảo mật, hiệu năng và khả năng mở rộng.
+Có kinh nghiệm làm việc với SQL Server, PostgreSQL hoặc các hệ quản trị cơ sở dữ liệu tương đương; có khả năng viết và tối ưu câu lệnh SQL. Kinh nghiệm với Entity Framework Core là một lợi thế.
+Nắm vững OOP, SOLID, Design Patterns, Clean Code và có kinh nghiệm sử dụng Git trong quy trình phát triển phần mềm (Git Flow, Pull Request, Code Review).
+Có khả năng phân tích, debug và xử lý lỗi trên các môi trường Development, Testing và Production.
+Có khả năng đọc hiểu tài liệu kỹ thuật bằng tiếng Anh.
+Có tư duy logic, chủ động, trách nhiệm, kỹ năng giải quyết vấn đề và khả năng phối hợp làm việc nhóm tốt.
+Quyền lợi
+Làm việc trong môi trường fintech năng động, cập nhật nhiều công nghệ mới.
+Mức lương: hấp dẫn, đánh giá công việc theo quý với mức thưởng kèm theo, lương tháng 13+++, nhiều trợ cấp. Chế độ thưởng khi giới thiệu ứng viên.
+Bảo hiểm sức khỏe toàn diện (có hỗ trợ cho người thân), Bảo hiểm 24/24 và BHXH. Khám sức khỏe định kỳ.
+Du lịch, teambuilding: ít nhất 2 lần/năm đi trong nước hoặc nước ngoài.
+Hoạt động thể thao sôi nổi, hào hứng: chạy bộ/trail/đá banh/bơi lội/cầu lông/bóng chuyền...thường xuyên tổ chức nhiều giải nội bộ hoặc liên công ty.
+Hoạt động văn hóa/ đội nhóm/xã hội: teabreak/karaoke/xem phim/ tiệc mừng các ngày lễ...
+Hoạt động đào tạo: nhiều lớp đào tạo nâng cao chuyên môn, kỹ năng, cập nhật công nghệ hoặc các khía cạnh khác của đời sống. Hỗ trợ học phí đào tạo theo đề xuất của nhân viên. Trợ cấp chứng chỉ tiếng Anh hàng tháng.
+Thông tin khác
+Thời gian làm việc:
+Từ Thứ 2 đến Thứ 6 ([protected info])
+Địa điểm làm việc:
+Hồ Chí Minh
+35 Nguyễn Huệ, Sài Gòn
+(Trước sáp nhập: Quận 1, Hồ Chí Minh | Sau sáp nhập: Sài Gòn, Hồ Chí Minh)
+1. 35 Nguyễn Huệ, Sài Gòn, Hồ Chí Minh
+(Trước sáp nhập: Quận 1, Hồ Chí Minh | Sau sáp nhập: Sài Gòn, Hồ Chí Minh)
+Thông tin chung
+- Thu nhập: Thỏa thuận
+Nơi làm việc
+- - Hồ Chí Minh: Số 35 Nguyễn Huệ, Phường Sài Gòn (Quận 1 cũ)

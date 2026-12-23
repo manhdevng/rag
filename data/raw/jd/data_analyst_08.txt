@@ -1,0 +1,54 @@
+position: data_analyst
+title: Data Analyst - Tableau
+company: Cennext Inc.,
+source: vn.joboko.com
+url: https://vn.joboko.com/viec-lam-data-analyst-tableau-xvi6823577
+accessed: 2026-12-16
+language: vi
+---
+Mô tả công việc
+Chịu trách nhiệm khai thác dữ liệu từ hệ thống Odoo và xây dựng hệ thống báo cáo, dashboard trên Tableau, giúp Ban lãnh đạo và các phòng ban theo dõi KPI và ra quyết định dựa trên số liệu chính xác, kịp thời. Đồng thời làm việc với các phòng ban để thống nhất định nghĩa chỉ số, đảm bảo số liệu nhất quán và dễ sử dụng.
+1. Khai thác & chuẩn bị dữ liệu
+Kết nối và khai thác dữ liệu từ hệ thống Odoo (cơ sở dữ liệu PostgreSQL) phục vụ báo cáo.
+Viết truy vấn SQL, làm sạch, chuẩn hóa và mô hình hóa dữ liệu (bán hàng, mua hàng, tồn kho, công nợ...) thành nguồn dữ liệu ổn định cho báo cáo.
+Kiểm tra, đối chiếu số liệu trên báo cáo với số liệu thực tế để đảm bảo độ chính xác.
+2. Xây dựng dashboard & báo cáo trên Tableau
+Thiết kế và xây dựng dashboard, báo cáo trên Tableau theo dõi KPI kinh doanh và vận hành.
+Publish, phân quyền, lên lịch làm mới dữ liệu và tối ưu hiệu năng dashboard trên Tableau Server/Cloud.
+Liên tục cải tiến dashboard theo phản hồi của người dùng.
+3. Làm việc với các phòng ban
+Trao đổi với các phòng ban để hiểu nhu cầu báo cáo, thống nhất định nghĩa và cách tính các chỉ số.
+Phân tích dữ liệu định kỳ, đưa ra nhận định (insight) hỗ trợ ra quyết định.
+Hướng dẫn người dùng đọc và sử dụng dashboard; viết tài liệu mô tả chỉ số và nguồn dữ liệu.
+Quyền lợi công việc
+Mức lương thỏa thuận theo năng lực (10 - 12 triệu). Thử việc 2 tháng, hưởng 85% lương chính thức.
+Thưởng lương tháng 13, thưởng Best Member, thưởng lễ, Tết; xét tăng lương định kỳ hàng năm, tăng lương đột xuất theo năng lực.
+Hỗ trợ đi lại (phí gửi xe, vé xe buýt).
+Được đào tạo để phục vụ công việc, tham gia khóa học tiếng anh giao tiếp.
+Gói khám sức khỏe tổng quát hàng năm.
+Cung cấp đầy đủ trang thiết bị làm việc tại Văn phòng.
+Hưởng đầy đủ các chính sách BHXH, BHYT, BHTN theo Luật lao động của Nhà nước.
+Môi trường làm việc chuyên nghiệp, năng động, thoải mái; cơ hội phát triển nghề nghiệp, đặc biệt trong ngành thương mại điện tử.
+Tham gia các câu lạc bộ do công ty hỗ trợ như yoga, cầu lông và nhiều chính sách phúc lợi hấp dẫn khác.
+Yêu cầu
+Trình độ & kinh nghiệm
+Tốt nghiệp Đại học/Cao đẳng chuyên ngành Hệ thống Thông tin, Khoa học Dữ liệu, Thống kê, Kinh tế, Quản trị Kinh doanh hoặc các ngành tương đương.
+Tối thiểu 1 năm kinh nghiệm ở vị trí Data Analyst / BI Analyst / Reporting, trong đó trực tiếp xây dựng dashboard trên Tableau.
+Kỹ năng chuyên môn
+Thành thạo Tableau: tự xây dựng dashboard hoàn chỉnh; sử dụng tốt calculated fields, LOD expressions, table calculations, parameters, actions; hiểu và sử dụng phù hợp extract và live connection.
+Viết SQL tốt: join nhiều bảng, aggregate, window functions; có khả năng làm việc với cơ sở dữ liệu PostgreSQL.
+Có tư duy về số liệu kinh doanh (doanh thu, công nợ, tồn kho, hiệu suất...) và khả năng phát hiện số liệu bất thường.
+Thành thạo Excel / Google Sheets.
+Kỹ năng giao tiếp tốt, trình bày số liệu rõ ràng, dễ hiểu cho người không chuyên.
+Tiếng Anh đọc hiểu tài liệu kỹ thuật.
+Điểm cộng
+Đã từng làm việc với dữ liệu Odoo hoặc hệ thống ERP khác.
+Có chứng chỉ Tableau (Desktop Specialist, Certified Data Analyst) hoặc portfolio trên Tableau Public.
+Biết Tableau Prep hoặc Python để xử lý dữ liệu.
+Thời gian
+Từ 7:00 - 16:00, nghỉ cuối tuần (04 ngày Chủ nhật và 02 ngày thứ Bảy).
+Địa điểm làm việc
+Cơ sở 1: Tầng 3, 4, 5 nhà D, Số 22 Thành Công, Giảng Võ, Hà Nội.
+I
+Thông tin chung
+- Thu nhập: Thỏa thuận

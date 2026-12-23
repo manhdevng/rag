@@ -194,3 +194,11 @@ bao-ve hoặc giam-dinh trả lời DỪNG thì ngưng cả chuỗi và báo sin
   - Còn lại: phần data_analyst và digital_mkt của v2 khi đủ JD phát triển; học liệu cho kỹ năng mới;
     chốt cách xử lý kỹ năng chỉ có trong JD đánh giá (HUONG_DAN nguyên tắc 4 nói thêm vào danh mục,
     quyết định 11/12 nói không bổ sung theo JD đánh giá).
+- 23/12/2026: Bộ JD commit lần đầu với 31 tin (backend 20, data_analyst 11):
+  - Loại `data_analyst_01` (Business Analyst/ERP) và `data_analyst_04` (hoạch định vật tư) khỏi tập
+    đánh giá trước khi gán nhãn, vì công việc chính không phải phân tích dữ liệu; cần hai tin thay thế.
+  - Giữ `data_analyst_10` dù việc chính là lập kế hoạch sản xuất (sinh viên quyết định); ghi vào `notes`
+    khi gán nhãn và nêu ở chương 3 nếu số đo bị lệch.
+  - Ngoại lệ một lần với quy tắc không sửa `data/raw/`, làm trước commit đầu tiên: ẩn tên người liên
+    hệ ở `backend_02` và cắt tham số theo dõi trong link của `backend_05`–`backend_11`,
+    `data_analyst_12`. Không đổi nội dung yêu cầu công việc.

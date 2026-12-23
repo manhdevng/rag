@@ -1,0 +1,39 @@
+position: backend
+title: Java Developer (Camunda) (Junior/Middle)
+company: Amaris Consulting | Part of Mantu
+source: vn.joboko.com
+url: https://vn.joboko.com/viec-lam-java-developer-camunda-junior-middle-xvi6857851
+accessed: 2026-12-16
+language: en
+---
+About The Job
+Design, develop, and maintain backend applications and services using Java and Spring Boot.
+Develop and manage business process workflows, including workflow design, execution, and process optimization.
+Implement RESTful APIs and integrate backend services with internal and external systems.
+Work with relational databases to develop and optimize SQL queries and data processing.
+Troubleshoot, debug, and resolve application issues to ensure system stability and performance.
+Collaborate with Business Analysts, QA Engineers, and other developers throughout the software development lifecycle.
+Participate in code reviews, technical discussions, and continuous improvement activities.
+About You
+Bachelor's degree in Data Engineer, Information Technology, or a related field.
+At least 2 years of experience in Java backend development.
+Strong programming knowledge in Java and experience with Spring Boot / Spring Framework.
+Hands-on experience with Camunda BPMN, including designing, implementing, and maintaining business process workflows.
+Good understanding of BPMN 2.0 concepts, workflow engines, and process orchestration.
+Experience in developing and integrating RESTful APIs and microservices.
+Familiarity with relational databases such as PostgreSQL, MySQL, or Oracle.
+Understanding of Git, Maven/Gradle, and software development best practices.
+Good problem-solving skills, communication skills, and ability to work collaboratively in a team.
+WHY AMARIS
+Competitive salary and 13th-month salary
+14+ annual leaves per year
+Premium healthcare insurance, starting from your probation period
+Project reviews and yearly performance appraisals
+Annual company trips
+Teambuilding activities: Team lunch/dinner, events, and celebrations, sports clubs (football, yoga, badminton, etc.)
+International team with flexible working time
+Tailor-made career path
+Technical workshops and training courses
+Mobility: Opportunities to be on-site abroad in our offices in over 60+ countries
+Equal Opportunity
+Amaris Consulting is proud to be an equal opportunity workplace. We are committed to promoting diversity within the workforce and creating an inclusive working environment. For this purpose, we welcome applications from all qualified candidates regardless of gender, sexual orientation, race, ethnicity, beliefs, age, marital status, disability, or other characteristics.

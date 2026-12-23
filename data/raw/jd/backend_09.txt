@@ -1,0 +1,48 @@
+position: backend
+title: Fullstack Software Developer (Python, ReactJS)
+company: Công Ty Cổ Phần FPT
+source: TopCV
+url: https://www.topcv.vn/viec-lam/fullstack-software-developer-python-reactjs/2370971.html
+accessed: 2026-12-16
+language: vi
+---
+Job Description
+Design, develop, and maintain backend services using Python.
+Build RESTful APIs for frontend applications, AI services, and internal systems.
+Develop clean, responsive, and reliable web interfaces using HTML, CSS, TypeScript, and ReactJS.
+Integrate frontend applications with backend APIs and AI services to deliver end-to-end features.
+Design and optimize PostgreSQL databases.
+Develop asynchronous processing pipelines using Celery, Redis, RabbitMQ, or Kafka.
+Optimize backend and frontend performance, scalability, and reliability, ensuring fast loading times and smooth user interactions.
+Collaborate with AI, UI/UX, DevOps, and Product teams to deliver production-ready features.
+Support deployment, monitoring, debugging, and production operations.
+Write clean, maintainable code, tests, and technical documentation.
+Participate in code reviews and contribute to system architecture and engineering best.
+Candidate Requirements
+2+ years of backend development experience with Python.
+Experience with FastAPI, Django, Flask, or similar frameworks.
+Proficient in web frontend technologies: HTML, CSS, JavaScript/TypeScript, and ReactJS.
+Skills in programming and designing web applications.
+Able to use source management systems (Git, SVN, etc.).
+Skills in using AI in coding.
+Strong knowledge of PostgreSQL, including schema design, indexing, transactions, and query optimization.
+Hands-on experience with Celery or similar background job frameworks.
+Experience with Redis and RabbitMQ or Kafka.
+Solid understanding of REST APIs, authentication, authorization, concurrency, caching, retry mechanisms, and logging.
+Experience building and maintaining production systems.
+Strong debugging, problem-solving, attention to detail, and communication skills.
+Ownership mindset and ability to build scalable, maintainable software.
+Nice to have: 1. Experience with Docker, Kubernetes, Linux, CI/CD, and cloud or on-premise deployments / 2. Experience with Prometheus, Grafana, ELK, or OpenTelemetry / 3. Experience building B2B or enterprise products / 4. Experience with AI, OCR, NLP, search systems, or LLM integrations / 5. Strong algorithmic background or programming competition experience / 6. Experience with NodeJS / 7. A strong portfolio of previous web or full-stack projects.
+Benefits
+Attractive salary. Performance based award.
+Company’s labor policy completely pursuant to Vietnamese labor legislation plus other benefits offered by the company (Company trip, Holiday, etc.).
+FPT care health insurance provided by PJICO.
+Young and dynamic working environment.
+Continuous development of hard and soft skills through work and professional training.
+Opportunity to approach newest technology trends.
+Exciting leisure: sport and art events (football club, family day...).
+Address and Time work
+Location
+Hà Nội: Keangnam Landmark Phạm Hùng, Phường Yên Hòa (Phường Yên Hòa thuộc quận Cầu Giấy cũ)
+Work Schedule
+Thứ 2 - Thứ 6 (từ 08:30 đến 17:30)

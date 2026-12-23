@@ -1,0 +1,35 @@
+position: backend
+title: PHP Developer (Fresher)
+company: Công Ty CP Công Nghệ K- Solutions
+source: jobsgo.vn
+url: https://jobsgo.vn/viec-lam/php-developer-fresher-28457184404.html
+accessed: 2026-12-16
+language: vi
+---
+Mô tả công việc:
+Tham gia phát triển và duy trì các Website/Ứng dụng sử dụng PHP theo yêu cầu của dự án.
+Phối hợp với các bộ phận liên quan để triển khai các chức năng theo kế hoạch.
+Tiếp nhận, phân tích các yêu cầu cơ bản từ bộ phận Sales và tham gia xây dựng giải pháp kỹ thuật phù hợp.
+Viết tài liệu kỹ thuật cơ bản và cập nhật tiến độ công việc.
+Đảm bảo hoàn thành công việc đúng tiến độ và chất lượng theo yêu cầu.
+Thực hiện các công việc khác theo sự phân công của cấp trên.
+Yêu cầu công việc:
+Có từ 06 tháng - 01 năm kinh nghiệm làm việc với PHP/MySQL.
+Hiểu về lập trình hướng đối tượng (OOP) và mô hình MVC.
+Có kinh nghiệm làm việc với WordPress, RESTful API và có khả năng thiết kế cơ sở dữ liệu cơ bản.
+Có khả năng xây dựng giao diện Responsive bằng HTML, CSS, JavaScript, jQuery, Bootstrap.
+Biết sử dụng Git hoặc các công cụ quản lý mã nguồn tương đương.
+Có khả năng làm việc nhóm và phối hợp với các bộ phận trong quá trình triển khai dự án.
+Có tư duy logic, chủ động, tinh thần học hỏi và trách nhiệm với công việc.
+Đảm bảo hoàn thành công việc đúng tiến độ được giao.
+Ưu tiên:
+Có kinh nghiệm làm việc với Laravel.
+Có kinh nghiệm làm việc với VueJS hoặc ReactJS.
+Quyền lợi được hưởng:
+Thu nhập upto 10.000.000 VNĐ/tháng, thỏa thuận theo năng lực.
+Cơ hội học hỏi và phát triển nghề nghiệp trong lĩnh vực công nghệ.
+Review lương định kỳ 01 - 02 lần/năm.
+Được đào tạo và nâng cao kỹ năng chuyên môn trong quá trình làm việc.
+Môi trường làm việc trẻ trung, thân thiện, đồng nghiệp nhiệt tình hỗ trợ.
+Tham gia các hoạt động nội bộ như Team Building, du lịch và các sự kiện của công ty.
+Tham gia đầy đủ BHXH, BHYT, BHTN theo quy định của pháp luật sau khi trở thành nhân viên chính thức.

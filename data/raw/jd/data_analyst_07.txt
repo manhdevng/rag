@@ -1,0 +1,45 @@
+position: data_analyst
+title: Junior Data Analyst - Business Analyst
+company: Công Ty Giá Kho Group
+source: vn.joboko.com
+url: https://vn.joboko.com/viec-lam-junior-data-analyst-business-analyst-xvi6842293
+accessed: 2026-12-16
+language: vi
+---
+Mô tả công việc:
+Xử lý bảng dữ liệu: Tiếp nhận các yêu cầu từ các bộ phận, phân tích nhu cầu và xây dựng các bảng dữ liệu phù hợp phục vụ cho mục tiêu của tổ chức theo thời gian quy định.
+Trực quan dữ liệu: Đánh giá & xây dựng các Dashboard Dữ Liệu Real-time trên Looker, OLAP hoặc Google Sheet phục vụ cho nhu cầu của các bộ phận. Quản lý & kiểm soát các Dashboard đang vận hành.
+Chịu trách nhiệm hướng dẫn, hoặc có các giải pháp để các bộ phận có thể tiếp cận và ứng dụng dữ liệu dễ dàng.
+Nâng cao trình độ trên các lĩnh vực, để có khả năng kết hợp các nhóm dữ liệu của các phòng ban, hoặc các nguồn data để thành các bảng dữ liệu có chức năng đưa ra thông tin triển khai chuyên sâu hơn.
+Đánh giá phân tích dữ liệu để đánh giá rủi ro và cơ hội tăng trưởng.
+Đánh giá, Đề xuất cải tiến tối ưu quy trình hiệu suất hiệu quả của các team.
+Xây dựng báo cáo định kỳ theo thời gian và chức năng, v.v.
+Yêu cầu công việc:
+Kiến thức
+Có kiến thức nền tảng tối thiểu về ít nhất 1 trong các lĩnh vực sau đây: Marketing, Tài chính, Phát triển ngành hàng.
+Có kinh nghiệm tương tự ở mảng bán lẻ là lợi thế.
+Từng triển khai các bài phân tích/ báo cáo bằng dữ liệu.
+Có Business Mindset, hiểu cách thức vận hành của doanh nghiệp, mục tiêu của doanh nghiệp.
+Nắm rõ các Framework, mô hình chiến thuật, và chiến lược là một lợi thế.
+Kỹ năng
+Yêu cầu có kỹ năng về Xử lý dữ liệu, bao gồm và không giới hạn: Excel / Spreadsheet / SQL / Power BI.
+Đã từng thao tác với các nền tảng visualize dữ liệu: Looker. Studio, Tableau, OLAP, ...
+Kỹ năng Giao tiếp hiệu quả.
+Kỹ năng Project Management.
+Quyền lợi:
+Thu nhập cạnh tranh theo năng lực.
+Phép năm, BHXH theo quy định. Thưởng Tết, thưởng hiệu quả kinh doanh.
+Môi trường làm việc trẻ trung, sáng tạo, thân thiện, không ngại đổi mới.
+Chính sách mua hàng nội bộ ưu đãi dành cho nhân viên.
+Các hoạt động nội bộ hấp dẫn: thể thao, lễ Tết, teambuilding...
+Cơ hội học tập, nâng cao kỹ năng và kiến thức định kỳ hàng tháng.
+Lộ trình phát triển rõ ràng, minh bạch.
+Được trao quyền để nhân viên phát huy năng lực bản thân, phát triển tư duy và đóng góp vào sự phát triển của công ty thông qua những dự án, nhiệm vụ.
+Thời gian & địa điểm làm việc:
+Thứ 2 - Thứ 6 | 08h00 - 17h30 (Nghỉ trưa: 12h00 - 13h15)
+16 Đường số 15, KDC Vạn Phúc, Phường Hiệp Bình, TP.HCM
+Thông tin liên hệ
+Gửi CV về: [protected info]
+Liên hệ: Zalo/Call [protected info] (Bộ Phận Tuyển Dụng)
+Thông tin chung
+- Thu nhập: Thỏa thuận

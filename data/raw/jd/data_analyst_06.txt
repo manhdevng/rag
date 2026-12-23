@@ -1,0 +1,46 @@
+position: data_analyst
+title: Data Analyst
+company: Innovature: AI-Driven Outsourcing Partner
+source: vn.joboko.com
+url: https://vn.joboko.com/viec-lam-inc26-082-data-analyst-strong-tableau-xvi6710346
+accessed: 2026-12-16
+language: en
+---
+POSITION: DATA ANALYST (STRONG TABLEAU)
+Are you seeking a professional and dynamic work environment that values collaboration and encourages individual growth?
+Join our team of talented and passionate individuals who embody a youthful spirit and a commitment to excellence. Apply now and unlock your potential with us!
+WHO WE ARE:
+Innovature BPO provides business and technology outsourcing services to clients in North America and the Asia Pacific Region. We enable clients to become high-performance businesses and create long-term relationships by helping drive productivity and efficiency while delivering measurable results. Our commitment is to attract, develop and retain the best talents for our business, challenge our people, demonstrate "can-do" attitude and foster a collaborative and mutually supportive environment.
+For more information about us, please access [protected info]
+WHAT YOU WILL BE DOING:
+Main Responsibilities
+- Design, create and maintain Tableau dashboards
+- Conduct and create data analysis using Excel, SQL and Tableau
+- Work closely with data engineers to design data models, maintain and validate data in data warehouse
+- Conduct ad hoc industry research
+- Create and update slides used in client meetings, business reviews, etc.
+- Proactively communicate and collaborate with external and internal stakeholders to analyze information needs and functional requirements.
+WHAT WE ARE LOOKING FOR:
+Qualifications
+- Bachelor's degree in MIS, Information Technology, Computer Science, or another quantitative major. An understanding of basic accounting/finance is a plus
+- Significant data management and analysis experience
+- Strong knowledge of Tableau and able to develop insightful dashboards and reports that drive business decision making and outcomes (min 2 years of experience)
+- Intermediate to advanced Database and Transact SQL skills
+- Intermediate PowerPoint
+- Experience in Python, C#, VBA, and SSIS packages is a plus
+- Understand data models, database design development, data mining and segmentation techniques
+Work Behavior
+- Ability to lead, plan and manage in an entrepreneurial, team-oriented environment
+- Highly organized with strong project management skills, and drive to meet organizational objectives; ability to manage multiple projects on interrelated timelines.
+- Strong written and verbal communication skills
+- Results oriented self-starter, ready to challenge the status quo for continuous improvement and effectively solves problems and shares ideas for improvement with clear prioritization
+WORK LOCATION: Remote
+WORKING HOURS: 9PM - 6AM (Vietnam time)
+At Innovature, we are proud to be an equal opportunities employer.
+We believe in making decisions about our employees' careers based solely on their ability to perform and grow within their roles, regardless of gender, nationality, ethnic origin, religion or belief, disability, age, sexual orientation, and identity.
+We are committed to building a culture where every individual feels respected and valued. We strive to create an environment free from discrimination and harassment, where all voices are heard, and everyone has the opportunity to thrive.
+Our dedication to fostering a diverse, equitable, inclusive, and accessible workplace is central to our mission.
+Find out about our company's life here:
+Application form
+Thông tin chung
+- Thu nhập: Thỏa thuận

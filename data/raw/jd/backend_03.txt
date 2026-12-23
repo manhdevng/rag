@@ -1,0 +1,44 @@
+position: backend
+title: JUNIOR BACKEND DEVELOPER (JAVA)
+company: UNIT Technology Corporation
+source: Trang tuyển dụng công ty
+url: https://unit.com.vn/junior-backend-developer-java/
+accessed: 2026-12-16
+language: en
+---
+JUNIOR BACKEND DEVELOPER (JAVA)
+UNIT Technology Corporation is looking to hire Junior Level Backend (JAVA) Developer to join our expanding team in District 3, HCMC.
+Career Progression UNIT Techology Corporation believes that our employees are our number one asset, as such we invest heavily in career progression, training and development and work life balance. Here at UNIT Technology Corporation we have created a culture of inclusion, honesty and progression. We understand the desire to move up the career ladder, at UNIT there is no limit, it does not matter where you start, you will always be on the way up at UNIT Technology Corporation.
+Duties & Responsibilities
+In charge of programming, error checking & reporting for line manager.
+Participate in big projects belongs to Banking, Finance & Insurance.
+Participate in developing projects on Java & other technologies.
+Solutions:
+Banking and Finance.
+Cross industries: (Paperless; CheckinPro; BPM Hub; Napas ACH; CIC Host to Host; DMS; eP2P; eInvoice; Agency Portal; LDMS products; eRecruitment; ConstructionEMS).
+Required Skills
+At least 2 years of experience in Java development on Linux/Windows platform.
+Experience working with Oracle.
+Experience in programming languages Java, MVC, Javascript/Jquery, CSS3, HTML5, API, Jquery, Ajax, Bootstrap…
+Understanding of Java core, Spring MVC, Spring Boot, Angular, Vue.js.
+Understanding of Web Service API.
+Effective problem-solving skills.
+Ability to work in a team and work independently.
+Flexible, dynamic attitude and reliable.
+Education
+Bachelor/ college’s degree in Computer Science, Information Technology or equivalent.
+Language skills:
+Vietnamese (Fluent Native)
+English (mid-level)
+Benefits Provided:
+12 days annual leave + 3 days sick leave + 1 day birthday leave.
+13th month salary bonus (Pro Rata).
+End of year party.
+Very competitive Salary and benefits.
+Health Care.
+Mid-year company trip.
+Monthly Team building.
+Fantastic Modern Offices.
+Latest technology.
+5 days – working week.
+Training and Development.

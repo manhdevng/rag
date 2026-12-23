@@ -1,0 +1,55 @@
+position: data_analyst
+title: Data Analyst (Junior)
+company: Công ty TNHH Kamereo
+source: vn.joboko.com
+url: https://vn.joboko.com/viec-lam-data-analyst-junior-xvi6868209
+accessed: 2026-12-16
+language: vi
+---
+1. Main Duties & Responsibilities:
+Joining Kamereo as a Data Analyst, you will become an essential member of the Business Optimization & Strategy (BOS) team - a group of sharp, data-driven individuals with a strong strategic mindset. In this role, you will be expected to serve as a guiding compass, combining strong analytical skills and logical thinking to establish data foundations that support effective business management. Working closely with the BOS team and collaborating across different departments, you will help the business gain deeper insights into complex datasets, transforming them into key decisions and actionable strategies. Together, we will develop growth-driven solutions, optimize business processes, and ensure Kamereo's sustainable growth and long-term success.
+Proactively collaborate with cross-functional teams to understand business processes and identify challenges and bottlenecks. Provide data-driven consulting and support to address complex problems and optimize operational efficiency.
+Collect, consolidate, and clean data from multiple sources to ensure the highest level of data accuracy.
+Analyze data to identify the root causes of real-world operational and business challenges.
+Proactively monitor daily data to quickly detect anomalies and promptly alert relevant teams.
+Design and maintain visually appealing, well-structured, and intuitive reports and dashboards, transforming raw data into compelling and easy-to-understand business insights for management.
+Report Automation: Leverage SQL, Python, or advanced Excel to automate manual and repetitive data processing tasks.
+Demonstrate a high level of initiative, embrace challenges, and be willing to develop new processes and approaches. Persistently pursue solutions until they deliver tangible value to the business.
+Perform other tasks as directly assigned by the line manager to ensure the timely achievement of the company's objectives.
+2. Location: 13th Floor, Detech Tower 2, 107 Nguyen Phong Sac Street, Cau Giay District, Ha Noi City
+3. Requirements:
+Bachelor's degree in Data Analytics, Economics, Supply Chain Management, or a related field.
+Proficient in all four English skills: listening, speaking, reading, and writing.
+Strong understanding of KPI development and performance monitoring methodologies.
+A plus: Knowledge of the F&B industry, Supply Chain, and Data Management.
+Proficient in SQL, Python, and at least one BI tool (Power BI, Tableau, etc.).
+Strong visual design sense in creating report layouts and selecting appropriate colors and charts to enhance the viewer experience.
+Proficient in using Excel to handle large datasets and in creating presentations with PowerPoint.
+Strong research and information-structuring skills, with the ability to leverage AI and automation tools to optimize workflows.
+Strong logical and critical thinking skills with a solution-oriented mindset.
+Persuasive communication skills with the ability to build relationships and collaborate effectively across functions.
+Strong Data Storytelling skills, with the ability to connect individual metrics into a comprehensive picture and present in-depth insights in a clear and compelling manner.
+Ability to work independently and collaboratively within a team, demonstrating a strong sense of ownership and accountability in following tasks through to completion.
+Growth Mindset: Eager to learn, adaptable, and willing to embrace change.
+Data Curiosity: Not afraid to ask questions and persistent in digging deeper into the numbers to identify root causes rather than just looking at surface-level results.
+4. Benefits:
+Competitive Salary.
+100% salary during probation.
+Annual salary review once a year in December.
+Provide Laptop and necessary working equipment.
+Participation in compulsory insurance schemes (SI - HI - UI) after becoming an official employee.
+Periodic health check-ups.
+Employee engagement activities (sports, tea breaks, etc.).
+Birthday voucher for employees.
+Candidate Referral Bonus Program for Collaborators.
+Welfare benefits for employees' well-being and health provided by the -Trade Union.
+Working hours: 9:00 AM - 6:00 PM, 5 days/week.
+Annual leave: 12 days/year, plus 01 additional day for every 5 years of service.
+Comfortable, young, dynamic working environment that supports individual growth.
+5. How to apply:
+Send your CV to this email: recruitment@kame
+Thông tin chung
+- Thu nhập: 10.000.000 - 12.000.000
+Nơi làm việc
+- Tầng 13, Tòa Detech Tower 2, 107 Nguyễn Phong Sắc, phường Cầu Giấy,
+- Hà Nội

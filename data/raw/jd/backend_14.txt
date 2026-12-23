@@ -1,0 +1,42 @@
+position: backend
+title: Java Backend Developer (SAP Integeration)
+company: Amaris Consulting
+source: vn.joboko.com
+url: https://vn.joboko.com/viec-lam-java-backend-developer-sap-integeration-xvi6851126
+accessed: 2026-12-16
+language: en
+---
+Join our team and work on a client project involving Java backend development, SAP integration and business workflow services.
+You will contribute to the design and development of backend solutions connected to SAP systems. The role combines Java and Spring development with SAP Commerce, SAP S/4HANA integration and, depending on the project scope, SAP BTP and SAP CAP services.
+ABOUT THE JOB
+Develop and maintain backend services using Java and Spring Boot.
+Build business logic for SAP-related processes, including purchase requisition and purchase order flows.
+Integrate backend services with SAP S/4HANA using REST, OData, RFC, BAPIs or standard SAP APIs.
+Develop and maintain SAP Commerce or SAP BTP-based services, depending on project requirements.
+Design and expose APIs for business applications, including OData services where required.
+Implement approval workflows, business rules and status synchronisation between SAP systems and external services.
+Contribute to integrations with SAP Build Process Automation or other SAP workflow components.
+Investigate production incidents, analyse technical issues and implement reliable fixes in collaboration with client and delivery teams.
+ABOUT YOU
+Bachelor's Degree in Software Engineer, IT, or a related field.
+From 1 year of professional experience in Java backend development.
+Experience with Spring Framework, Spring Boot and REST API development.
+Experience with SAP integration, SAP Commerce, SAP BTP or SAP S/4HANA.
+Knowledge of OData, SAP APIs, RFC, BAPIs or event-driven integration.
+Experience working with business processes, workflow services or approval rules.
+Knowledge of SAP CAP Java, CDS and OData V4 is a strong plus.
+Knowledge of SAP HANA Cloud, Cloud Foundry, MTA, XSUAA or IAS is a plus.
+Experience with production support, debugging and root-cause analysis.
+Ability to work with technical and functional stakeholders in an international client environment.
+Good command of English, both written and spoken.
+WHY AMARIS?
+Competitive salary and 13th-month salary
+14+ annual leaves per year
+Premium healthcare insurance, starting from your probation period
+Project reviews and yearly performance appraisals
+Annual company trip
+Teambuilding activities: Team lunch/dinner, events, and celebrations, sports clubs (football, basketball, badminton, pickleball)
+International team environment
+Tailor-made career path
+Technical workshops and training courses
+Mobility: Opportunities to be on-site abroad in our offices in over 60+ countries

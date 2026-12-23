@@ -1,0 +1,55 @@
+position: backend
+title: Nhân Viên Lập Trình Java Tại Cầu Giấy Hà Nội
+company: TRUNG TÂM KINH DOANH THIẾT BỊ SỐ - CHI NHÁNH CÔNG TY TNHH MỘT THÀNH VIÊN TỔNG CÔNG TY THƯƠNG MẠI VÀ XUẤT NHẬP KHẨU VIETTEL
+source: TopCV
+url: https://www.topcv.vn/viec-lam/nhan-vien-lap-trinh-java-tai-cau-giay-ha-noi/1258240.html
+accessed: 2026-12-16
+language: vi
+---
+Mô tả công việc
+- Tham gia thiết kế, phát triển và bảo trì hệ thống web theo kiến trúc microservices như hệ thống ERP, BOC, HRM phục vụ quản lý và điều hành doanh nghiệp.
+- Phát triển frontend bằng Angular, tối ưu trải nghiệm người dùng (UI/UX).
+- Phát triển backend bằng Spring Boot, tích hợp với Oracle và các dịch vụ nội bộ.
+- Triển khai hệ thống sử dụng Docker
+- Tích hợp MongoDB, Redis và xử lý log tập trung với ELK Stack (Elasticsearch, Logstash, Kibana).
+- Làm việc với các dịch vụ Google như Firebase, Google APIs, GenAI,…
+- Phối hợp chặt chẽ với team QA, BA, DevOps trong quy trình Agile/Scrum.
+Yêu cầu ứng viên
+Frontend:
+- Thành thạo Angular, Spring Boot.
+- Hiểu rõ về các mô hình component, service, lifecycle, route, form, state.
+Backend:
+- Thành thạo Java, Spring Boot, RESTful API, Spring Security, Spring Data.
+- Hiểu kiến trúc Microservices, Event-driven design.
+Database:
+- Thành thạo Oracle, viết stored procedure, view, partition, tuning query.
+- Kinh nghiệm sử dụng MongoDB (NoSQL), Redis caching.
+DevOps / Hạ tầng:
+- Kinh nghiệm sử dụng Docker, Docker Compose, Docker Swarm, GitLab.
+- Hiểu biết về ELK Stack để logging, alerting và tracing.
+- Quản lý cấu hình bằng environment variables, file secrets, cloud-config.
+Ưu tiên có thêm:
+- Kinh nghiệm với các hệ thống lớn, high-availability, nhiều node.
+- Biết sử dụng Docker Swarm. Kubernetes, Helm là một điểm cộng.
+- Có tư duy hệ thống, khả năng phân tích và giải quyết vấn đề tốt.
+- Đã từng tham gia dự án với mô hình Agile/Scrum.
+- Khuyến khích nghiên cứu và ứng dụng AI vào quy trình làm việc và sản phẩm.
+Yêu cầu học vấn: Tốt nghiệp đại học chuyên ngành CNTT, Khoa học máy tính, hoặc ngành liên quan.
+Kỹ năng cần có
+Kiểm Thử Phần Mềm (unit Testing, Integration Testing), Sql Và Cơ Sở Dữ Liệu Quan Hệ (mysql, Postgresql, Oracle), Java Core (oop, Collections, Exception Handling), Git Và Quản Lý Phiên Bản, Kiến Trúc Phần Mềm (design Patterns)
+Quyền lợi ứng viên
+- Lương, thưởng cạnh tranh, lên đến 1000$/ tháng (tùy theo năng lực ứng viên)
+- Thời gian làm việc từ thứ Hai đến thứ Sáu (Nghỉ thứ Bảy, CN)
+- Nghỉ lễ, nghỉ phép và 03 ngày nghỉ dưỡng hàng năm
+- Môi trường làm việc năng động, tự chủ cao, bảo hiểm, lương tháng thứ 13,14,..., du lịch hàng năm, các hoạt động tập thể gắn kết khác,...
+- Có cơ hội tham gia các khóa đào tạo chuyên sâu về nghiệp vụ
+Quyền lợi bổ sung
+Phúc lợi
+Bảo hiểm xã hội, Bảo hiểm sức khỏe, Khám sức khỏe định kỳ, Thưởng tháng 13, Du lịch hàng năm
+Hỗ trợ
+Được cấp Máy tính
+Địa điểm và thời gian
+Địa điểm làm việc
+Hà Nội: Phường Cầu Giấy (Phường Cầu Giấy thuộc quận Cầu Giấy cũ) - Phạm vi làm việc trên toàn khu vực trên.
+Thời gian làm việc
+Thứ 2 - Thứ 6 (từ 08:00 đến 17:30)

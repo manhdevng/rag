@@ -1,0 +1,60 @@
+position: data_analyst
+title: Data Analyst - Tiếng Anh Tốt
+company: Công ty Cổ phần Data Impact
+source: vn.joboko.com
+url: https://vn.joboko.com/viec-lam-data-analyst-tieng-anh-tot-xvi6886665
+accessed: 2026-12-16
+language: vi
+---
+Mô tả công việc
+Về Data Impact: Data Impact là công ty công nghệ chuyên sâu về dữ liệu và trí tuệ nhân tạo (AI). Công ty có vốn đầu tư từ Tập đoàn Headwaters (Nhật Bản) - doanh nghiệp niêm yết trên sàn chứng khoán Nhật Bản và là đối tác triển khai giải pháp CNTT cho các tập đoàn lớn như Microsoft, Sony, Nvidia.
+Data Impact cung cấp các giải pháp toàn diện, end-to-end từ xây dựng hạ tầng dữ liệu, phân tích, đến triển khai ứng dụng thực tiễn. Các dịch vụ cốt lõi bao gồm Data Platform, Machine Learning, Computer Vision, Generative AI.
+Điểm mạnh nổi bật của Data Impact là tham gia xuyên suốt tất cả các giai đoạn trong quá trình triển khai dự án: đề xuất giải pháp, phân tích yêu cầu, thiết kế kiến trúc, phát triển và triển khai hệ thống, từ đó giúp khách hàng nâng cao hiệu quả vận hành và ra quyết định chính xác hơn.
+Bạn sẽ làm gì:
+- Thu thập, tổng hợp và làm sạch dữ liệu từ nhiều nguồn khác nhau để phục vụ phân tích.
+- Áp dụng tư duy business-first: lấy nghiệp vụ làm trọng tâm để thấu hiểu mục tiêu và bài toán kinh doanh trước khi phân tích dữ liệu.
+- Xây dựng, duy trì và tối ưu dashboard, report, và các tài liệu theo dõi KPI.
+- Viết truy vấn SQL để khai thác dữ liệu từ database và phục vụ báo cáo phân tích.
+- Diễn giải kết quả phân tích thành insight rõ ràng, có tính ứng dụng cho business.
+- Phối hợp với khách hàng, PM, BA, DE và các team liên quan để làm rõ và thống nhất yêu cầu của người dùng, sau đó thể hiện yêu cầu của khách hàng lên các giao diện một cách trực quan, tối ưu và linh hoạt.
+- Kiểm tra chất lượng dữ liệu đầu vào, phát hiện sai lệch và đề xuất cách cải thiện chất lượng dữ liệu.
+- Ứng dụng AI vào công việc để tối ưu hiệu suất làm việc, tự động hóa quy trình và nâng cao chất lượng xử lý các tác vụ từ cơ bản đến chuyên sâu.
+- Đề xuất các ý tưởng tự động hóa báo cáo hoặc tối ưu quy trình phân tích khi phù hợp.
+Yêu cầu
+Yêu cầu bắt buộc:
+- Tốt nghiệp đại học trở lên các ngành liên quan như Kinh tế, Toán, Thống kê, CNTT, Hệ thống thông tin hoặc tương đương.
+- Tối thiểu 2 năm kinh nghiệm ở vị trí Data Analyst, Business Analyst hoặc vai trò tương đương.
+- Thành thạo SQL; có khả năng viết truy vấn phục vụ phân tích và kiểm tra dữ liệu.
+- Có kinh nghiệm sử dụng ít nhất một công cụ BI như Power BI, Tableau,...
+- Khả năng đọc hiểu dữ liệu, tư duy logic tốt và chú ý đến chi tiết.
+- Kỹ năng giao tiếp tốt, có thể chuyển đổi yêu cầu business thành phân tích rõ ràng.
+- Tiếng Anh tương đương 6.5 IELTS trở lên hoặc tương đương. Tự tin giao tiếp.
+Ưu tiên:
+- Đặc biệt ưu tiên ứng viên có kinh nghiệm phân tích business cụ thể trong lĩnh vực sản xuất, logistics và muốn làm FDE (Forward Deployed Engineer).
+- Có kinh nghiệm với Python trong phân tích dữ liệu hoặc tự động hóa báo cáo.
+- Kinh nghiệm làm việc trong môi trường Agile/Scrum với khách hàng nước ngoài.
+Quyền lợi
+Chế độ làm việc:
+- Làm việc trong môi trường năng động cùng đội ngũ kỹ sư tài năng, giàu nhiệt huyết.
+- Thời gian làm việc linh hoạt (Thứ 2 - Thứ 6, flexible check-in).
+- Hybrid working: Có thể làm việc remote 1 ngày/tuần.
+- Nghỉ phép đặc biệt dành cho nữ: 1 ngày/tháng.
+Quyền lợi:
+- Mức lương cạnh tranh, review lương & thăng chức 2 lần/năm.
+- Tổng thu nhập lên đến 13 tháng lương/năm.
+- Đầy đủ BHXH, BHYT, BHTN theo quy định.
+- Khám sức khỏe định kỳ hàng năm tại các bệnh viện uy tín.
+- Cơ hội onsite tại Nhật Bản.
+- Team building, company trip, party, thể thao thường xuyên.
+Phát triển năng lực cá nhân:
+- Văn hóa học tập mạnh mẽ, khuyến khích phát triển cá nhân.
+- Hỗ trợ chi phí học tập trên Udemy, Coursera.
+- Đào tạo nội bộ về chuyên môn, ngoại ngữ và kỹ năng mềm.
+- Thưởng nóng & hỗ trợ lệ phí khi đạt chứng chỉ IT.
+- Lộ trình phát triển rõ ràng, có mentor đồng hành.
+- Tham gia các dự án đa dạng với khách hàng lớn từ Nhật Bản.
+- Cơ hội thăng tiến & tăng thu nhập cho nhân sự gắn bó lâu dài.
+Thông tin chung
+- Thu nhập: Thỏa thuận
+Nơi làm việc
+- Tầng 3, Tòa nhà New Skyline, Khu đô thị Văn Quán, Hà Đông, Hà Nội

@@ -1,0 +1,39 @@
+position: backend
+title: NHÂN VIÊN BACK-END DEVELOPER
+company: CÔNG TY CỔ PHẦN PHÁT TRIỂN KỸ THUẬT Ý TƯỞNG
+source: vn.joboko.com
+url: https://vn.joboko.com/viec-lam-nhan-vien-back-end-developer-itsc-xvi5969602
+accessed: 2026-12-16
+language: vi
+---
+Mô tả công việc
+- Phát triển và duy trì các ứng dụng web sử dụng Laravel, [protected info]
+- Thiết kế và triển khai cơ sở dữ liệu MySQL.
+- Phát triển các tính năng mới và cải thiện hiệu suất của ứng dụng.
+- Tương tác với các bộ phận khác trong công ty để hiểu và triển khai yêu cầu sản phẩm.
+- Thực hiện kiểm thử và sửa lỗi trên ứng dụng web.
+- Tham gia các dự án web, app khác về điều khiển tự động hóa, nhà máy nếu có thêm các kiến thức phù hợp.
+- Yêu cầu chi tiết sẽ trao đổi khi phỏng vấn.
+Yêu cầu
+- Ít nhất 1 năm kinh nghiệm trong mảng Back-end.
+- Chuyên ngành công nghệ loại khá trở lên (công nghệ thông tin, tự động hóa,...)
+- Hiểu biết về HTML, CSS, JavaScript, PHP.
+- Có kinh nghiệm làm việc với Laravel, [protected info] và MySQL.
+- Có khả năng về phát triển Desktop App sử dụng .NET Framework là một lợi thế.
+- Có hiểu biết về lập trình tự động hoá là một lợi thế.
+- Có kỹ năng tự học và nghiên cứu, kỹ năng giải quyết vấn đề, tư duy sáng tạo và tư duy phản biện
+- Kỹ năng đọc, hiểu bằng Tiếng Anh tốt. Có Toeic > 650 hay IELTS là một lợi thế.
+- Khả năng làm việc độc lập và làm việc trong nhóm.
+Quyền lợi
+Phúc lợi
+- Lương thỏa thuận theo năng lực thực tế của ứng cử viên.
+- Thu nhập theo năng lực và hiệu quả, thành tích (3P).
+- Bảo hiểm xã hội, bảo hiểm y tế theo quy định.
+- Bảo hiểm nhân thọ cho cấp quản lý và nhân viên theo quy định của Công ty.
+- Chính sách ưu đãi, được ghi nhận, đánh giá công bằng.
+- Khám sức khỏe, du lịch hàng năm.
+Thông tin chung
+- Thu nhập: Thương lượng
+Nơi làm việc
+- Quận Hải Châu,
+- Đà Nẵng

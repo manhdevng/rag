@@ -1,0 +1,58 @@
+position: backend
+title: Golang Developer
+company: CÔNG TY CỔ PHẦN AHT TECH
+source: TopCV
+url: https://www.topcv.vn/viec-lam/golang-developer/2373605.html
+accessed: 2026-12-16
+language: vi
+---
+Golang Developer
+Thoả thuận
+Xem mức lương thị trường cho vị trí này
+Địa điểm
+Hà Nội
+Kinh nghiệm
+2 năm
+Hạn ứng tuyển
+06/01/2027
+Tổng quan
+Yêu cầu:
+2 năm kinh nghiệm chuyên môn
+Đại Học trở lên
+Chuyên môn:
+Backend Developer
+Mô tả công việc
+Tham gia phát triển và tối ưu các hệ thống, dịch vụ backend sử dụng Golang.
+Xây dựng, triển khai và bảo trì microservices với yêu cầu hiệu năng và độ tin cậy cao.
+Tích hợp API, cơ sở dữ liệu và các dịch vụ nội bộ/ngoài.
+Phối hợp với các bên liên quan để đảm bảo chất lượng và tiến độ dự án.
+Yêu cầu ứng viên
+Tối thiểu 2–3 năm kinh nghiệm với Golang.
+Có hiểu biết về kiến trúc microservices, RESTful API, gRPC.
+Kinh nghiệm làm việc với cơ sở dữ liệu (MySQL, PostgreSQL, MongoDB).
+Thành thạo Git, quen thuộc quy trình Agile/Scrum.
+Ưu tiên ứng viên có kiến thức về Docker/Kubernetes, message queue (Kafka, RabbitMQ).
+Kỹ năng cần có
+Golang
+Quyền lợi ứng viên
+Bạn sẽ được
+Mức lương cạnh tranh theo năng lực
+Review performance theo lộ trình công ty 2 lần/năm
+Được tư vấn, định hướng về career-path rõ ràng
+Tham gia các chương trình đào tạo nội bộ nâng cao năng lực tại công ty
+Môi trường làm việc cởi mở, trẻ trung, thân thiện, nhiều cơ hội thăng tiến trong công việc, cùng học hỏi với đồng nghiệp trẻ trung, tài năng
+Cùng với chế độ
+Hưởng đầy đủ các chế độ BHXH, BHYT, BHTN cho CBNV theo quy định của Pháp luật
+Khám sức khỏe định kỳ 1 lần/năm tại các bệnh viện quốc tế
+12 ngày nghỉ phép nguyên lương/năm và 1 ngày nghỉ phép sinh nhật
+Tham gia nhiều hoạt động được tổ chức trong năm: New Year/Year End Party, Company trip, Sinh nhật công ty, Happy hour,…
+Tham gia nhiều hoạt động thiện nguyện, hoạt động tập thể sáng tạo, các giải phong trào nội bộ (Giải games, giải chạy, đá bóng, cầu lông,…)
+Có cơ hội training nội bộ nâng cao kỹ năng chuyên môn, kỹ năng mềm và ngoại ngữ (Anh/Nhật/…)
+Có cơ hội học và thi các chứng chỉ chuyên môn do công ty tài trợ
+Địa điểm và thời gian
+Địa điểm làm việc
+Hà Nội: Phường Cầu Giấy (Phường Cầu Giấy thuộc quận Cầu Giấy cũ) - Phạm vi làm việc trên toàn khu vực trên.
+Thời gian làm việc
+Thứ 2 - Thứ 6 (từ 08:00 đến 17:30)
+Checkin linh hoạt từ 8h00 - 8h30
+Nghỉ trưa 1,5 tiếng từ 12h00 - 13h30

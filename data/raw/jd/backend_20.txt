@@ -1,0 +1,54 @@
+position: backend
+title: Python Developer
+company: CÔNG TY CỔ PHẦN GIẢI PHÁP KINH DOANH NỀN TẢNG - BASE
+source: vn.joboko.com
+url: https://vn.joboko.com/viec-lam-python-developer-xvi6809811
+accessed: 2026-12-16
+language: vi
+---
+Mô tả công việc
+Tham gia phân tích, thiết kế, phát triển các sản phẩm, dịch vụ của công ty.
+Thực hiện Peer Review, Unit Testing, Integration Test, tối ưu đảm bảo chất lượng Code.
+Tìm hiểu, nghiên cứu, áp dụng công nghệ mới, đề xuất các phương án cải tiến sản phẩm.
+Công việc chi tiết sẽ được trao đổi qua buổi phỏng vấn.
+Thực hiện các công việc khác theo yêu cầu của TBP
+Phúc lợi: chế độ lương hấp dẫn,chế độ phúc lợi khác theo Luật lao động và chính sách của công ty.
+Được tham gia đầy đủ BHXH theo quy định nhà nước và gói bảo hiểm sức khỏe cho nhân viên.
+Cấp Laptop làm việc.
+Cơm trưa tại văn phòng.
+Du lịch hàng năm, các hoạt động nội bộ mỗi tháng.
+Trên 1 năm kinh nghiệm ở vị trí Backend với ngôn ngữ Python sử dụng thành thạo Framework DJango (biết sử dụng Framework FastAPI là một lợi thế).
+Hiểu biết về các hệ thống cơ sở dữ liệu NoSQL cụ thể là MongoDB (Có kiến thức về Elasticsearch là một lợi thế).
+Có kinh nghiệm làm việc với Websocket, xử lý Stream File Audio, video, xử lý File: nén, cắt, mã hóa, lưu trữ.
+Có hiểu biết về các hệ thống Chat Bot, Voice Bot của Google là một lợi thế.
+Hiểu rõ về các công cụ quản lý source code như Git, SVN.
+Có khả năng làm việc độc lập và làm việc nhóm, kỹ năng giao tiếp tốt.
+Có kỹ năng giải quyết vấn đề và tư duy logic tốt.
+Có khả năng tổ chức công việc và quản lý thời gian hiệu quả.
+Yêu cầu
+Trên 1 năm kinh nghiệm ở vị trí Backend với ngôn ngữ Python sử dụng thành thạo Framework DJango (biết sử dụng Framework FastAPI là một lợi thế).
+Hiểu biết về các hệ thống cơ sở dữ liệu NoSQL cụ thể là MongoDB (Có kiến thức về Elasticsearch là một lợi thế).
+Có kinh nghiệm làm việc với Websocket, xử lý Stream File Audio, video, xử lý File: nén, cắt, mã hóa, lưu trữ.
+Có hiểu biết về các hệ thống Chat Bot, Voice Bot của Google là một lợi thế.
+Hiểu rõ về các công cụ quản lý source code như Git, SVN.
+Có khả năng làm việc độc lập và làm việc nhóm, kỹ năng giao tiếp tốt.
+Có kỹ năng giải quyết vấn đề và tư duy logic tốt.
+Có khả năng tổ chức công việc và quản lý thời gian hiệu quả.
+Quyền lợi
+Phúc lợi: chế độ lương hấp dẫn,chế độ phúc lợi khác theo Luật lao động và chính sách của công ty.
+Được tham gia đầy đủ BHXH theo quy định nhà nước và gói bảo hiểm sức khỏe cho nhân viên.
+Cấp Laptop làm việc.
+Cơm trưa tại văn phòng.
+Du lịch hàng năm, các hoạt động nội bộ mỗi tháng.
+Trên 1 năm kinh nghiệm ở vị trí Backend với ngôn ngữ Python sử dụng thành thạo Framework DJango (biết sử dụng Framework FastAPI là một lợi thế).
+Hiểu biết về các hệ thống cơ sở dữ liệu NoSQL cụ thể là MongoDB (Có kiến thức về Elasticsearch là một lợi thế).
+Có kinh nghiệm làm việc với Websocket, xử lý Stream File Audio, video, xử lý File: nén, cắt, mã hóa, lưu trữ.
+Có hiểu biết về các hệ thống Chat Bot, Voice Bot của Google là một lợi thế.
+Hiểu rõ về các công cụ quản lý source code như Git, SVN.
+Có khả năng làm việc độc lập và làm việc nhóm, kỹ năng giao tiếp tốt.
+Có kỹ năng giải quyết vấn đề và tư duy logic tốt.
+Có khả năng tổ chức công việc và quản lý thời gian hiệu quả.
+Thông tin chung
+- Thu nhập: 12 - 19 triệu
+Nơi làm việc
+- Quận 10
