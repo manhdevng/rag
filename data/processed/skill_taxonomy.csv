@@ -1,6 +1,6 @@
 canonical,aliases,position,category,prerequisites,source_url
-A/B test / tối ưu chuyển đổi,execute conversion testing;A/B test;tối ưu chuyển đổi,digital_mkt,ky_thuat,,https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/a9dc215e-4e26-4ac0-b1e8-a721a88af813&language=en
-Adobe Photoshop,,digital_mkt,cong_cu,,https://www.onetonline.org/link/details/13-1161.01
+A/B test / tối ưu chuyển đổi,execute conversion testing;A/B test;tối ưu chuyển đổi;A/B testing;tối ưu tỷ lệ chuyển đổi;CRO,digital_mkt,ky_thuat,,https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/a9dc215e-4e26-4ac0-b1e8-a721a88af813&language=en
+Adobe Photoshop,Photoshop,digital_mkt,cong_cu,,https://www.onetonline.org/link/details/13-1161.01
 Agile / Scrum,Agile;Scrum,backend,kien_thuc,,https://scrumguides.org/
 ASP.NET Core / .NET,.NET Core;ASP.NET;.NET Framework;dotnet;ASP.NET Core;.NET,backend,framework,C#,https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/56a7f561-1d55-43c9-9cd7-36a0a9bc6c50&language=en
 Authentication,,backend,kien_thuc,,https://roadmap.sh/backend
@@ -10,12 +10,16 @@ Báo cáo kết quả phân tích,report analysis results,data_analyst,ky_thuat,
 C#,C Sharp;CSharp,backend,ngon_ngu_lap_trinh,,https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/4c016b68-4116-468c-9dc6-42710c239e4a&language=en;https://roadmap.sh/backend
 Caching,,backend,kien_thuc,,https://roadmap.sh/backend
 Canva,,digital_mkt,cong_cu,,https://www.canva.com/help/
+CapCut,,digital_mkt,cong_cu,,https://www.capcut.com/
 Celery,,backend,cong_cu,,https://docs.celeryq.dev/
+Chạy quảng cáo trực tuyến,chạy quảng cáo;chạy ads;quảng cáo trực tuyến;quảng cáo trả phí;paid ads;paid media;digital ads,digital_mkt,ky_thuat,,https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/ae6af2c6-890d-40a7-9849-326a8c21df76&language=en
+"Chỉ số quảng cáo (CTR, CPC, ROAS)",CTR;CPC;CPM;CPA;CPL;CVR;ROAS;chỉ số quảng cáo;conversion rate,digital_mkt,kien_thuc,,https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/6457122e-5eed-4817-9f67-c3edb607fef6&language=en
 CI/CD,CICD;CI / CD,backend,kien_thuc,,https://roadmap.sh/backend
 Code review,Code Reviews,backend,kien_thuc,,https://roadmap.sh/backend
-Content marketing,,digital_mkt,kien_thuc,,https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/b0560439-14eb-41d1-aa53-1938efc24123&language=en
-Copywriting,viết content;copywriter,digital_mkt,ky_thuat,,https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/ce592b28-4467-4908-b2e6-64bbe18da631&language=en
+Content marketing,sáng tạo nội dung;sản xuất nội dung;content creation,digital_mkt,kien_thuc,,https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/b0560439-14eb-41d1-aa53-1938efc24123&language=en
+Copywriting,viết content;copywriter;viết nội dung;viết nội dung quảng cáo;viết quảng cáo;viết bài,digital_mkt,ky_thuat,,https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/ce592b28-4467-4908-b2e6-64bbe18da631&language=en
 CSS,,backend,kien_thuc,,https://roadmap.sh/backend
+Công cụ AI cho marketing,ChatGPT;AI viết content;AI hỗ trợ viết content,digital_mkt,ky_thuat,,https://chatgpt.com/
 Cơ sở dữ liệu quan hệ,Relational Databases,backend,kien_thuc,,https://roadmap.sh/backend
 Database index,indexing;chỉ mục;Database Indexes,backend,kien_thuc,,https://roadmap.sh/backend
 Database migration,Migrations,backend,kien_thuc,,https://roadmap.sh/backend
@@ -24,12 +28,12 @@ Debugging,debug,backend,ky_thuat,,https://ec.europa.eu/esco/api/resource/skill?u
 Design patterns,software design patterns,backend,ky_thuat,,https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/2b7a79e5-84d8-4880-be66-3d9bb05bea17&language=en
 Django,,backend,framework,,https://docs.djangoproject.com/
 Docker,,backend,kien_thuc,,https://roadmap.sh/backend
-Dựng video,perform video editing,digital_mkt,ky_thuat,,https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/5ce80f97-b385-4a41-9339-a6593d0709c1&language=en
+Dựng video,perform video editing;edit video;chỉnh sửa video;video editing;quay dựng video,digital_mkt,ky_thuat,,https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/5ce80f97-b385-4a41-9339-a6593d0709c1&language=en
 Elasticsearch,,backend,cong_cu,,https://roadmap.sh/backend
 Email marketing,,digital_mkt,ky_thuat,,https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/36931cb7-ca3f-4be1-8428-f38eefc8e1ed&language=en
 Event-driven architecture,event-driven;kiến trúc hướng sự kiện,backend,kien_thuc,,https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/event-driven
 Excel,Microsoft Excel;MS Excel,data_analyst;digital_mkt,cong_cu,,https://www.onetonline.org/link/details/15-2051.01;https://roadmap.sh/data-analyst;https://www.onetonline.org/link/details/13-1161.01
-Facebook Ads / Meta Ads,Facebook Ads;Meta Ads;quảng cáo Facebook;chạy quảng cáo Facebook;Facebook,digital_mkt,cong_cu,,https://www.onetonline.org/link/details/13-1161.01
+Facebook Ads / Meta Ads,Facebook Ads;Meta Ads;quảng cáo Facebook;chạy quảng cáo Facebook;Facebook;Facebook Business Manager;Meta Business Suite,digital_mkt,cong_cu,,https://www.onetonline.org/link/details/13-1161.01
 FastAPI,,backend,framework,,https://fastapi.tiangolo.com/
 Flask,,backend,framework,,https://flask.palletsprojects.com/
 Giao tiếp,kỹ năng giao tiếp;communication;communication skills,backend;data_analyst;digital_mkt,ky_nang_mem,,https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/15d76317-c71a-4fa2-aadc-2ecc34e627b7&language=en
@@ -56,6 +60,7 @@ Looker Studio,Looker;Google Looker Analytics,data_analyst;digital_mkt,cong_cu,,h
 Làm sạch dữ liệu,data cleansing;Data cleaning,data_analyst,ky_thuat,,https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/50b100ea-74fd-4706-99db-3e4ca55e51b8&language=en
 Làm việc nhóm,teamwork;kỹ năng làm việc nhóm;team work;work in teams,backend;data_analyst;digital_mkt,ky_nang_mem,,https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/60c78287-22eb-4103-9c8c-28deaa460da0&language=en
 Lập kế hoạch digital marketing,plan digital marketing,digital_mkt,ky_thuat,,https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/736ef286-fbd3-4e5c-a4b4-d1e2008c9898&language=en
+Lập kế hoạch nội dung,kế hoạch nội dung;content plan;content pillars;content calendar;lịch đăng bài,digital_mkt,ky_thuat,,https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/ac516e9b-8bfa-4b72-8e3e-340b0a3a51d5&language=en
 Lập trình với công cụ AI,AI tools;công cụ AI;AI Assisted Coding,backend,ky_thuat,,https://roadmap.sh/backend
 Machine Learning,,data_analyst,kien_thuc,,https://roadmap.sh/data-analyst
 Matplotlib,,data_analyst,framework,,https://roadmap.sh/data-analyst
@@ -63,6 +68,7 @@ Microservices,Microservice,backend,kien_thuc,,https://roadmap.sh/backend
 MongoDB,,backend,kien_thuc,,https://roadmap.sh/backend
 MySQL,,backend,cong_cu,,https://roadmap.sh/backend
 Mô hình hóa dữ liệu,create data models,data_analyst,ky_thuat,,https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/fbafa41f-cd05-4109-a649-8b44d306d779&language=en
+Nghiên cứu khách hàng,customer insight;insight khách hàng;phân tích khách hàng;chân dung khách hàng,digital_mkt,ky_thuat,,https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/05fc6f8d-639c-4329-a6de-dfdd800ed091&language=en
 Nghiên cứu thị trường,Market research,digital_mkt,ky_thuat,,https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/fe39d4db-4cb5-4299-bb9f-896c8fd6ab13&language=en
 Nginx,,backend,kien_thuc,,https://roadmap.sh/backend
 Node.js,NodeJS;Node JS,backend,framework,JavaScript,https://nodejs.org/en/about
@@ -75,25 +81,28 @@ Oracle Database,Oracle;Oracle DB,backend,cong_cu,Cơ sở dữ liệu quan hệ,
 ORM,ORMs,backend,kien_thuc,,https://roadmap.sh/backend
 Pandas,,data_analyst,framework,,https://roadmap.sh/data-analyst
 PHP,,backend,ngon_ngu_lap_trinh,,https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/4350c38d-0fe9-4ca7-bab9-40ed7f72b04f&language=en;https://roadmap.sh/backend
-Phân tích dữ liệu marketing,perform online data analysis,digital_mkt,ky_thuat,,https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/062320e5-79d1-45e8-8b7e-5deeb53279a2&language=en
+Phân tích dữ liệu marketing,perform online data analysis;phân tích số liệu;phân tích hiệu quả quảng cáo;đánh giá hiệu quả quảng cáo,digital_mkt,ky_thuat,,https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/062320e5-79d1-45e8-8b7e-5deeb53279a2&language=en
 Phân tích mô tả,Descriptive Analysis,data_analyst,kien_thuc,,https://roadmap.sh/data-analyst
 Phân tích tương quan,Correlation Analysis,data_analyst,kien_thuc,Thống kê,https://roadmap.sh/data-analyst
+Phân tích đối thủ,nghiên cứu đối thủ;phân tích đối thủ cạnh tranh;competitor analysis,digital_mkt,ky_thuat,,https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/a572fd00-6735-428b-9fb1-fd2bf6262b21&language=en
 Pivot table,Pivot Tables,data_analyst,kien_thuc,,https://roadmap.sh/data-analyst
 PostgreSQL,Postgres;psql,backend;data_analyst,cong_cu,Cơ sở dữ liệu quan hệ,https://www.onetonline.org/link/details/15-1252.00;https://roadmap.sh/backend;https://www.onetonline.org/link/details/15-2051.01
 Power BI,Microsoft Power BI;PowerBI,data_analyst,cong_cu,,https://www.onetonline.org/link/details/15-2051.01;https://roadmap.sh/data-analyst
 PowerPoint,Microsoft PowerPoint,data_analyst,cong_cu,,https://www.onetonline.org/link/details/15-2051.01
 pytest,,backend,cong_cu,,https://docs.pytest.org/
 Python,Python 3;Python3,backend;data_analyst,ngon_ngu_lap_trinh,,https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/ccd0a1d9-afda-43d9-b901-96344886e14d&language=en;https://roadmap.sh/backend;https://roadmap.sh/data-analyst
-Quản lý ngân sách quảng cáo,manage budgets,digital_mkt,ky_thuat,,https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/21c5790c-0930-4d74-b3b0-84caf5af12ea&language=en
+Quản lý ngân sách quảng cáo,manage budgets;ngân sách quảng cáo;quản lý ngân sách,digital_mkt,ky_thuat,,https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/21c5790c-0930-4d74-b3b0-84caf5af12ea&language=en
 Quản lý thương hiệu,supervise brand management,digital_mkt,ky_thuat,,https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/ab5c3fac-238f-4006-a122-1114082a2f46&language=en
 Quản lý thời gian,time management,backend;data_analyst;digital_mkt,ky_nang_mem,,https://www.onetonline.org/find/descriptor/result/2.B.5.a
+Quản trị fanpage và cộng đồng,quản trị fanpage;fanpage;seeding;quản lý cộng đồng;community management,digital_mkt,ky_thuat,,https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/a800a15c-2d1b-4151-8bf3-b21d47f709a1&language=en
 R,,data_analyst,ngon_ngu_lap_trinh,,https://roadmap.sh/data-analyst
 RabbitMQ,,backend,kien_thuc,,https://roadmap.sh/backend
 Redis,,backend,cong_cu,,https://www.onetonline.org/link/details/15-1252.00;https://roadmap.sh/backend
 REST API,RESTful API;RESTful APIs;REST APIs;REST,backend,kien_thuc,,https://roadmap.sh/backend
 Seaborn,,data_analyst,framework,,https://roadmap.sh/data-analyst
-SEO,search engine optimisation;search engine optimization;tối ưu hóa công cụ tìm kiếm,digital_mkt,ky_thuat,,https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/a0bf9b9d-e53f-418c-a839-5d99eff718fe&language=en
-Social media marketing,SMM;marketing mạng xã hội,digital_mkt,ky_thuat,,https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/64e09849-a7db-4d6b-a932-66264420eb97&language=en
+SEO,search engine optimisation;search engine optimization;tối ưu hóa công cụ tìm kiếm;SEO website;viết bài chuẩn SEO,digital_mkt,ky_thuat,,https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/a0bf9b9d-e53f-418c-a839-5d99eff718fe&language=en
+Shopee Ads,quảng cáo Shopee,digital_mkt,cong_cu,,https://ads.shopee.vn/
+Social media marketing,SMM;marketing mạng xã hội;social media;mạng xã hội;marketing trên mạng xã hội,digital_mkt,ky_thuat,,https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/64e09849-a7db-4d6b-a932-66264420eb97&language=en
 Spark,PySpark;Apache Spark,data_analyst,framework,,https://www.onetonline.org/link/details/15-2051.01;https://roadmap.sh/data-analyst
 Spring Boot,SpringBoot;Java Spring Boot,backend,framework,Java,https://www.onetonline.org/link/details/15-1252.00
 Spring Framework,Spring;Spring Core;Spring-core,backend,framework,Java,https://www.onetonline.org/link/details/15-1252.00
@@ -111,8 +120,10 @@ Trực quan hóa dữ liệu,Data Visualisation,data_analyst,kien_thuc,,https://
 Tư duy phản biện,Critical Thinking,data_analyst,ky_nang_mem,,https://www.onetonline.org/link/details/15-2051.01
 Tối ưu truy vấn SQL,tối ưu truy vấn;tối ưu câu lệnh SQL;query optimization;SQL optimization,backend,ky_thuat,SQL,https://www.postgresql.org/docs/current/performance-tips.html
 Unit test,Unit Testing,backend,kien_thuc,,https://roadmap.sh/backend
+Viết kịch bản video,viết kịch bản;kịch bản video;video script,digital_mkt,ky_thuat,,https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/1e929fc8-bf0c-4222-925c-f31e1dfc74ad&language=en
 VLOOKUP / XLOOKUP,VLOOKUP / HLOOKUP;VLOOKUP;XLOOKUP,data_analyst,kien_thuc,,https://roadmap.sh/data-analyst
 Web Security,OWASP,backend,kien_thuc,,https://roadmap.sh/backend
 WebSockets,Websocket,backend,kien_thuc,,https://roadmap.sh/backend
 WordPress,,digital_mkt,cong_cu,,https://www.onetonline.org/link/details/13-1161.01
+Zalo Ads,quảng cáo Zalo,digital_mkt,cong_cu,,https://ads.zalo.me/
 Đánh giá chất lượng dữ liệu,data quality assessment,data_analyst,kien_thuc,,https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/cc7370dd-69fa-4c67-a96f-d4d135d38700&language=en

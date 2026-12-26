@@ -11,7 +11,9 @@ JD (data/raw/jd/):
 - position khớp tiền tố tên file; accessed là ngày YYYY-MM-DD hợp lệ; language là vi/en;
   url bắt đầu bằng http; không khóa nào để trống;
 - một công ty không quá MAX_JD_PER_COMPANY JD trong cùng vị trí;
-- email hoặc số điện thoại trong nội dung JD chỉ là cảnh báo (không in nguyên giá trị).
+- email hoặc số điện thoại trong nội dung JD chỉ là cảnh báo (không in nguyên giá trị);
+- hai JD gần như cùng nội dung (kể cả khác link, khác tên công ty) là lỗi: tin trùng giữa tập
+  đánh giá và tập phát triển làm số đo mất khách quan.
 
 CV persona (data/raw/cv_persona/):
 - tên file <vị trí>_<persona>.pdf, persona thuộc PERSONAS;
@@ -30,6 +32,7 @@ import re
 import sys
 from collections import defaultdict
 from dataclasses import dataclass, field
+from itertools import combinations
 from pathlib import Path
 
 if __package__ in (None, ""):
@@ -47,6 +50,11 @@ MAX_JD_PER_COMPANY = 2
 REQUIRED_KEYS = ("position", "title", "company", "source", "url", "accessed", "language")
 LANGUAGES = {"vi", "en"}
 HEADER_SEPARATOR = "---"
+
+# Hai JD chung từ ngần này cụm 5 từ (tính trên tin ngắn hơn) thì coi là trùng nội dung. Trên bộ JD
+# ngày 26/12/2026: các cặp trùng thật từ 0,74; hai tin khác nhau của cùng công ty cao nhất 0,55.
+DUPLICATE_OVERLAP = 0.6
+SHINGLE_WORDS = 5
 
 # Trang có ít hơn ngần này ký tự (không tính khoảng trắng) thì coi như ảnh scan.
 MIN_TEXT_CHARS_PER_PAGE = 50
@@ -119,6 +127,54 @@ def parse_jd_text(text: str) -> tuple[dict[str, str], str | None, list[str]]:
     return metadata, body, problems
 
 
+def _shingles(body: str) -> set[tuple[str, ...]]:
+    words = re.findall(r"\w+", body.casefold())
+    if not words:
+        return set()
+    return {tuple(words[i : i + SHINGLE_WORDS]) for i in range(max(1, len(words) - SHINGLE_WORDS + 1))}
+
+
+def content_overlap(first: str, second: str) -> float:
+    """Tỉ lệ cụm 5 từ của tin ngắn hơn cũng có trong tin kia (0–1).
+
+    Tính trên tin ngắn hơn để bắt được cả bản cắt ngắn; dùng cụm từ thay vì so cả chuỗi để không
+    phụ thuộc thứ tự câu và cách xuống dòng của từng trang tuyển dụng.
+    """
+    a, b = _shingles(first), _shingles(second)
+    return len(a & b) / min(len(a), len(b)) if a and b else 0.0
+
+
+def find_duplicate(body: str, *directories: Path) -> str:
+    """Tên file JD đầu tiên trong các thư mục có nội dung trùng với body; rỗng nếu không có."""
+    for directory in directories:
+        if not directory.is_dir():
+            continue
+        for path in sorted(directory.glob("*.txt")):
+            try:
+                _, other, _ = parse_jd_text(path.read_bytes().decode("utf-8-sig"))
+            except (OSError, UnicodeDecodeError):
+                continue
+            if other and content_overlap(body, other) >= DUPLICATE_OVERLAP:
+                return path.name
+    return ""
+
+
+def check_duplicates(paths: list[Path], report: Report) -> None:
+    """Báo lỗi từng cặp JD trùng nội dung, trong cùng vị trí hoặc khác vị trí."""
+    bodies: list[tuple[str, str]] = []
+    for path in paths:
+        try:
+            _, body, _ = parse_jd_text(path.read_bytes().decode("utf-8-sig"))
+        except (OSError, UnicodeDecodeError):
+            continue  # check_jd_file đã báo lỗi
+        if body and body.strip():
+            bodies.append((path.name, body))
+    for (first, first_body), (second, second_body) in combinations(bodies, 2):
+        overlap = content_overlap(first_body, second_body)
+        if overlap >= DUPLICATE_OVERLAP:
+            report.error(f"{first}, {second}", f"trùng nội dung ({overlap:.0%}), chỉ giữ một tin")
+
+
 def check_jd_file(path: Path, position: str, report: Report) -> str | None:
     """Kiểm tra một file JD đã đúng tên; trả về tên công ty (nếu đọc được) để đếm trùng."""
     where = path.name
@@ -187,6 +243,7 @@ def check_jd_dir(jd_dir: Path, report: Report | None = None) -> Report:
 
     # (vị trí, công ty đã chuẩn hóa) -> danh sách file
     companies: dict[tuple[str, str], list[str]] = defaultdict(list)
+    valid_paths: list[Path] = []
     for path in sorted(jd_dir.iterdir()):
         if _is_hidden(path):
             continue
@@ -205,6 +262,7 @@ def check_jd_dir(jd_dir: Path, report: Report | None = None) -> Report:
             report.error(path.name, f"số thứ tự phải từ 01 đến {JD_TARGET_PER_POSITION:02d}")
             continue
         report.jd_numbers[position].add(number)
+        valid_paths.append(path)
         company = check_jd_file(path, position, report)
         if company:
             companies[(position, _normalize_company(company))].append(path.name)
@@ -216,6 +274,7 @@ def check_jd_dir(jd_dir: Path, report: Report | None = None) -> Report:
                 f"cùng một công ty có {len(files)} JD ở vị trí {position} "
                 f"(tối đa {MAX_JD_PER_COMPANY})",
             )
+    check_duplicates(valid_paths, report)
     return report
 
 

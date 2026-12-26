@@ -79,8 +79,13 @@ def guess_source(url: str) -> str | None:
 
 
 def guess_language(body: str) -> str:
-    """vi nếu có ít nhất vài ký tự có dấu tiếng Việt, ngược lại en."""
-    return "vi" if len(VIETNAMESE_CHARS_RE.findall(body)) >= 5 else "en"
+    """vi nếu từ 20% số từ có dấu tiếng Việt, ngược lại en.
+
+    Tính theo tỉ lệ vì tin tiếng Anh trên trang Việt Nam vẫn có vài đề mục tiếng Việt.
+    """
+    words = re.findall(r"\w+", body)
+    marked = sum(1 for word in words if VIETNAMESE_CHARS_RE.search(word))
+    return "vi" if words and marked / len(words) >= 0.2 else "en"
 
 
 def existing_jds(jd_dir: Path, position: str) -> dict[int, Path]:

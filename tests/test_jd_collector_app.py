@@ -54,7 +54,8 @@ def draft(**overrides) -> inbox_tool.JDDraft:
 def test_save_draft_and_progress(tmp_path):
     jd_dir = tmp_path / "jd"
     first = inbox_tool.save_draft(draft(), "backend", jd_dir)
-    second = inbox_tool.save_draft(draft(url="https://x.example/2", language="en", jd_set="dev"),
+    second = inbox_tool.save_draft(draft(url="https://x.example/2", language="en", jd_set="dev",
+                                         body="Build REST APIs with Python and write unit tests every day"),
                                    "backend", jd_dir)
     assert (first.name, second.name) == ("backend_01.txt", "backend_11.txt")
     with pytest.raises(NewJdError):
@@ -76,6 +77,19 @@ def submit_link(at: AppTest, url: str) -> AppTest:
 
 def save_button(at: AppTest):
     return next(b for b in at.button if b.label == "Lưu")
+
+
+def test_duplicate_of_saved_or_rejected_posting(tmp_path):
+    jd_dir, inbox_dir = tmp_path / "jd", tmp_path / "inbox"
+    assert inbox_tool.duplicate_problem(draft(), jd_dir, inbox_dir) == ""
+    saved = inbox_tool.save_draft(draft(), "backend", jd_dir)
+    copy = draft(url="https://x.example/9", company="Công ty Khác")
+    assert saved.name in inbox_tool.duplicate_problem(copy, jd_dir, inbox_dir)
+    with pytest.raises(NewJdError, match="trùng nội dung"):
+        inbox_tool.save_draft(copy, "backend", jd_dir)
+    (inbox_dir / inbox_tool.REJECTED_DIRNAME).mkdir(parents=True)
+    saved.rename(inbox_dir / inbox_tool.REJECTED_DIRNAME / saved.name)
+    assert "đã loại" in inbox_tool.duplicate_problem(copy, jd_dir, inbox_dir)
 
 
 def test_link_problem_rules():

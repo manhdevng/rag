@@ -10,6 +10,7 @@ from career_rag import errors
 from career_rag.extraction.jd_fetch import FetchedJD
 from scripts import import_jd_inbox as inbox_tool
 from scripts.check_raw_data import parse_jd_text
+from scripts.new_jd import guess_language
 
 JD_BODY = (
     "Mô tả công việc:\n- Xây dựng API bằng FastAPI\nYêu cầu:\n- Thành thạo Python, biết SQL\n"
@@ -17,12 +18,18 @@ JD_BODY = (
 )
 
 
+def unique_body(tag: str) -> str:
+    """Nội dung JD hư cấu không trùng cụm từ nào giữa hai tag khác nhau."""
+    return "\n".join(f"- Yêu cầu {tag}{i}: biết công cụ {tag}{i}" for i in range(6))
+
+
 def fake_fetch(url: str) -> FetchedJD:
     if "chan" in url:
         raise errors.JDFetchError("Trang chặn truy cập tự động. Hãy dán nội dung JD.")
     number = url.rsplit("/", 1)[-1]
     return FetchedJD(
-        title=f"Thực tập sinh Backend {number}", company=f"Công ty Hư Cấu {number}", text=JD_BODY,
+        title=f"Thực tập sinh Backend {number}", company=f"Công ty Hư Cấu {number}",
+        text=JD_BODY if number == "1" else unique_body(f"so{number}"),
         url=url, final_url=url, method="json-ld",
     )
 
@@ -107,8 +114,9 @@ def test_duplicate_url_senior_title_and_company_limit(tmp_path):
         "url: https://www.topcv.vn/viec-lam/1",
         "url: https://www.topcv.vn/viec-lam/1/",          # trùng link
         "url: https://x.example/4\ntitle: Senior Backend Engineer\ncompany: Công ty D\n\n" + JD_BODY,
-        "url: https://x.example/5\ncompany: Công ty Hư Cấu 1\ntitle: Junior A\n\n" + JD_BODY,
-        "url: https://x.example/6\ncompany: công ty hư cấu 1\ntitle: Junior B\n\n" + JD_BODY,
+        "url: https://x.example/5\ncompany: Công ty Hư Cấu 1\ntitle: Junior A\n\n" + unique_body("a"),
+        "url: https://x.example/6\ncompany: công ty hư cấu 1\ntitle: Junior B\n\n" + unique_body("b"),
+        "url: https://x.example/8\ncompany: Công ty F\ntitle: Junior C\n\n" + JD_BODY,  # trùng nội dung tin 1
     ])
     result, _, _ = run(tmp_path, text)
     assert [p.name for p in result.written] == ["backend_01.txt", "backend_02.txt"]
@@ -116,6 +124,7 @@ def test_duplicate_url_senior_title_and_company_limit(tmp_path):
     reasons = [reason for _, reason in result.failed]
     assert any("không phải Fresher/Junior" in r for r in reasons)
     assert any("đã có 2 JD" in r for r in reasons)
+    assert any("trùng nội dung với backend_01.txt" in r for r in reasons)
 
 
 def test_experience_warning_and_explicit_dev_set(tmp_path):
@@ -145,7 +154,16 @@ def test_tracking_params_are_removed():
     assert inbox_tool.clean_url(
         "https://www.vietnamworks.com/junior-dev-123-jv?utm_source_navi=a&source=homePage#top"
     ) == "https://www.vietnamworks.com/junior-dev-123-jv"
+    assert inbox_tool.clean_url(
+        "https://www.topcv.vn/viec-lam/nhan-vien/12.html?ta_source=JobSearchList&u_sr_id=abc_1"
+    ) == "https://www.topcv.vn/viec-lam/nhan-vien/12.html"
     assert inbox_tool.clean_url("https://x.example/job?id=5&gclid=abc&lab_feature=x") == "https://x.example/job?id=5"
+
+
+def test_language_guess_ignores_vietnamese_headings():
+    english = "Mô tả công việc\n" + "Analyze sales data and build dashboards for the business team. " * 5
+    assert guess_language(english) == "en"
+    assert guess_language(JD_BODY) == "vi"
 
 
 def test_inbox_header_kept_intact(tmp_path):

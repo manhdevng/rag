@@ -29,10 +29,12 @@ from career_rag.ui import theme  # noqa: E402
 from evaluation import gold_schema  # noqa: E402
 from scripts.check_raw_data import MAX_JD_PER_COMPANY, Report, check_jd_file  # noqa: E402
 from scripts.import_jd_inbox import (  # noqa: E402
+    INBOX_DIR,
     InboxBlock,
     JDDraft,
     _url_key,
     check_draft,
+    duplicate_problem,
     clean_url,
     collection_progress,
     existing_urls,
@@ -293,6 +295,9 @@ def preview_card(draft: JDDraft, position: str) -> None:
             problems.append(f"Công ty này đã đủ {MAX_JD_PER_COMPANY} tin ở vị trí này.")
         if reject and "Fresher/Junior" in reject:
             problems.append(reject)
+        duplicate = duplicate_problem(draft, JD_DIR, INBOX_DIR)
+        if duplicate:
+            problems.append(f"Tin này {duplicate}.")
 
         draft.title = " ".join(title.split())
         draft.company = " ".join(company.split())

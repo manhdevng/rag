@@ -5,6 +5,8 @@ trong tmp_path, không phải dữ liệu thật trong data/raw/.
 """
 from __future__ import annotations
 
+from pathlib import Path
+
 import fitz
 import pytest
 
@@ -37,7 +39,13 @@ def _jd_text(
     return "\n".join(lines) + "\n"
 
 
+def unique_body(tag: str) -> str:
+    """Nội dung JD hư cấu không trùng cụm từ nào giữa hai tag khác nhau."""
+    return "\n".join(f"- Yêu cầu {tag}{i}: biết công cụ {tag}{i}" for i in range(6))
+
+
 def _write_jd(directory, name: str, **kwargs) -> None:
+    kwargs.setdefault("body", unique_body(Path(name).stem))
     directory.mkdir(parents=True, exist_ok=True)
     (directory / name).write_text(_jd_text(**kwargs), encoding="utf-8")
 
@@ -160,6 +168,18 @@ def test_three_jds_same_company_same_position(tmp_path):
     assert len(errors) == 1
     assert "backend_01.txt" in errors[0] and "backend_03.txt" in errors[0]
     assert "3 JD" in errors[0]
+
+
+def test_duplicate_content_across_sets_is_error(tmp_path):
+    body = unique_body("goc")
+    _write_jd(tmp_path, "backend_04.txt", company="Công ty Giả Lập A", body=body)
+    # Cùng tin đăng ở công ty khác, xuống dòng khác và chỉ còn nửa đầu.
+    half = " ".join(body.split()[: len(body.split()) // 2])
+    _write_jd(tmp_path, "backend_15.txt", company="Công ty Giả Lập B", url="https://example.com/2", body=half)
+    _write_jd(tmp_path, "backend_16.txt", company="Công ty Giả Lập C")
+    errors = mod.check_jd_dir(tmp_path).errors
+    assert len(errors) == 1
+    assert "backend_04.txt, backend_15.txt" in errors[0] and "trùng nội dung" in errors[0]
 
 
 def test_same_company_different_positions_is_fine(tmp_path):

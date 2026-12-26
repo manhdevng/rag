@@ -35,13 +35,13 @@ report analysis results,Báo cáo kết quả phân tích,,,,GOI Y AI
 Statistical Analysis,Thống kê,,,,GOI Y AI
 VLOOKUP / HLOOKUP,VLOOKUP / XLOOKUP,,,,GOI Y AI
 e-commerce systems,Thương mại điện tử,,,,GOI Y AI
-execute conversion testing,A/B test / tối ưu chuyển đổi,,,,GOI Y AI
-Facebook,Facebook Ads / Meta Ads,,,,GOI Y AI
-manage budgets,Quản lý ngân sách quảng cáo,,,,GOI Y AI
+execute conversion testing,A/B test / tối ưu chuyển đổi,execute conversion testing;A/B test;tối ưu chuyển đổi;A/B testing;tối ưu tỷ lệ chuyển đổi;CRO,,,"GOI Y AI; alias: sinh vien duyet 26/12/2026 (danh muc v2, tu JD digital_mkt 11-20)"
+Facebook,Facebook Ads / Meta Ads,Facebook Ads;Meta Ads;quảng cáo Facebook;chạy quảng cáo Facebook;Facebook;Facebook Business Manager;Meta Business Suite,,,"GOI Y AI; alias: sinh vien duyet 26/12/2026 (danh muc v2, tu JD digital_mkt 11-20)"
+manage budgets,Quản lý ngân sách quảng cáo,manage budgets;ngân sách quảng cáo;quản lý ngân sách,,,"GOI Y AI; alias: sinh vien duyet 26/12/2026 (danh muc v2, tu JD digital_mkt 11-20)"
 Market research,Nghiên cứu thị trường,,,,GOI Y AI
 perform image editing,Thiết kế / chỉnh sửa ảnh,,,,GOI Y AI
-perform online data analysis,Phân tích dữ liệu marketing,,,,GOI Y AI
-perform video editing,Dựng video,,,,GOI Y AI
+perform online data analysis,Phân tích dữ liệu marketing,perform online data analysis;phân tích số liệu;phân tích hiệu quả quảng cáo;đánh giá hiệu quả quảng cáo,,,"GOI Y AI; alias: sinh vien duyet 26/12/2026 (danh muc v2, tu JD digital_mkt 11-20)"
+perform video editing,Dựng video,perform video editing;edit video;chỉnh sửa video;video editing;quay dựng video,,,"GOI Y AI; alias: sinh vien duyet 26/12/2026 (danh muc v2, tu JD digital_mkt 11-20)"
 plan digital marketing,Lập kế hoạch digital marketing,,,,GOI Y AI
 supervise brand management,Quản lý thương hiệu,,,,GOI Y AI
 CSS,,,kien_thuc,,GOI Y AI
@@ -58,3 +58,8 @@ Microsoft SQL Server,SQL Server,MSSQL;MS SQL;Microsoft SQL Server,cong_cu,Cơ s�
 Hibernate ORM,Hibernate,,framework,Java;ORM,"sinh vien duyet 23/12/2026 (danh muc v2, tu JD 11-20)"
 Debugging,,debug,,,"sinh vien duyet 23/12/2026 (danh muc v2, tu JD 11-20)"
 Web Security,,OWASP,,,"sinh vien duyet 23/12/2026 (danh muc v2, tu JD 11-20)"
+Adobe Photoshop,,Photoshop,,,"sinh vien duyet 26/12/2026 (danh muc v2, tu JD digital_mkt 11-20)"
+Social media marketing,,SMM;marketing mạng xã hội;social media;mạng xã hội;marketing trên mạng xã hội,,,"sinh vien duyet 26/12/2026 (danh muc v2, tu JD digital_mkt 11-20)"
+Content marketing,,sáng tạo nội dung;sản xuất nội dung;content creation,,,"sinh vien duyet 26/12/2026 (danh muc v2, tu JD digital_mkt 11-20)"
+Copywriting,,viết content;copywriter;viết nội dung;viết nội dung quảng cáo;viết quảng cáo;viết bài,,,"sinh vien duyet 26/12/2026 (danh muc v2, tu JD digital_mkt 11-20)"
+SEO,,search engine optimisation;search engine optimization;tối ưu hóa công cụ tìm kiếm;SEO website;viết bài chuẩn SEO,,,"sinh vien duyet 26/12/2026 (danh muc v2, tu JD digital_mkt 11-20)"

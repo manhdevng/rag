@@ -15,7 +15,7 @@ Cách làm kết hợp (ADR 0001 mục 3.1, sửa đổi 14/12/2026):
 - Ghi file bằng scripts/new_jd.create_jd: tự đánh số (tập đánh giá 01–10 trước, đủ thì sang tập
   phát triển 11–20, trừ khi khối ghi `set:`), không ghi đè, từ chối công ty đã đủ 2 tin, rồi chạy
   bộ kiểm tra của scripts/check_raw_data.py cho file vừa ghi.
-- Bỏ qua tin trùng url với file đã có; tiêu đề có Senior/Lead/Manager/Trưởng… thì không ghi; JD đòi
+- Bỏ qua tin trùng url với file đã có; không ghi tin trùng nội dung với tin đã lưu hoặc đã loại; tiêu đề có Senior/Lead/Manager/Trưởng… thì không ghi; JD đòi
   từ 3 năm kinh nghiệm trở lên thì ghi nhưng cảnh báo để sinh viên tự xem.
 - Sau khi chạy, hộp nháp chỉ còn các khối CHƯA nhập được, mỗi khối kèm dòng `# LỖI: ...`; khối đã
   nhập được chép sang `data/jd_inbox/da_nhap/<vị trí>.txt` để tra lại.
@@ -46,7 +46,14 @@ from career_rag import config, errors  # noqa: E402
 from career_rag.extraction import jd_fetch  # noqa: E402
 from career_rag.extraction.jd_fetch import FetchedJD  # noqa: E402
 from evaluation.gold_schema import EVAL_JD_NUMBERS, POSITIONS, position_codes  # noqa: E402
-from scripts.check_raw_data import EMAIL_RE, PHONE_RE, Report, check_jd_file, parse_jd_text  # noqa: E402
+from scripts.check_raw_data import (  # noqa: E402
+    EMAIL_RE,
+    PHONE_RE,
+    Report,
+    check_jd_file,
+    find_duplicate,
+    parse_jd_text,
+)
 from scripts.new_jd import (  # noqa: E402
     DEV_NUMBERS,
     EVAL_NUMBERS,
@@ -59,6 +66,7 @@ from scripts.new_jd import (  # noqa: E402
 
 INBOX_DIR = config.DATA_DIR / "jd_inbox"
 DONE_DIRNAME = "da_nhap"
+REJECTED_DIRNAME = "da_loai"  # tin sinh viên đã loại khỏi bộ JD, kèm LY_DO.txt
 BLOCK_SEPARATOR = "====="
 HEADER_KEYS = ("url", "title", "company", "source", "language", "set")
 FETCH_DELAY_SECONDS = 2.0
@@ -77,7 +85,7 @@ SENIOR_YEARS = 3
 
 # Tham số theo dõi quảng cáo, nguồn truy cập: bỏ khỏi link trước khi lưu (không đổi trang được tải).
 TRACKING_PARAMS = frozenset({"gclid", "gbraid", "wbraid", "fbclid", "source", "lab_feature"})
-TRACKING_PREFIXES = ("utm_", "gad_")
+TRACKING_PREFIXES = ("utm_", "gad_", "ta_", "u_sr_")  # ta_, u_sr_: TopCV
 # Mạng xã hội: phải đăng nhập mới xem được, nên KHÔNG tải link, chỉ dùng nội dung sinh viên dán.
 SOCIAL_HOSTS = ("facebook.com", "fb.com", "zalo.me")
 SOCIAL_NEEDS_PASTE = ("bài trong nhóm/mạng xã hội không tải tự động: copy nội dung bài và dán vào "
@@ -339,6 +347,15 @@ def check_draft(draft: JDDraft) -> tuple[str, list[str]]:
     return "", [caution] if caution else []
 
 
+def duplicate_problem(draft: JDDraft, jd_dir: Path, inbox_dir: Path | None = None) -> str:
+    """Lý do không ghi vì trùng nội dung với tin đã lưu, hoặc với tin đã loại nếu có inbox_dir."""
+    name = find_duplicate(draft.body, jd_dir)
+    if name:
+        return f"trùng nội dung với {name} đã lưu (cùng một tin đăng ở trang hoặc công ty khác)"
+    name = find_duplicate(draft.body, inbox_dir / REJECTED_DIRNAME) if inbox_dir else ""
+    return f"trùng nội dung với {name} đã loại trước đó (xem da_loai/LY_DO.txt)" if name else ""
+
+
 def link_problem(url: str) -> str:
     """Lý do link chưa dùng được (rỗng nếu ổn): phải là http/https và là trang của MỘT tin."""
     url = (url or "").strip()
@@ -370,6 +387,7 @@ def save_draft(draft: JDDraft, position: str, jd_dir: Path) -> Path:
     Báo NewJdError khi không ghi được (công ty đã đủ 2 tin, hết số thứ tự, thiếu khóa...).
     """
     reject, _ = check_draft(draft)
+    reject = reject or duplicate_problem(draft, jd_dir)
     if reject:
         raise NewJdError(reject)
     fields = {

@@ -191,7 +191,7 @@ bao-ve hoặc giam-dinh trả lời DỪNG thì ngưng cả chuỗi và báo sin
     phát triển. Go không có trong JD phát triển nên không thêm.
   - Nhận diện vị trí bằng luật (đường lui) chỉ so kỹ năng riêng của từng vị trí, vì kỹ năng dùng
     chung nhiều lên làm tin Data Analyst không còn nhận ra được.
-  - Còn lại: phần data_analyst và digital_mkt của v2 khi đủ JD phát triển; học liệu cho kỹ năng mới.
+  - Còn lại (tại 23/12): phần data_analyst và digital_mkt của v2 khi đủ JD phát triển; học liệu cho kỹ năng mới.
 - 23/12/2026: Bộ JD commit lần đầu với 31 tin (backend 20, data_analyst 11):
   - Loại `data_analyst_01` (Business Analyst/ERP) và `data_analyst_04` (hoạch định vật tư) khỏi tập
     đánh giá trước khi gán nhãn, vì công việc chính không phải phân tích dữ liệu; cần hai tin thay thế.
@@ -204,3 +204,20 @@ bao-ve hoặc giam-dinh trả lời DỪNG thì ngưng cả chuỗi và báo sin
   và không gán nhãn; ghi vào `notes` (HUONG_DAN mục 1, nguyên tắc 4). Lý do: giữ tập đánh giá độc lập.
   Hệ quả: chỉ số 1 chỉ đo trên kỹ năng thuộc danh mục, nên chương 3 phải báo kèm số kỹ năng ngoài danh
   mục đếm từ `notes` và nêu ở phần hạn chế (ví dụ Go ở `backend_10`).
+- 26/12/2026: Soát 29 JD mới (chưa commit), bộ JD còn 51/60:
+  - Loại 9 tin trước khi gán nhãn: trùng nội dung với tin đã có (`digital_mkt_08`, `digital_mkt_15`,
+    `data_analyst_16`, `data_analyst_19`), sai nghề (`digital_mkt_06`, `data_analyst_15`, `data_analyst_17`,
+    `data_analyst_18`), quá cấp bậc (`data_analyst_20`, đòi 4 năm). Lý do từng tin ở
+    `data/jd_inbox/da_loai/LY_DO.txt`. Còn thiếu các số vừa loại.
+  - Công cụ thu thập chặn tin trùng nội dung dù khác link hay khác công ty (chung từ 60% cụm 5 từ), vì
+    tin trùng giữa tập đánh giá và tập phát triển làm số đo mất khách quan.
+  - Hạn chế: 17 tin digital_mkt hiện có đều là tiếng Việt, chưa đạt tiêu chí trộn tiếng Anh (ADR 0001 mục 3.1).
+- 26/12/2026: Danh mục kỹ năng v2, phần digital_mkt (AI nháp từ 9 JD phát triển 11–14, 16–20, sinh viên
+  duyệt theo gợi ý; căn cứ từng dòng ở `data/gold/skills/de_xuat_v2_digital_mkt.csv`):
+  - Thêm 11 kỹ năng (Chạy quảng cáo trực tuyến, Chỉ số quảng cáo, Shopee Ads, Zalo Ads, Lập kế hoạch nội
+    dung, Viết kịch bản video, Quản trị fanpage và cộng đồng, CapCut, Nghiên cứu khách hàng, Phân tích đối
+    thủ, Công cụ AI cho marketing); thêm cách viết cho 10 kỹ năng cũ. Danh mục có 128 kỹ năng: backend 66,
+    data_analyst 38, digital_mkt 41.
+  - AI đã đọc cả JD đánh giá digital_mkt 01–10 khi soát chất lượng cùng ngày; mọi kỹ năng thêm vào đều phải
+    có trích dẫn từ JD phát triển.
+  - Còn lại: phần data_analyst của v2 khi đủ JD phát triển; học liệu cho kỹ năng mới.
