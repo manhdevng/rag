@@ -181,7 +181,7 @@ bao-ve hoặc giam-dinh trả lời DỪNG thì ngưng cả chuỗi và báo sin
     chương 1 (viet-luan); GVHD không đồng ý thì quay về Python, JD không dùng Python chỉ làm demo.
 - 23/12/2026: Danh mục kỹ năng v2, phần backend (AI nháp từ JD phát triển backend 11–20, sinh viên
   duyệt theo gợi ý; căn cứ từng dòng ở `data/gold/skills/de_xuat_v2_backend.csv`):
-  - Thêm 20 kỹ năng (Java, Spring Framework, Spring Boot, Hibernate, PHP, Laravel, C#, ASP.NET Core /
+  - Thêm 19 kỹ năng (Java, Spring Framework, Spring Boot, Hibernate, PHP, Laravel, C#, ASP.NET Core /
     .NET, Node.js, Oracle Database, SQL Server, Tối ưu truy vấn SQL, Thiết kế cơ sở dữ liệu,
     Event-driven architecture, Lập trình với công cụ AI và 4 kỹ năng mềm); gắn SQL thêm cho backend;
     thêm cách viết cho 7 kỹ năng cũ. Danh mục có 117 kỹ năng: backend 66, data_analyst 38, digital_mkt 30.
@@ -191,9 +191,7 @@ bao-ve hoặc giam-dinh trả lời DỪNG thì ngưng cả chuỗi và báo sin
     phát triển. Go không có trong JD phát triển nên không thêm.
   - Nhận diện vị trí bằng luật (đường lui) chỉ so kỹ năng riêng của từng vị trí, vì kỹ năng dùng
     chung nhiều lên làm tin Data Analyst không còn nhận ra được.
-  - Còn lại: phần data_analyst và digital_mkt của v2 khi đủ JD phát triển; học liệu cho kỹ năng mới;
-    chốt cách xử lý kỹ năng chỉ có trong JD đánh giá (HUONG_DAN nguyên tắc 4 nói thêm vào danh mục,
-    quyết định 11/12 nói không bổ sung theo JD đánh giá).
+  - Còn lại: phần data_analyst và digital_mkt của v2 khi đủ JD phát triển; học liệu cho kỹ năng mới.
 - 23/12/2026: Bộ JD commit lần đầu với 31 tin (backend 20, data_analyst 11):
   - Loại `data_analyst_01` (Business Analyst/ERP) và `data_analyst_04` (hoạch định vật tư) khỏi tập
     đánh giá trước khi gán nhãn, vì công việc chính không phải phân tích dữ liệu; cần hai tin thay thế.
@@ -202,3 +200,7 @@ bao-ve hoặc giam-dinh trả lời DỪNG thì ngưng cả chuỗi và báo sin
   - Ngoại lệ một lần với quy tắc không sửa `data/raw/`, làm trước commit đầu tiên: ẩn tên người liên
     hệ ở `backend_02` và cắt tham số theo dõi trong link của `backend_05`–`backend_11`,
     `data_analyst_12`. Không đổi nội dung yêu cầu công việc.
+- 23/12/2026: Kỹ năng chỉ có trong dữ liệu đánh giá (JD 01–10, CV persona) không được thêm vào danh mục
+  và không gán nhãn; ghi vào `notes` (HUONG_DAN mục 1, nguyên tắc 4). Lý do: giữ tập đánh giá độc lập.
+  Hệ quả: chỉ số 1 chỉ đo trên kỹ năng thuộc danh mục, nên chương 3 phải báo kèm số kỹ năng ngoài danh
+  mục đếm từ `notes` và nêu ở phần hạn chế (ví dụ Go ở `backend_10`).

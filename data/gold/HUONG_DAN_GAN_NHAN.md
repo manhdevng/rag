@@ -18,8 +18,16 @@ các mẫu đã gán chịu ảnh hưởng.
 3. **Chỉ gán điều văn bản nói ra.** Không suy diễn từ kinh nghiệm cá nhân
    ("làm backend thì chắc phải biết Git"). Văn bản không nhắc thì không gán.
 4. **Dùng tên chuẩn trong danh mục.** Mọi kỹ năng ghi theo cột `canonical` của
-   `data/processed/skill_taxonomy.csv`. Kỹ năng chưa có trong danh mục thì thêm vào
-   danh mục trước (kèm `source_url`), rồi mới dùng.
+   `data/processed/skill_taxonomy.csv`. **Không bổ sung danh mục dựa trên dữ liệu đánh giá**
+   (JD `01`–`10` và CV persona): nếu không, danh mục sẽ được chỉnh theo chính tập dùng để
+   chấm. Gặp trường hợp chưa có trong danh mục:
+   - Kỹ năng chưa có: **không gán**, ghi vào `notes` theo mẫu
+     `ngoài danh mục: <cách viết gốc> (required)`, nhiều kỹ năng ngăn bằng dấu `;`. Mức
+     `required`/`preferred` xác định như mục 4.1; với CV thì bỏ phần mức.
+   - Kỹ năng đã có nhưng cách viết lạ: vẫn gán tên chuẩn, giữ cách viết gốc ở `raw`, không
+     thêm alias. Chỉ số 2 đo đúng các trường hợp này.
+   - Nhóm "chọn một" có thành viên ngoài danh mục: ghi thành viên đó vào `notes`, gán các
+     thành viên còn lại; nếu chỉ còn một thành viên thì bỏ `group`.
 5. **Giữ nguyên cách viết gốc.** Mỗi kỹ năng ghi kèm cách viết đúng như trong văn bản
    (trường `raw`). Trường này dùng để đo bước chuẩn hóa (chỉ số 2 trong ADR).
 6. **Không sửa `data/raw/`.** Lỗi chính tả hay định dạng trong JD/CV gốc vẫn giữ nguyên;
@@ -67,7 +75,7 @@ không gán nhãn.
   `PostgreSQL`.
 - Nhóm không liệt kê thì gán đúng nhóm, không tự bung ra: "biết một hệ quản trị CSDL"
   → `cơ sở dữ liệu quan hệ` (hoặc tên chuẩn tương ứng trong danh mục).
-- "Một trong các ngôn ngữ Java, Go, Python": gán cả ba, cùng một giá trị `group`
+- "Một trong các ngôn ngữ Java, PHP, Python": gán cả ba, cùng một giá trị `group`
   (xem mục 4.2), cùng mức `required`/`preferred` như câu chứa chúng.
 - Cùng một kỹ năng xuất hiện nhiều lần trong văn bản chỉ ghi một lần. Nếu hai lần có
   mức khác nhau, lấy mức cao hơn (`required` > `preferred`).
@@ -94,13 +102,13 @@ Mỗi dòng một JD:
   {"canonical": "Python", "raw": "Python 3", "level": "required"},
   {"canonical": "FastAPI", "raw": "FastAPI", "level": "required"},
   {"canonical": "Docker", "raw": "Docker", "level": "preferred"},
-  {"canonical": "Go", "raw": "Golang", "level": "preferred", "group": "g1"},
+  {"canonical": "Node.js", "raw": "NodeJS", "level": "preferred", "group": "g1"},
   {"canonical": "Java", "raw": "Java", "level": "preferred", "group": "g1"}
 ], "notes": ""}
 ```
 
 - `group` chỉ có khi JD cho chọn một trong nhiều kỹ năng; các kỹ năng cùng nhóm có cùng mã.
-- `notes` để trống nếu không có gì cần ghi.
+- `notes` để trống nếu không có gì cần ghi; kỹ năng ngoài danh mục ghi ở đây (mục 1, nguyên tắc 4).
 
 ## 5. `cv_skills.jsonl` — kỹ năng của CV (9 CV)
 
@@ -128,7 +136,7 @@ Mỗi yêu cầu nhận đúng một nhãn:
 |---|---|---|
 | `evidenced` | CV cho thấy **đã dùng** kỹ năng trong bối cảnh cụ thể: dự án, công việc, sản phẩm, kết quả; hoặc có chứng chỉ ghi rõ tên kỹ năng và tổ chức cấp. | "Xây dựng REST API bằng FastAPI cho hệ thống đặt lịch, 2.000 người dùng" |
 | `partial` | CV chỉ **liệt kê** tên kỹ năng (mục kỹ năng, tên môn học, tên khóa học) mà không có bối cảnh dùng; hoặc có minh chứng cho kỹ năng **gần** chứ không đúng kỹ năng yêu cầu. | Mục kỹ năng ghi "Docker"; hoặc JD cần PostgreSQL, CV có dự án dùng MySQL |
-| `missing` | CV không nhắc kỹ năng này và không có kỹ năng gần. | JD cần Kubernetes, CV không nhắc gì liên quan |
+| `missing` | CV không nhắc kỹ năng này và không có kỹ năng gần. | JD cần Docker, CV không nhắc gì liên quan |
 
 Quy tắc phụ:
 
@@ -145,7 +153,7 @@ Quy tắc phụ:
 {"cv_id": "backend_fresh", "jd_id": "backend_03", "labels": [
   {"canonical": "Python", "evidence": "evidenced", "quote": "Xây dựng REST API bằng FastAPI..."},
   {"canonical": "Docker", "evidence": "partial", "quote": "Kỹ năng: Docker, Git"},
-  {"canonical": "Go", "evidence": "missing", "quote": ""}
+  {"canonical": "Node.js", "evidence": "missing", "quote": ""}
 ], "notes": ""}
 ```
 
@@ -205,6 +213,7 @@ Ghi mỗi quyết định một dòng, kèm ngày và ví dụ. Mọi bản ghi 
 | 03/12/2026 | Công nghệ chỉ xuất hiện ở phần mô tả công việc | `required` nếu nêu đích danh như việc phải làm; không gán nếu chung chung | "Phát triển API bằng FastAPI" → `FastAPI` `required` |
 | 03/12/2026 | Chọn 3 JD cho mỗi CV | Mỗi persona nhận 3 JD khác nhau, 3 persona của một vị trí dùng 9 JD không trùng; chọn ngẫu nhiên với seed 2026 trong `evaluation/make_gold_skeleton.py` | `backend_fresh` × `backend_01`, `backend_03`, … |
 | 03/12/2026 | Danh mục kỹ năng chuẩn | Dùng `data/processed/skill_taxonomy.csv` theo ADR 0001; mô tả của `giam-dinh` nhắc `skills_alias.yaml`, cần sửa cho khớp | — |
+| 23/12/2026 | Kỹ năng trong JD đánh giá hoặc CV persona mà danh mục chưa có | Không thêm vào danh mục, không gán; ghi vào `notes` theo nguyên tắc 4. Thay cho quy định cũ "thêm vào danh mục trước rồi mới dùng"; chưa có bản ghi nào gán theo quy định cũ | "Golang" là yêu cầu → `notes`: `ngoài danh mục: Golang (required)` |
 
 ## 10. Công cụ hỗ trợ và kiểm tra trước khi commit
 
